@@ -182,11 +182,11 @@
       { "x": -2, "y": 2, "parts": [ "xlframe_sw", "door_vertical_right" ] },
       { "x": -2, "y": -2, "parts": [ "xlframe_se", "door_vertical_left" ] },
       { "x": 1, "y": 0, "parts": [ "xlframe_horizontal", "windshield_horizontal_front" ] },
-      { "x": 1, "y": 1, "parts": [ "xlframe_ne", "windshield_horizontal_front" ] },
-      { "x": 1, "y": -1, "parts": [ "xlframe_nw", "windshield_horizontal_front" ] },
+      { "x": 1, "y": 1, "parts": [ "xlframe_ne", "windshield_ne_rounded" ] },
+      { "x": 1, "y": -1, "parts": [ "xlframe_nw", "windshield_nw_rounded" ] },
       { "x": -3, "y": 0, "parts": [ "xlframe_horizontal", "windshield_horizontal_rear" ] },
-      { "x": -3, "y": 1, "parts": [ "xlframe_se", "windshield_se" ] },
-      { "x": -3, "y": -1, "parts": [ "xlframe_sw", "windshield_sw" ] }
+      { "x": -3, "y": 1, "parts": [ "xlframe_se", "windshield_se_rounded" ] },
+      { "x": -3, "y": -1, "parts": [ "xlframe_sw", "windshield_sw_rounded" ] }
     ],
     "items": [
       { "x": -2, "y": 0, "chance": 3, "item_groups": [ "car_kit" ] },
@@ -929,8 +929,8 @@
       { "x": -3, "y": 2, "parts": [ "xlframe_sw", "solar_panel_v2" ] },
       { "x": -3, "y": -2, "parts": [ "xlframe_se", "solar_panel_v2" ] },
       { "x": 1, "y": 0, "parts": [ "xlframe_horizontal", "windshield_horizontal_front" ] },
-      { "x": 1, "y": 1, "parts": [ "xlframe_ne", "windshield_ne" ] },
-      { "x": 1, "y": -1, "parts": [ "xlframe_nw", "windshield_nw" ] },
+      { "x": 1, "y": 1, "parts": [ "xlframe_ne", "windshield_ne_angular" ] },
+      { "x": 1, "y": -1, "parts": [ "xlframe_nw", "windshield_nw_angular" ] },
       { "x": -3, "y": 0, "parts": [ "xlframe_horizontal", "solar_panel_v2" ] },
       { "x": -3, "y": 1, "parts": [ "xlframe_se", "solar_panel_v2" ] },
       { "x": -3, "y": -1, "parts": [ "xlframe_sw", "solar_panel_v2" ] },

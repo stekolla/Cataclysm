@@ -614,7 +614,7 @@
       { "x": 4, "y": 0, "parts": [ "frame_vertical_2", "roof", "trunk_floor" ] },
       { "x": 9, "y": 1, "parts": [ "frame_horizontal_2", "headlight", "halfboard_ne" ] },
       { "x": 6, "y": 0, "parts": [ "frame_vertical_2", "roof", "door_internal" ] },
-      { "x": 8, "y": 2, "parts": [ "frame_horizontal", "windshield_ne_edge" ] },
+      { "x": 8, "y": 2, "parts": [ "frame_horizontal", "windshield_ne_angular" ] },
       {
         "x": 1,
         "y": 2,
@@ -725,7 +725,7 @@
         "y": 0,
         "parts": [ "frame_cover", "halfboard_cover", "wheel_mount_light_steerable", "wheel_small", "horn_ship" ]
       },
-      { "x": 8, "y": -2, "parts": [ "frame_horizontal", "windshield_nw_edge" ] },
+      { "x": 8, "y": -2, "parts": [ "frame_horizontal", "windshield_nw_angular" ] },
       {
         "x": 2,
         "y": 1,
@@ -831,7 +831,7 @@
       { "x": 4, "y": 0, "parts": [ "frame_vertical_2", "roof", "cargo_space", "aisle_lights" ] },
       { "x": 9, "y": 1, "parts": [ "frame_horizontal_2", "headlight", "halfboard_ne" ] },
       { "x": 6, "y": 0, "parts": [ "frame_vertical_2", "roof", "door_internal" ] },
-      { "x": 8, "y": 2, "parts": [ "frame_horizontal", "windshield_ne_edge" ] },
+      { "x": 8, "y": 2, "parts": [ "frame_horizontal", "windshield_ne_angular" ] },
       { "x": 1, "y": 2, "parts": [ "frame_horizontal", "wheel_mount_medium", "wheel", "door_sliding" ] },
       { "x": 8, "y": -1, "parts": [ "frame_horizontal", "windshield_horizontal_front" ] },
       { "x": -1, "y": 1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
@@ -894,7 +894,7 @@
         "y": 0,
         "parts": [ "frame_cover", "halfboard_cover", "wheel_mount_light_steerable", "wheel_small", "horn_ship" ]
       },
-      { "x": 8, "y": -2, "parts": [ "frame_horizontal", "windshield_nw_edge" ] },
+      { "x": 8, "y": -2, "parts": [ "frame_horizontal", "windshield_nw_angular" ] },
       { "x": 2, "y": 1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
       { "x": 5, "y": -2, "parts": [ "frame_vertical", "board_vertical_left" ] },
       { "x": 4, "y": -2, "parts": [ "frame_vertical", "board_vertical_left" ] },
@@ -1091,7 +1091,7 @@
       "6": [ "xlframe_vertical", "door_vertical_right" ],
       "7": [
         "xlframe_nw",
-        "windshield_nw",
+        "windshield_nw_angular",
         "turret_mount",
         {
           "part": "mounted_25mm_rotary_cannon",
@@ -1102,7 +1102,7 @@
         "laser_designator_part"
       ],
       "8": [ "xlframe_vertical", "windshield_horizontal_front" ],
-      "9": [ "xlframe_ne", "windshield_ne" ],
+      "9": [ "xlframe_ne", "windshield_ne_angular" ],
       "|": [ "wing_carbon_external_horizontal" ],
       "{": [ "lit_wing_carbon_external_horizontal" ],
       "!": [ "wing_carbon_external_left" ],
@@ -1180,7 +1180,7 @@
       "6": [ "xlframe_vertical", "door_vertical_right" ],
       "7": [
         "xlframe_nw",
-        "windshield_nw",
+        "windshield_nw_angular",
         "turret_mount",
         {
           "part": "mounted_25mm_rotary_cannon",
@@ -1191,7 +1191,7 @@
         "laser_designator_part"
       ],
       "8": [ "xlframe_vertical", "windshield_horizontal_front" ],
-      "9": [ "xlframe_ne", "windshield_ne" ],
+      "9": [ "xlframe_ne", "windshield_ne_angular" ],
       "|": [ "wing_carbon_external_horizontal" ],
       "!": [ "wing_carbon_external_left" ],
       "&": [ "lit_wing_carbon_external_swept_left" ],
@@ -1239,7 +1239,7 @@
         "y": -1,
         "parts": [
           "xlframe_nw",
-          "windshield_nw",
+          "windshield_nw_angular",
           "turret_mount",
           {
             "part": "mounted_25mm_rotary_cannon",
@@ -1316,7 +1316,7 @@
       { "x": -2, "y": 1, "parts": [ "xlframe_vertical", "door_vertical_right" ] },
       { "x": -1, "y": 1, "parts": [ "xlframe_vertical", "windshield_se_edge" ] },
       { "x": 0, "y": 1, "parts": [ "xlframe_vertical", "door_vertical_right" ] },
-      { "x": 1, "y": 1, "parts": [ "xlframe_ne", "windshield_ne" ] },
+      { "x": 1, "y": 1, "parts": [ "xlframe_ne", "windshield_ne_angular" ] },
       { "x": -2, "y": -2, "parts": [ "xlframe_nw", "carbon_halfboard_cover" ] },
       { "x": -2, "y": 2, "parts": [ "xlframe_ne", "carbon_halfboard_cover" ] },
       { "x": -3, "y": 2, "parts": [ "xlframe_vertical", "bomber controls", "trunk_carbon" ] },
@@ -1443,7 +1443,7 @@
         "y": -1,
         "parts": [
           "xlframe_nw",
-          "windshield_nw",
+          "windshield_nw_angular",
           "turret_mount",
           { "part": "mounted_25mm_rotary_cannon", "ammo": 50, "ammo_types": [ "25mm_apds" ], "ammo_qty": [ 0, 100 ] }
         ]
@@ -1615,7 +1615,7 @@
       { "x": -2, "y": 1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical_right" ] },
       { "x": -1, "y": 1, "parts": [ "xlframe_vertical", "windshield_se" ] },
       { "x": 0, "y": 1, "parts": [ "xlframe_vertical", "door_vertical_right" ] },
-      { "x": 1, "y": 1, "parts": [ "xlframe_ne", "windshield_ne" ] },
+      { "x": 1, "y": 1, "parts": [ "xlframe_ne", "windshield_ne_angular" ] },
       { "x": -6, "y": 2, "part": "wing_carbon_external_horizontal" },
       {
         "x": -5,
@@ -1661,7 +1661,7 @@
         "y": -1,
         "parts": [
           "xlframe_nw",
-          "windshield_nw",
+          "windshield_nw_angular",
           "turret_mount",
           { "part": "mounted_25mm_rotary_cannon", "ammo": 50, "ammo_types": [ "25mm_apds" ], "ammo_qty": [ 0, 100 ] },
           "laser_designator_part"

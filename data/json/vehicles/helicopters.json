@@ -107,8 +107,8 @@
     "blueprint": [  ],
     "color_palette": "aircraft_standard",
     "parts": [
-      { "x": -1, "y": 1, "parts": [ "frame_se", "windshield_se" ] },
-      { "x": -1, "y": -1, "parts": [ "frame_sw", "windshield_sw" ] },
+      { "x": -1, "y": 1, "parts": [ "frame_se", "windshield_se_angular" ] },
+      { "x": -1, "y": -1, "parts": [ "frame_sw", "windshield_sw_angular" ] },
       { "x": 1, "y": 0, "parts": [ "frame_horizontal", "windshield_framed_front", "small_storage_battery" ] },
       { "x": -4, "y": 0, "parts": [ "frame_vertical", "aluminum_halfboard_tail_hub" ] },
       { "x": 1, "y": 1, "parts": [ "frame_ne", "xlhalfboard_ne" ] },
@@ -348,7 +348,7 @@
     "blueprint": [  ],
     "color_palette": "aircraft_standard",
     "parts": [
-      { "x": -1, "y": 1, "parts": [ "frame_se", "windshield_se" ] },
+      { "x": -1, "y": 1, "parts": [ "frame_se", "windshield_se_angular" ] },
       { "x": -1, "y": -1, "parts": [ "frame_sw" ] },
       { "x": 1, "y": 0, "parts": [ "frame_horizontal", "windshield_framed_front" ] },
       { "x": 1, "y": 1, "parts": [ "frame_ne", "xlhalfboard_ne" ] },
