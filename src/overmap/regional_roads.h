@@ -5,6 +5,7 @@
 
 #include <functional>
 #include <memory>
+#include <span>
 #include <vector>
 
 namespace regional_roads {
@@ -62,6 +63,10 @@ struct planning_work {
 auto repair_path(
     point first, point last, point arrival, const std::function<int(point, point, bool)>& cost,
     int* expansions) -> std::vector<point>;
+
+auto share_parallel_path(
+    std::span<const point> planned, point arrival, const std::function<bool(point, point)>& linked,
+    const std::function<int(point, point, bool)>& cost, int* expansions) -> std::vector<point>;
 
 // All coordinates are absolute OMTs. Queries may use any lossless spatial index.
 class planner {

@@ -298,6 +298,70 @@ auto repair_path(
         expansions, std::numeric_limits<int>::max(), 1, heading(arrival));
 }
 
+auto share_parallel_path(
+    std::span<const point> planned, point arrival, const std::function<bool(point, point)>& linked,
+    const std::function<int(point, point, bool)>& cost, int* expansions) -> std::vector<point> {
+    const auto parallel_steps = [&](std::span<const point> path) {
+        constexpr int minimum_run = 3;
+        auto runs = std::array<int, 2>{};
+        auto previous = point{};
+        int total = 0;
+        for (std::size_t i = 1; i < path.size(); ++i) {
+            const auto a = path[i - 1];
+            const auto b = path[i];
+            const auto dir = b - a;
+            const bool reused = linked(a, b);
+            if (dir != previous || reused) { runs = {}; }
+            previous = dir;
+            if (reused) { continue; }
+            const auto side = point{-dir.y, dir.x};
+            for (std::size_t s = 0; s < runs.size(); ++s) {
+                const auto offset = s == 0 ? side : -side;
+                if (!linked(a + offset, b + offset)) {
+                    runs[s] = 0;
+                    continue;
+                }
+                if (++runs[s] == minimum_run) {
+                    total += minimum_run;
+                } else if (runs[s] > minimum_run) {
+                    ++total;
+                }
+            }
+        }
+        return total;
+    };
+    const int original_parallel = parallel_steps(planned);
+    if (original_parallel == 0) { return {}; }
+
+    auto ribbon = std::unordered_set<point>();
+    for (const auto p : planned) {
+        ribbon.insert(p);
+        for (const auto dir : directions) { ribbon.insert(p + dir); }
+    }
+    auto shared = repair_path(
+        planned.front(), planned.back(), arrival,
+        [&](point a, point b, bool turn) {
+            if (!ribbon.contains(b)) { return -1; }
+            const int base = cost(a, b, turn);
+            return base < 0 ? -1 : base + (linked(a, b) ? 0 : 4);
+        },
+        expansions);
+    // Allow one lateral step onto the shared road and one back off, not a detour.
+    if (shared.empty() || shared.size() > planned.size() + 2
+        || parallel_steps(shared) >= original_parallel) {
+        return {};
+    }
+    const auto reused_steps = [&](std::span<const point> path) {
+        int steps = 0;
+        for (std::size_t i = 1; i < path.size(); ++i) { steps += linked(path[i - 1], path[i]); }
+        return steps;
+    };
+    if (std::ssize(shared) - reused_steps(shared) >= std::ssize(planned) - reused_steps(planned)) {
+        return {};
+    }
+    return shared;
+}
+
 class planner::implementation {
 public:
     implementation(settings config, settlements towns, terrain surface, terrain coarse_surface)

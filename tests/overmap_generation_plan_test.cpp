@@ -25,8 +25,10 @@
 #include "overmap/overmapbuffer_registry.h"
 #include "overmap/property_access.h"
 #include "overmap/regional_roads.h"
+#include "overmap/road_network.h"
 #include "overmap/road_profile.h"
 #include "overmap/rural_road_routes.h"
+#include "overmap/simple_pathfinding.h"
 #include "overmap/site_border.h"
 #include "overmap/site_clearance.h"
 #include "overmap/unique_site_batch.h"
@@ -872,6 +874,68 @@ TEST_CASE("destination_road_plans_a_shared_corridor", "[unit][overmap][regional_
     const auto later = between(south_later, 2, 3);
     REQUIRE(later != south_later.end());
     CHECK((*later)->path == (*collector)->path);
+}
+
+TEST_CASE("destination_road_shares_an_adjacent_run", "[unit][overmap][regional_roads]") {
+    auto planned = std::vector<point>();
+    for (int y = 1; y <= 9; ++y) { planned.emplace_back(2, y); }
+    const auto existing_road = regional_roads::area{{1, 2}, {1, 8}};
+    const auto linked = [&](point a, point b) {
+        return existing_road.contains(a) && existing_road.contains(b);
+    };
+    const auto interior = regional_roads::area{{1, 1}, {2, 9}};
+    const auto cost = [&](point from, point to, bool turn) {
+        return !interior.contains(to) || (from == planned.front() && turn) ? -1 : 1;
+    };
+
+    SECTION("One shared road preserves the endpoints and incoming approach") {
+        const auto path =
+            regional_roads::share_parallel_path(planned, point_south, linked, cost, nullptr);
+        REQUIRE(path.size() >= 2);
+        CHECK(path.front() == planned.front());
+        CHECK(path[1] == planned[1]);
+        CHECK(path.back() == planned.back());
+        for (int y = 3; y <= 7; ++y) {
+            CHECK(std::ranges::contains(path, point{1, y}));
+            CHECK_FALSE(std::ranges::contains(path, point{2, y}));
+        }
+    }
+
+    SECTION("The original route remains available when the shared road cannot be reached") {
+        const auto blocked_cost = [&](point from, point to, bool turn) {
+            return existing_road.contains(to) ? -1 : cost(from, to, turn);
+        };
+        CHECK(
+            regional_roads::share_parallel_path(planned, point_south, linked, blocked_cost, nullptr)
+                .empty());
+    }
+}
+
+TEST_CASE("parallel_roads_keep_explicit_junctions", "[data][overmap][regional_roads]") {
+    using om_direction::type;
+    auto terrain = overmap(point_abs_om{});
+    const auto& road = *overmap_connection_id("local_road");
+    const auto cache = overmap_connection::scoped_subtype_cache();
+    const auto seeded_rng = scoped_rng(world_seed);
+    auto new_road = pf::directed_path<point_om_omt>();
+    const auto field = oter_id("field");
+    const auto existing_road = oter_id("road_ns");
+    for (int y = 2; y <= 8; ++y) {
+        terrain.ter_set({2, y, 0}, field);
+        terrain.ter_set({3, y, 0}, existing_road);
+        new_road.nodes.emplace_back(point_om_omt{2, y}, y < 8 ? type::south : type::invalid);
+    }
+    REQUIRE(terrain.build_connection(road, new_road, 0));
+    CHECK(road_network::linked(terrain, {2, 4, 0}, {2, 5, 0}));
+    CHECK_FALSE(road_network::linked(terrain, {2, 4, 0}, {3, 4, 0}));
+    CHECK_FALSE(road_network::linked(terrain, {2, 5, 0}, {3, 5, 0}));
+
+    auto junction = pf::directed_path<point_om_omt>();
+    junction.nodes.emplace_back(point_om_omt{2, 4}, type::east);
+    junction.nodes.emplace_back(point_om_omt{3, 4});
+    REQUIRE(terrain.build_connection(road, junction, 0));
+    CHECK(road_network::linked(terrain, {2, 4, 0}, {3, 4, 0}));
+    CHECK_FALSE(road_network::linked(terrain, {2, 5, 0}, {3, 5, 0}));
 }
 
 using terrain_row = std::vector<int>;
@@ -1760,6 +1824,16 @@ TEST_CASE("site_clearance_uses_exact_surface_tiles", "[unit][overmap]") {
     clearance.claim(neighbor, relation::independent, true);
     CHECK(clearance.blocks(point_om_omt(5, 8), relation::farm, false));
     CHECK_FALSE(clearance.blocks(point_om_omt(6, 8), relation::farm, false));
+
+    // A small landmark on the far side of a seam still protects its surroundings
+    // from a large complex without excluding ordinary lots or agriculture.
+    const std::array landmark{point_om_omt(-1, 80)};
+    clearance.claim_landmark(landmark, false);
+    const point_om_omt edge{site_placement::landmark_clearance - 1, 80};
+    CHECK(clearance.blocks(edge, relation::independent, true));
+    CHECK_FALSE(clearance.blocks(edge + point_east, relation::independent, true));
+    CHECK_FALSE(clearance.blocks(edge, relation::independent, false));
+    CHECK_FALSE(clearance.blocks(edge, relation::farm, true));
 }
 
 TEST_CASE(

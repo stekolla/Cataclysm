@@ -21,6 +21,11 @@ For task-specific instructions, see [overmap placement](place-a-location-on-the-
 4. Independent specials use the remaining occurrence allowance after settlement placement.
    Agricultural and rural passes look for usable frontage before extending access.
 
+Settlement parcels use the occupied ground-floor tile count. Properties covering 4–5
+tiles require settlement size 4, those covering 6–15 require size 6, and those covering
+16 or more require size 10. Reserved facilities and ordinary infill follow the same
+limits. A stricter catalog or special restriction still applies.
+
 The `settlement_sites` preview uses detached natural terrain, not loaded overmaps or the
 live unique-site ledger. It shows reservations, not a finished settlement. Each overmap
 applies only the placements or fragments it owns.
@@ -66,6 +71,11 @@ allows the planner to prepare terrain and relax city limits on the final pass.
   [Start selection](../../src/start_location.cpp) checks scenario coverage before the
   player chooses a scenario. Manual and random choices use the same eligible locations.
 
+Independent non-farm sites with at least 16 surface tiles must leave 24 overmap tiles
+clear of globally unique reservations. Measure from the nearest occupied surface tiles,
+including across overmap borders. This buffer also applies when adding a large missing
+scenario start or mission destination.
+
 ## Road classes and physical connectivity
 
 **Arterials** carry intercity traffic, **collectors** provide secondary connections and
@@ -89,6 +99,11 @@ Use the same inputs on both sides of a crossing so generation order cannot move 
 repairs can route around protected land but cannot move a reserved crossing or its
 approach. Each overmap builds only its own segment; never generate or rewrite a neighbor
 to make a seam match. Report unresolved routes instead of overwriting protected sites.
+
+During construction, a route can merge a sustained one-tile parallel run into an
+existing road. The merge preserves endpoints and reserved approaches, adds fewer
+new links, and can add up to two tiles of travel. Adjacent through-roads join only
+where either side already specifies a cross-link.
 
 Before developing mainland streets, follow physical roads from built exits. For an
 unconnected town, try local repairs, then move the town to a nearby connected road

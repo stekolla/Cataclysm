@@ -177,6 +177,16 @@ struct surface_access {
 
 constexpr int junction_spacing = 4;
 
+// Count occupied ground tiles, so upper floors and empty courtyards do not
+// disqualify otherwise compact properties. Apply the same limits to reserved
+// anchors, saved pads and ordinary infill.
+auto fits_settlement(const citygen::building& entry, int size) -> bool {
+    const auto area = entry.surface.size();
+    if (area >= 16) { return size >= 10; }
+    if (area >= 6) { return size >= 6; }
+    return area < 4 || size >= 4;
+}
+
 auto preferred_size(const std::array<int, 2>& range) -> int { return (range[0] + range[1]) / 2; }
 
 auto city_land(oter_id terrain) -> bool {
@@ -464,6 +474,7 @@ auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets,
                 for (const auto& entry : config.catalog) {
                     if ((entry.migrated() && !entry.retain_infill) || entry.surface.size() < 6
                         || entry.surface.size() > static_cast<size_t>(district.budget)
+                        || !fits_settlement(entry, town.size)
                         || config.weight(entry, town.size) <= 0
                         || !compatible(entry, *district.kind)
                         || (!district.kind->characteristic.empty()
@@ -616,7 +627,7 @@ void overmap::reserve_city_properties(
         std::vector<const citygen::building*> eligible;
         for (const auto& entry : config.catalog) {
             if (entry.migrated() && (entry.needs_reservation() || entry.fringe)
-                && compatible(entry, *district.kind)
+                && compatible(entry, *district.kind) && fits_settlement(entry, town.size)
                 && entry.special->get_constraints().city_size.contains(town.size)
                 && remaining_allowance(entry, available) > 0
                 && (entry.anchor_only || config.weight(entry, town.size) > 0)
@@ -913,6 +924,18 @@ void overmap::build_city_blocks(
             for (const auto dir : om_direction::all) {
                 const auto q = p + om_direction::displace(dir);
                 if (i + 1 < points.size() && q == points[i + 1]) { direction = dir; }
+            }
+            // A straight street needs room for frontage between it and the next
+            // street. A single offset at a bend or junction is still legitimate.
+            if (i > 0 && i + 1 < points.size() && path.nodes.back().dir == direction) {
+                for (const auto side :
+                     {om_direction::turn_left(direction), om_direction::turn_right(direction)}) {
+                    const auto offset = om_direction::displace(side);
+                    if (linked(p + offset, points[i - 1] + offset)
+                        && linked(p + offset, points[i + 1] + offset)) {
+                        return false;
+                    }
+                }
             }
             before.push_back(link_mask(p));
             path.nodes.emplace_back(p, direction);
@@ -1326,6 +1349,7 @@ auto overmap::develop_city(
     -> std::vector<citygen::neighborhood> {
     const auto& config = get_mapgen_settings().city_spec.neighborhoods;
     const auto weight = [&](const citygen::building& entry) {
+        if (!fits_settlement(entry, town.size)) { return 0; }
         if (entry.migrated() && !entry.retain_infill
             && (!plan || entry.needs_reservation() || !entry.interior
                 || !entry.special->get_constraints().city_size.contains(town.size)

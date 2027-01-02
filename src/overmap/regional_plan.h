@@ -48,9 +48,6 @@ struct start_reservation {
     void deserialize(const JsonObject& obj);
     void apply(overmap& area) const;
 };
-void reserve_starts(
-    overmap& area, tripoint_abs_omt center, std::map<start_location_id, tripoint_abs_omt>& starts,
-    std::vector<start_reservation>& placements);
 void record_prepared_start(start_reservation placement);
 void apply_start_reservations(overmap& area);
 void prepare(overmapbuffer& buffer);
