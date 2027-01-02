@@ -276,30 +276,38 @@ function route(m, k) {
     }
     base(und ? "#242f3b" : meadow);
     if (!rail && !und) return roadSurface(m, k);
+    if (k === "ants" || k === "acid_ants") {
+        // Packed earth galleries bow between chambers but meet at the
+        // midpoint of each edge, independent of the subtile rotation.
+        const acid = k === "acid_ants";
+        for (const [width, color] of [[5, ink], [4, acid ? "#69753a" : "#91643d"],
+            [3, acid ? "#424d30" : "#4c392f"]]) {
+            oval(16, 16, width, width, color);
+            for (const [bit, dx, dy] of [[1, 0, 1], [2, 1, 0], [4, -1, 0], [8, 0, -1]]) {
+                if (!(m & bit)) continue;
+                for (let i = 0; i <= 16; i++) {
+                    const bend = Math.round(2 * Math.sin(Math.PI * i / 16));
+                    r(16 + i * dx - bend * dy - width, 16 + i * dy + bend * dx - width,
+                        width * 2, width * 2, color);
+                }
+            }
+        }
+        return;
+    }
     const w = rail ? 3 : 2;
     routeBand(m, w + 2, ink);
-    routeBand(m, w + 1, rail ? "#655248" : slate);
-    routeBand(m, w, k === "acid_ants" ? "#849c41" : k === "sewer" ? "#427972" : tar);
-    // Pipe collars stay clear of junctions and stop short of the tile edge.
+    routeBand(m, w + 1, rail ? "#655248" : "#60727b");
+    routeBand(m, w, k === "sewer" ? "#386b64" : tar);
     if (k === "sewer") {
-        for (const [side, dx, dy] of [
-            [1, 0, 1],
-            [2, 1, 0],
-            [4, -1, 0],
-            [8, 0, -1],
-        ]) {
-            if (!(m & side)) continue;
-            const x = 16 + dx * 10,
-                y = 16 + dy * 10;
-            if (dx) {
-                tile(x - 2, 9, 4, 14, slate);
-                r(x - 1, 10, 2, 12, silver);
-            } else {
-                tile(9, y - 2, 14, 4, slate);
-                r(10, y - 1, 12, 2, silver);
-            }
-            for (const offset of [5, 14]) r(15 + dx * offset, 15 + dy * offset, 2, 2, "#a9d7aa");
+        for (const [bit, dx, dy] of [[1, 0, 1], [2, 1, 0], [4, -1, 0], [8, 0, -1]]) {
+            if (!(m & bit)) continue;
+            const x = 16 + dx * 8, y = 16 + dy * 8;
+            for (const j of [-5, 3])
+                r(x + (dx ? -1 : j), y + (dy ? -1 : j),
+                    2, 2, "#9fb3aa");
+            line(x, y, x + dx * 3, y + dy * 3, "#86b59d");
         }
+        if (!m) tile(11, 11, 10, 10, "#54877c");
     }
     if (rail) {
         for (let a of [1, 2, 4, 8])

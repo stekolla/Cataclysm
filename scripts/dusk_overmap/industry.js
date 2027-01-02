@@ -551,6 +551,40 @@ function miGoTowerArt(key, ground, subject, surface = false) {
         serviceBlock(earth);
     });
 
+    // Preserve the footprint from mapgen at sites where a repeated building
+    // symbol would hide bends, dead ends and rooms larger than a single tile.
+    for (const { definition: layout } of read("mapgen")) {
+        const placement = layout.om_terrain;
+        const key = Array.isArray(placement) && placement.length === 1 ? placement[0] : placement;
+        if (typeof key !== "string") continue;
+        const military = key.startsWith("mil_base_tunnels_");
+        const lab = /^central_lab_(?:core_(?:center|corner|edge)|up(?:_corner)?|down(?:_center|_corner)?)$/.test(key);
+        if (!military && !lab) continue;
+        const rows = layout["object.rows"]?.map((row) => [...row]);
+        if (rows?.length !== 24 || rows.some((row) => row.length !== 24)) continue;
+        replaceArt(
+            key,
+            () => {
+                base("#242f3b", 18);
+                const rock = military ? "@" : "-";
+                const wall = military ? "/" : "|";
+                const floor = military ? "#48525b" : "#425463";
+                const trim = military ? "#778585" : "#829baa";
+                for (let y = 0; y < 32; y++) {
+                    for (let x = 0; x < 32; x++) {
+                        const cell = rows[Math.floor((y * 24) / 32)][Math.floor((x * 24) / 32)];
+                        if (cell === rock) continue;
+                        if (cell === wall) r(x, y, 1, 1, trim);
+                        else if (cell === "<" || cell === ">") r(x, y, 1, 1, amber);
+                        else if (military && cell === "i") r(x, y, 1, 1, "#6f8e8d");
+                        else r(x, y, 1, 1, floor);
+                    }
+                }
+            },
+            { rotates: true },
+        );
+    }
+
     // Rack and room colors aid navigation once underground terrain is visible.
     family(/(?:^vault - (?:passage|transition bay)|military base - tunnel|distorted hallway)/, () => {
         base(subsoil);

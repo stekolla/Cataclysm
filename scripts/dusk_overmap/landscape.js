@@ -128,22 +128,16 @@
         }
     }
 
-    function scattered(key) {
-        return key === "triffid_field";
-    }
-
     // Preserve the authored center and thin the substrate at exposed sides.
     function margin(mask, key, tint, width) {
         const source = previewFrame(unique.get(key).fg, 0);
-        const drift = scattered(key);
-        const dx = drift ? rnd(16) : 0, dy = drift ? rnd(16) : 0;
         grassland();
         const phase = rnd(628) / 100;
         for (let y = 0; y < 32; y++) {
             for (let x = 0; x < 32; x++) {
-                const d = depth(mask | 240, x, y, drift ? 29 : 15) - width
-                    + ripple(x, y, phase) * (drift ? 1.4 : 0.75);
-                if (d > 0) grid[y][x] = source[(y + dy) % 32][(x + dx) % 32];
+                const d = depth(mask | 240, x, y, 15) - width
+                    + ripple(x, y, phase) * 0.75;
+                if (d > 0) grid[y][x] = source[y][x];
                 else if (d > -2) grid[y][x] = tint;
             }
         }
@@ -175,7 +169,7 @@
     // then the east and west outer columns, top to bottom.
     const offsets = [[0, 1], [-1, 0], [0, -1], [1, 0], [-1, 1], [-1, -1], [1, -1], [1, 1],
         [2, -1], [2, 0], [2, 1], [-2, -1], [-2, 0], [-2, 1]];
-    for (const [group, patch] of [["fungal", fungalPatch], ["migo", miGoPatch], ["slime", slimePatch]]) {
+    for (const [group, patch] of [["fungal", fungalPatch], ["migo", miGoPatch], ["slime", slimePatch], ["triffid", triffidPatch]]) {
         offsets.forEach(([x, y], i) => {
             if (group === "slime" && Math.abs(x) > 1) return;
             const slice = patch(x, y);
@@ -209,61 +203,6 @@
         });
     }
 
-    function triffidOutskirts() {
-        const group = "triffid";
-        const [soil, shade, light] = ["#375036", "#698849", "#abbb63"];
-        seed = hash(group);
-        grid = blank(96, 96);
-        for (let y = 0; y < 96; y += 32)
-            for (let x = 0; x < 96; x += 32) at(x, y, grassland);
-        const grass = grid.map((row) => row.slice());
-        for (let y = 0; y < 96; y++) {
-            for (let x = 0; x < 96; x++) {
-                const d = Math.hypot(x - 48, (y - 48) * 1.13)
-                    + 3 * Math.sin(x / 5 + y / 8) + 2 * Math.sin(x / 3 - y / 4);
-                if (d < 39) r(x, y, 1, 1, soil + (d < 27 ? "c0" : d < 34 ? "85" : "42"));
-            }
-        }
-        for (let i = 0; i < 19; i++) {
-            let angle = (2 * Math.PI * i) / 19;
-            let x = 48, y = 48;
-            const steps = 6 + rnd(5);
-            for (let j = 0; j < steps; j++) {
-                const a = x + 4 * Math.cos(angle) + rnd(3) - 1;
-                const b = y + 4 * Math.sin(angle) + rnd(3) - 1;
-                line(x, y, a, b, shade, j < 5 ? 2 : 1);
-                x = Math.round(a);
-                y = Math.round(b);
-                angle += (rnd(7) - 3) / 10;
-                if (j < 4 || rnd(3)) continue;
-                const w = 1 + rnd(3);
-                oval(x, y + 1, w + 1, 2, soil);
-                oval(x, y, w, 1, shade);
-                dash(x - 1, y - 1, 2, light);
-            }
-        }
-        // Each neighbor may independently be forest, a road or another site.
-        // Feather the ends of every slice so no vein stops at a straight cut.
-        for (let y = 0; y < 96; y++) {
-            for (let x = 0; x < 96; x++) {
-                const edge = Math.min(x % 32, y % 32, 31 - x % 32, 31 - y % 32);
-                if (edge < 7 && grid[y][x] !== grass[y][x]) {
-                    const alpha = ["18", "32", "48", "62", "83", "ad", "d0"][edge];
-                    grid[y][x] = blend(grass[y][x], grid[y][x] + alpha);
-                }
-            }
-        }
-        const patch = grid;
-        const offsets = [[0, 1], [-1, 0], [0, -1], [1, 0], [-1, 1], [-1, -1], [1, -1], [1, 1]];
-        offsets.forEach(([x, y], i) => {
-            landscape("fringe_" + group, i, 1, () => {
-                grid = patch.slice(32 + y * 32, 64 + y * 32)
-                    .map((row) => row.slice(32 + x * 32, 64 + x * 32));
-            });
-        });
-    }
-    triffidOutskirts();
-
     // The subterranean rim meets bare rock instead of grass.
     function strata() {
         base("#242f3b", 26);
@@ -279,6 +218,75 @@
 
     add("om_blob_sink", blobSink);
     register(tiles.at(-1));
+
+    // Markers sit above the continuous floor, leaving the edges free to join.
+    for (const key of ["mine_down", "mine_finale", "cave_underground",
+        "cave_rat", "cave_rat_underground", "spider_pit_under"]) {
+        add("om_depth_" + key, () => {
+            if (key === "spider_pit_under") {
+                for (const [x, y] of [[6, 8], [16, 4], [26, 8], [26, 23], [16, 27], [6, 23]])
+                    line(16, 16, x, y, "#82959b");
+                trail(silver, 10, 12, 16, 10, 22, 12, 22, 20, 16, 22, 10, 20, 10, 12);
+                oval(16, 16, 3, 3, ink);
+                dash(15, 16, 2, red);
+            } else if (key === "mine_finale") {
+                oval(16, 18, 9, 7, deep);
+                trail(amber, 9, 20, 13, 15, 18, 18, 22, 11);
+                dash(12, 14, 3, gold);
+            } else {
+                const mine = key === "mine_down";
+                panel(10, 9, 12, 15, ink, mine ? "#bd8855" : slate, ink);
+                for (const x of [12, 19]) r(x, 10, 1, 13, "#c99864");
+                for (let y = 11; y <= 21; y += 3) dash(13, y, 6, mine ? gold : chalk);
+                if (key.startsWith("cave_rat")) {
+                    oval(23, 21, 4, 3, "#58464a");
+                    trail("#c58b78", 23, 22, 26, 24, 25, 26);
+                    dash(20, 20, 2, red);
+                }
+            }
+        });
+        register(tiles.at(-1));
+    }
+    function excavation(mask, mine) {
+        strata();
+        const phase = rnd(628) / 100;
+        const edge = (x, y) => depth(mask, x, y, mine ? 9 : 16)
+            + ripple(x, y, phase) * (mine ? 0.4 : 1.1);
+        for (let y = 0; y < 32; y++) {
+            for (let x = 0; x < 32; x++) {
+                const d = edge(x, y);
+                if (d < 2) continue;
+                grid[y][x] = d < 4 ? "#121e2c" : mine
+                    ? d < 6 ? "#735b46" : d < 8 ? "#342e30" : "#524944"
+                    : d < 6 ? "#65717a" : d < 8 ? "#34404b" : "#44525c";
+            }
+        }
+        for (let i = 0; i < 16; i++) {
+            const x = 4 + rnd(24), y = 4 + rnd(24);
+            if (edge(x, y) < 8) continue;
+            dash(x, y, 2 + rnd(2), mine ? "#736254" : "#536472");
+            dash(x, y + 1, 2, mine ? "#392f2b" : "#293844");
+        }
+        if (mine) {
+            for (const [bit, x, y, dx, dy] of [
+                [1, 8, 4, 1, 0], [2, 26, 8, 0, 1], [4, 8, 26, 1, 0], [8, 4, 8, 0, 1],
+            ]) {
+                if (!(mask & bit)) continue;
+                for (const i of [0, 14]) {
+                    const u = x + dx * i, v = y + dy * i;
+                    tile(u - 1, v - 1, 4, 4, "#975939");
+                    dash(u, v, 2, "#e8b064");
+                }
+            }
+        } else {
+            for (let i = 0; i < 5; i++) {
+                const x = 5 + rnd(22), y = 7 + rnd(20);
+                if (edge(x, y) < 8) continue;
+                poly("#1b2a38", x - 3, y + 2, x, y - 4, x + 3, y + 2);
+                line(x - 2, y, x, y - 4, "#87929b");
+            }
+        }
+    }
 
     function pool(mask) {
         strata();
@@ -298,6 +306,8 @@
 
     for (let mask = 0; mask < 256; mask++) {
         if (!valid(mask)) continue;
+        landscape("cavern", mask, 4, () => excavation(mask, false));
+        landscape("drift", mask, 3, () => excavation(mask, true));
         landscape("water", mask, mask === 255 ? 16 : 5, () => wetland(mask, false));
         landscape("bog", mask, mask === 255 ? 20 : 6, () => wetland(mask, true));
         for (let edges = 0; edges < 16; edges++) {
@@ -320,10 +330,8 @@
         for (const [key, source, tint, width] of [
             ["crop", "farmland_straight", "#637049", 3],
             ["hay", "hayfield_straight", "#74724f", 3],
-
-            ...["triffid_field", "triffid_grove", "triffid_sprout"].map((id) => [id, id, "#4f6948", 4]),
         ]) {
-            landscape(key, mask, scattered(key) ? 5 : 1, () => margin(mask, source, tint, width));
+            landscape(key, mask, 1, () => margin(mask, source, tint, width));
         }
     }
 }

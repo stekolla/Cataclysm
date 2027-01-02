@@ -109,7 +109,65 @@
             );
         }
     const matching = (pattern) => ids.filter((i) => pattern.test(names[i]));
-    claim(matching(/basement|cellar|park underground|lost level/), () => {
+    function cellarRoom(kind, up, down) {
+        base("#242f3b", 22);
+        for (const [x, y, width] of [[2, 6, 4], [25, 24, 4], [7, 28, 6], [21, 2, 5]]) {
+            dash(x, y, width, "#344350");
+            dash(x, y + 1, width, "#192635");
+        }
+
+        // Show a cutaway chamber against the rock with stairs inset into
+        // its wall. A basement label alone does not imply a known route.
+        const rough = kind === "farm";
+        const wide = kind === "public";
+        const x = wide ? 4 : rough ? 7 : 6;
+        const y = rough ? 7 : 5;
+        const width = 32 - 2 * x;
+        const height = 32 - 2 * y;
+        const floor = rough ? "#514739" : "#3c4851";
+        const wall = rough ? "#897965" : "#74818b";
+        panel(x, y, width, height, floor, wall, "#182530");
+        dash(x + 2, y + 2, width - 4, rough ? "#5c5247" : "#505e69");
+        for (let j = y + 5; j < y + height - 3; j += 4)
+            dash(x + 3, j, width - 7, rough ? "#5c5247" : "#45545f");
+
+        if (wide) {
+            r(14, 8, 2, 7, "#78858b");
+            r(14, 20, 2, 6, "#78858b");
+            panel(20, 9, 5, 13, "#586069", "#7d838c", "#343940");
+        } else {
+            panel(x + 3, y + 4, 5, 10, "#6d6255", "#9d8b73", "#3e3935");
+            tile(x + 4, y + height - 7, 5, 4, rough ? "#817450" : "#6e7777");
+        }
+        if (up) {
+            const u = wide ? 9 : 18;
+            r(u - 1, 7, 7, 10, "#283641");
+            for (const j of [8, 10, 12, 14]) dash(u, j, 5, j < 11 ? chalk : "#7f969e");
+        }
+        if (down) {
+            r(17, 18, 7, 7, ink);
+            for (const j of [19, 21, 23]) dash(18, j, 5, j === 19 ? "#7f969e" : "#516873");
+        }
+    }
+    const cellarGroups = new Map();
+    for (const key of matching(/basement|cellar/)) {
+        if (owners.has(key)) continue;
+        const label = names[key];
+        const institutional = label !== "basement" || /^(urban_|retirement_community_b_|necropolis_b_)/.test(key);
+        const kind = /farm|cellar/.test(label) ? "farm" : institutional ? "public" : "home";
+        const flags = terrain[key],
+            up = flags.includes("KNOWN_UP"),
+            down = flags.includes("KNOWN_DOWN"),
+            rotates = !flags.includes("NO_ROTATE");
+        const signature = [kind, up, down, rotates].join("/");
+        if (!cellarGroups.has(signature))
+            cellarGroups.set(signature, { kind, up, down, rotates, keys: [] });
+        cellarGroups.get(signature).keys.push(key);
+    }
+    for (const { kind, up, down, rotates, keys } of cellarGroups.values())
+        claim(keys, () => cellarRoom(kind, up, down), { rotates });
+
+    claim(matching(/park underground|lost level/), () => {
         base("#1d3140");
         panel(4, 4, 24, 24, slate, "#70929b", deep);
         r(8, 8, 16, 16, tar);

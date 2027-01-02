@@ -77,11 +77,11 @@ function drawHoneycomb(keep) {
 // the landmark. Slice the surrounding growth only after drawing it all.
 function colonyPatch(group, colors) {
     const savedGrid = grid, savedSeed = seed;
-    const fungal = group === "fungal";
+    const fungal = group === "fungal", triffid = group === "triffid";
     seed = hash(group);
     grid = blank(160, 96);
     function depthAt(x, y) {
-        const u = x + (fungal ? 204 : 153);
+        const u = x + (fungal ? 204 : triffid ? 255 : 153);
         const noise = Math.sin(u / 14 + y / 8) + Math.cos(y / 13 - u / 9)
             + 0.4 * Math.sin(u / 4 + y / 5) + 0.22 * Math.sin(u / 2 - y / 3);
         return 48 - Math.hypot((x - 80) * 0.77, (y - 48) * 1.14) + noise * 5;
@@ -100,16 +100,25 @@ function colonyPatch(group, colors) {
             const a = x + Math.round(Math.cos(angle) * 6) + rnd(7) - 3;
             const b = y + Math.round(Math.sin(angle) * 4) + rnd(5) - 2;
             if (depthAt(a, b) < -3) break;
-            line(x, y, a, b, fungal ? "#b7a5d2" : "#af6978", j < 4 ? 2 : 1);
+            if (triffid) {
+                line(x, y, a, b, "#233d29", 3);
+                line(x, y, a, b, j < 4 ? "#94ab53" : "#76954c", j < 4 ? 2 : 1);
+            } else line(x, y, a, b, fungal ? "#b7a5d2" : "#af6978", j < 4 ? 2 : 1);
             x = a;
             y = b;
             if (!rnd(4)) angle += rnd(3) - 1;
         }
     }
-    for (let i = 0; i < (fungal ? 100 : 56); i++) {
+    for (let i = 0; i < (fungal ? 100 : triffid ? 135 : 56); i++) {
         const x = rnd(160), y = rnd(96);
-        if (depthAt(x, y) < (fungal ? -4 : 1)) continue;
-        if (fungal) {
+        if (depthAt(x, y) < (fungal || triffid ? -4 : 1)) continue;
+        if (triffid) {
+            const w = 2 + rnd(3);
+            oval(x, y + 1, w + 1, 3, "#1c392d");
+            oval(x, y, w, 3, rnd(2) ? "#688d49" : "#547b39");
+            dash(x - 2, y - 2, w, "#b9ce65");
+            if (!rnd(3)) dash(x - 1, y, 2, amber);
+        } else if (fungal) {
             const w = 1 + rnd(4);
             oval(x, y + 2, w, 2, "#4b5261");
             oval(x, y, w, Math.ceil(w / 2), rnd(2) ? "#aab9b3" : "#b9a3cc");
@@ -136,6 +145,7 @@ function colonyPatch(group, colors) {
         .map((row) => row.slice(64 + x * 32, 96 + x * 32));
 }
 const fungalPatch = colonyPatch("fungal", ["#586760", "#66697a", "#55546a"]);
+const triffidPatch = colonyPatch("triffid", ["#4f6948", "#42643e", "#274c3a"]);
 const miGoPatch = colonyPatch("migo", ["#514e4d", "#564457", "#422f46"]);
 
 // Black goo reads by its silhouette and the small cold reflections on
@@ -255,7 +265,7 @@ function fungalGround() {
 
 {
     const rotating = { rotates: true };
-    const rock = "#293640";
+    const rock = "#242f3b";
     const dirt = "#79674e";
     const shallowWater = "#3a7884";
     const deepWater = "#1b4156";
@@ -740,7 +750,8 @@ function fungalGround() {
         dash(9, 13, 3, "#8a9184");
     }
 
-    claim("cave cave_rat", () => pit(ink, "#62746d", true));
+    claim("cave", () => pit(ink, "#62746d", true));
+    claim("cave_rat", () => pit(ink, "#62746d"));
     claim("cave_underground cave_rat_underground cavern spider_pit_under", () => {
         pit(deep);
         for (const [x, y] of [
@@ -849,83 +860,88 @@ function fungalGround() {
         });
     }
 
-    function triffidField() {
-        base("#42643e", 24);
-        for (let i = 0; i < 10; i++) {
-            const x = 4 + rnd(24);
-            const y = 4 + rnd(24);
-            const width = 2 + rnd(3);
-            trail("#648147", x, y, x + 2, y + 3, x + 5, y + 2);
-            oval(x, y + 1, width + 1, 3, fir);
-            oval(x, y, width, 2, "#688d49");
-            dash(x - 1, y - 1, width, "#abbb63");
-            if (i % 3 === 0) dash(x - 1, y, 2, amber);
+    function triffidFlower(small = false) {
+        const radius = small ? 6 : 10;
+        oval(16, 17, radius + 5, radius + 3, ink);
+        for (let i = 0; i < 9; i++) {
+            const a = i * Math.PI * 2 / 9;
+            const x = 16 + Math.round(Math.cos(a) * radius);
+            const y = 16 + Math.round(Math.sin(a) * (radius - 1));
+            oval(x, y, 5, 5, "#35552e");
+            oval(x, y - 1, 4, 3, "#90ab52");
+            dash(x - 2, y - 3, 4, lichen);
         }
+        oval(16, 16, 8, 7, fir);
+        oval(16, 15, 6, 5, "#c84e2f");
+        oval(16, 14, 4, 3, gold);
+        dash(14, 12, 4, "#fff2a0");
     }
-    function triffidFlower() {
-        oval(16, 17, 12, 10, ink);
-        for (const [x, y] of [
-            [16, 8],
-            [9, 11],
-            [23, 11],
-            [7, 17],
-            [25, 17],
-            [11, 22],
-            [21, 22],
-        ]) {
-            oval(x, y, 4, 4, "#50733f");
-            oval(x, y - 1, 3, 3, "#90ab52");
-            dash(x - 1, y - 3, 3, lichen);
+    // The eight field tiles share an ID. The renderer places each slice
+    // relative to the visible grove, even after the whole site turns.
+    claim("triffid_field", () => {
+        grassland();
+        for (const [x, y] of [[6, 8], [25, 15], [15, 24]]) {
+            oval(x, y, 3, 2, "#698849");
+            dash(x - 1, y - 1, 2, amber);
         }
-        oval(16, 16, 7, 6, fir);
-        oval(16, 15, 5, 4, "#cd653a");
-        oval(16, 14, 3, 2, gold);
-    }
-    claim("triffid_field", triffidField);
-    claim("triffid_sprout triffid_grove", () => {
-        triffidField();
-        triffidFlower();
     });
+    for (const id of ["triffid_sprout", "triffid_grove"]) {
+        claim(id, () => {
+            grid = triffidPatch(0, 0);
+            triffidFlower(id === "triffid_sprout");
+        });
+    }
     claim("triffid_grove_roof triffid_grove_z2 triffid_grove_z3", () => {
         woods(2);
         triffidFlower();
     });
-    for (const [suffix, mask] of [
-        ["", 15],
-        ["n", 8],
-        ["e", 2],
-        ["s", 1],
-        ["w", 4],
-        ["en", 10],
-        ["nw", 12],
-        ["se", 3],
-        ["sw", 5],
-    ]) {
-        claim(
-            `triffid_roots${suffix}`,
-            () => {
-                base(rock, 17);
-                routeBand(mask, 7, "#423b3c");
-                routeBand(mask, 4, "#534a3e");
-                for (const [bit, x, y] of [
-                    [8, 15, 0],
-                    [2, 31, 15],
-                    [1, 15, 31],
-                    [4, 0, 15],
-                ]) {
-                    if (mask & bit) line(x, y, 15, 15, "#988251", 2);
-                }
-                oval(16, 16, 5, 5, "#6d6148");
-                dash(14, 14, 4, "#aa995f");
-            },
-            rotating,
-        );
+
+    // The suffixes describe mapgen variants. Follow the actual nine
+    // placements, drawing the entire root system before slicing it.
+    const roots = read("placements")["overmap_special/Triffid Grove"].positions
+        .filter(([key]) => key.startsWith("triffid_roots"));
+    seed = hash("triffid_roots");
+    grid = blank(96, 96);
+    lot(0, 0, 96, 96, "#242f3b");
+    for (const [key, [x, y]] of roots) {
+        if (!x && !y) continue;
+        const u = 48 + 32 * x, v = 48 + 32 * y;
+        const bend = 5 + rnd(6);
+        const a = 48 + x * 18 + y * bend, b = 48 + y * 18 - x * bend;
+        for (const [width, color] of [[12, "#172331"], [9, "#493e38"], [5, "#875c3c"], [2, "#c29758"]]) {
+            const d = Math.floor(width / 2);
+            line(48 - d, 48 - d, a - d, b - d, color, width);
+            line(a - d, b - d, u - d, v - d, color, width);
+        }
+        for (const sign of [-1, 1]) {
+            const e = u + sign * 8 * y, f = v - sign * 8 * x;
+            line(u, v, e, f, "#936e42", 3);
+            line(e, f, e + x * 6, f + y * 6, "#cf995e", 1);
+            oval(e, f, 3, 2, "#526438");
+            dash(e - 1, f - 1, 2, lichen);
+        }
+        oval(u, v, 5, 4, "#513930");
+        oval(u, v - 1, 3, 2, "#bb7946");
+    }
+    oval(48, 48, 12, 10, "#382c2d");
+    oval(48, 47, 9, 7, "#70402d");
+    oval(48, 47, 6, 5, ink);
+    dash(45, 42, 6, amber);
+    const rootSheet = grid;
+    for (const [key, [x, y]] of roots) {
+        claim(key, () => {
+            grid = rootSheet.slice(32 + y * 32, 64 + y * 32)
+                .map((row) => row.slice(32 + x * 32, 64 + x * 32));
+        }, rotating);
     }
     claim("triffid_finale triffid_sprout_finale", () => {
         pit("#59483d", "#6d7052");
-        oval(16, 16, 6, 4, "#985f52");
-        oval(16, 15, 4, 3, "#b87868");
-        dash(14, 15, 4, "#d19c80");
+        for (const [x, y] of [[4, 5], [25, 4], [25, 26], [6, 25]])
+            trail("#bc8851", x, y, x, 14, 16, 16);
+        oval(16, 16, 8, 8, "#492133");
+        oval(16, 15, 6, 6, "#b83f43");
+        oval(15, 13, 4, 3, "#ed7749");
+        dash(13, 12, 4, gold);
     });
 
     claim("rock_border", () => base(rock, 16));
@@ -957,11 +973,8 @@ function fungalGround() {
         electrumite: "#c8b47d",
     };
     for (const [metal, color] of Object.entries(metalTints)) {
-        claim(`omt_ore_vein_${metal}`, () => {
-            // Prospecting sites sit on the surface.
-            grassland();
-            weatheredGround(16, 16, 13, 12, ["#536055", "#55574f", "#434a48"]);
-            trail("#333e41", 3, 26, 10, 19, 17, 14, 17, 9, 26, 3);
+        const id = `omt_ore_vein_${metal}`;
+        function outcrop() {
             const stones = [];
             for (const [x, y, size] of [
                 [8, 21, 4],
@@ -976,12 +989,27 @@ function fungalGround() {
                 } });
             }
             return uprightFrames(stones);
+        }
+        claim(id, () => {
+            grassland();
+            weatheredGround(16, 16, 13, 12, ["#536055", "#55574f", "#434a48"]);
+            trail("#333e41", 3, 26, 10, 19, 17, 14, 17, 9, 26, 3);
+            return outcrop();
         }, { rotates: true, directional: true });
+        // The same prospecting terrain can also be generated in bedrock.
+        add("om_depth_" + id, () => {
+            seed = hash("om_depth_" + id);
+            base("#242f3b", 26);
+            trail("#111e2b", 3, 27, 10, 19, 17, 14, 17, 9, 26, 3);
+            trail(color, 5, 25, 10, 19, 16, 15, 17, 9, 25, 4);
+            return outcrop();
+        }, { rotates: true, directional: true });
+        register(tiles.at(-1));
     }
 
     // Reserve the pickaxe for access points. Plain drift cells repeat underground.
     function mineRock() {
-        base("#2c353b");
+        base(rock);
         for (let a = 0; a < 50; a++) {
             let x = rnd(32),
                 y = rnd(32);
@@ -1037,6 +1065,81 @@ function fungalGround() {
         },
         rotating,
     );
+    // The tower itself is above ground. Its shaft abuts the sewer on
+    // the south side of the north-facing placement.
+    claim("water_tower_-1zl", () => {
+        route(1, "sewer");
+        for (const x of [6, 24]) for (const y of [6, 24]) tile(x, y, 3, 3, slate);
+        panel(8, 8, 16, 16, "#49616e", silver, ink);
+        oval(16, 16, 6, 6, ink);
+        oval(16, 16, 5, 5, "#276387");
+        dash(14, 13, 5, teal);
+        for (const x of [12, 16]) r(x, 15, 1, 7, "#d5ad65");
+        for (const y of [16, 18, 20]) dash(13, y, 3, chalk);
+    }, rotating);
+
+    // One connected cistern, with the corner and edge modules turned
+    // by the placement. Keep the central stair landing above the water.
+    for (const part of ["corner", "edge", "tank"]) {
+        claim("water_tower_" + part, () => {
+            base("#21516a", 10);
+            for (const [x, y] of [[11, 8], [22, 23], [5, 26]]) {
+                dash(x, y, 5, "#3b788b");
+                dash(x + 2, y - 1, 2, "#62a1a4");
+            }
+            if (part !== "tank") {
+                for (let y = 0; y < 32; y++) {
+                    for (let x = 0; x < 32; x++) {
+                        const d = part === "corner" ? Math.min(x, y, (x + y - 5) * 0.7) : y;
+                        if (d < 8) grid[y][x] = d < 1 ? rock : d < 3 ? ink : d < 4 ? silver
+                            : d < 6 ? slate : "#326d7e";
+                    }
+                }
+            }
+            for (const x of [11, 20]) for (const y of [11, 20]) tile(x, y, 2, 2, concrete);
+            if (part === "tank") {
+                panel(8, 8, 16, 16, slate, silver, ink);
+                tile(11, 11, 10, 10, ink);
+                for (let y = 12; y < 20; y += 2) dash(13, y, 6, gold);
+            }
+        }, rotating);
+    }
+
+    // Four sewer connections enter a shared gallery, with the lower
+    // treatment basins flanking the south outlet.
+    for (let y = 0; y < 2; y++) {
+        for (let x = 0; x < 3; x++) {
+            claim("sewage_treatment_" + x + "_" + y + "_-1", () => {
+                base(rock);
+                const left = x ? 0 : 3, right = x === 2 ? 29 : 32;
+                const top = y ? 0 : 3, bottom = y ? 29 : 32;
+                r(left, top, right - left, bottom - top, "#465562");
+                if (!x) r(left, top, 2, bottom - top, concrete);
+                if (x === 2) r(right - 2, top, 2, bottom - top, concrete);
+                dash(left, y ? bottom - 2 : top, right - left, concrete);
+                if (x === 1 || !y) {
+                    const mask = x === 1 ? (y ? 9 : 15) : 6;
+                    routeBand(mask, 4, ink);
+                    routeBand(mask, 3, concrete);
+                    routeBand(mask, 2, "#386b64");
+                    if (x === 1) {
+                        panel(9, 10, 14, 12, slate, silver, ink);
+                        for (let u = 12; u < 21; u += 3) r(u, 12, 1, 8, ink);
+                    } else {
+                        for (const u of [7, 16, 22]) tile(u, 23, 5, 5, "#54877c");
+                        for (let v = 6; v < 11; v += 2) dash(12, v, 8, chalk);
+                    }
+                } else {
+                    oval(16, 13, 12, 11, ink);
+                    oval(16, 13, 11, 10, silver);
+                    oval(16, 13, 9, 8, "#35675e");
+                    line(10, 7, 22, 19, teal, 2);
+                    tile(14, 11, 5, 5, concrete);
+                }
+            }, rotating);
+        }
+    }
+
     claim("urban_subway", () => route(9, "subway"), rotating);
     claim(
         "underground_sub_station sewer_sub_station",
