@@ -315,11 +315,40 @@ async function load(reload = false) {
     }
 }
 
-async function reloadPlayer() {
+async function attachPlayer(target) {
+    page = target;
+    await page.addInitScript(benchmark => {
+        globalThis.__cataBrowserGameplay = { available: false, pending: null, blocked: false, benchmark };
+    }, isolated);
+    page.on("crash", () => failed("Chromium", "Game page crashed."));
+    page.on("close", () => {
+        if (target === page && !stopping && runtime !== "error") failed("Chromium", "Game page closed unexpectedly.");
+    });
+    page.on("console", (entry) => log(entry.type(), "console", entry.text()));
+    page.on("pageerror", (error) => log("error", "JavaScript", error.message));
+    page.on("requestfailed", (request) => {
+        const reason = request.failure().errorText;
+        log(reason === "net::ERR_ABORTED" ? "warning" : "error", "request", `${request.url()}: ${reason}`);
+    });
+    page.on("response", (response) => {
+        if (response.status() >= 400) log("error", "HTTP", `${response.status()} ${response.url()}`);
+    });
+    devtools = await context.newCDPSession(page);
+    await applyViewport();
+}
+
+async function reloadPlayer({ freshPage = false } = {}) {
     await checkArtifacts();
     developmentSnapshots.clear();
     runtime = "loading";
     try {
+        // Repeated benchmark worlds can retain entire Wasm heaps across navigations.
+        // Release the old renderer while keeping the browser profile and viewport.
+        if (freshPage) {
+            const previous = page;
+            await attachPlayer(await context.newPage());
+            await previous.close();
+        }
         await load(true);
     } catch (error) {
         if (runtime !== "error") failed("reload", error.message);
@@ -347,25 +376,7 @@ async function start() {
             if (!stopping && runtime !== "error") failed("Chromium", "Browser process disconnected.");
         });
         context.setDefaultTimeout(15_000);
-        page = context.pages()[0] ?? await context.newPage();
-        await page.addInitScript(benchmark => {
-            globalThis.__cataBrowserGameplay = { available: false, pending: null, blocked: false, benchmark };
-        }, isolated);
-        page.on("crash", () => failed("Chromium", "Game page crashed."));
-        page.on("close", () => {
-            if (!stopping && runtime !== "error") failed("Chromium", "Game page closed unexpectedly.");
-        });
-        page.on("console", (entry) => log(entry.type(), "console", entry.text()));
-        page.on("pageerror", (error) => log("error", "JavaScript", error.message));
-        page.on("requestfailed", (request) => {
-            const reason = request.failure().errorText;
-            log(reason === "net::ERR_ABORTED" ? "warning" : "error", "request", `${request.url()}: ${reason}`);
-        });
-        page.on("response", (response) => {
-            if (response.status() >= 400) log("error", "HTTP", `${response.status()} ${response.url()}`);
-        });
-        devtools = await context.newCDPSession(page);
-        await applyViewport();
+        await attachPlayer(context.pages()[0] ?? await context.newPage());
         runtime = "loading";
         await load();
     } catch (error) {
@@ -412,7 +423,7 @@ async function engine(wire) {
 const scenarios = "tests/browser/scenarios";
 
 async function newScenarioWorld(seed, settings) {
-    await reloadPlayer();
+    await reloadPlayer({ freshPage: isolated });
     const input = settings ? JSON.stringify({ seed: String(seed), ...settings }) : seed;
     return engine(`new\n${input}`);
 }

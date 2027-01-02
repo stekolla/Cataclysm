@@ -401,9 +401,10 @@ Use `--rotation` to select a natural rotation, or pass the southwest terrain ID 
 e.g. `robotics_manufacturing_plant_SW_east`. Use additional seeds and `game goto` for other
 samples; an empty report is normal for optional populations.
 
-Each scenario reloads the page **without saving unsaved progress** and starts a new, isolated
-Survivor world with seed `12345` unless overridden by `--seed UINT32`. It does not replace
-previous saves. Use `game new [--seed N]`
+Each scenario reloads the player **without saving unsaved progress** and starts a new, isolated
+Survivor world with seed `12345` unless overridden by `--seed UINT32`. Benchmark and pthread
+sessions replace the tab between scenarios to release the previous world's Wasm memory.
+The temporary profile and viewport persist. Scenarios keep previous saves. Use `game new [--seed N]`
 from the title screen to create the same kind of world without a scenario. The player is
 named `Browser Harness Survivor`; all saves remain in the temporary harness profile.
 
