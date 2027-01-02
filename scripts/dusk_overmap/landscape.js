@@ -129,7 +129,7 @@
     }
 
     function scattered(key) {
-        return (key.startsWith("fungal_") && key !== "fungal_tower") || key === "triffid_field";
+        return key === "triffid_field";
     }
 
     // Preserve the authored center and thin the substrate at exposed sides.
@@ -179,6 +179,7 @@
         grid = blank(96, 96);
         for (let y = 0; y < 96; y += 32)
             for (let x = 0; x < 96; x += 32) at(x, y, grassland);
+        const grass = grid.map((row) => row.slice());
         for (let y = 0; y < 96; y++) {
             for (let x = 0; x < 96; x++) {
                 const d = Math.hypot(x - 48, (y - 48) * 1.13)
@@ -202,6 +203,17 @@
                 oval(x, y + 1, w + 1, 2, soil);
                 oval(x, y, w, 1, shade);
                 dash(x - 1, y - 1, 2, light);
+            }
+        }
+        // Each neighbor may independently be forest, a road or another site.
+        // Feather the ends of every slice so no vein stops at a straight cut.
+        for (let y = 0; y < 96; y++) {
+            for (let x = 0; x < 96; x++) {
+                const edge = Math.min(x % 32, y % 32, 31 - x % 32, 31 - y % 32);
+                if (edge < 7 && grid[y][x] !== grass[y][x]) {
+                    const alpha = ["18", "32", "48", "62", "83", "ad", "d0"][edge];
+                    grid[y][x] = blend(grass[y][x], grid[y][x] + alpha);
+                }
             }
         }
         const patch = grid;
@@ -269,6 +281,23 @@
                     if (inside(x, y) + ripple(x, y, 0) > 3) grid[y][x] = "#605f46";
             drawHoneycomb((x, y) => inside(x, y) >= 6);
         });
+        for (const stage of fungalStages) {
+            landscape(stage, mask, 3, () => {
+                fungalGround();
+                const soil = grid;
+                grid = blank(32, 32);
+                grassland();
+                const phase = rnd(628) / 100;
+                for (let y = 0; y < 32; y++) {
+                    for (let x = 0; x < 32; x++) {
+                        const d = depth(mask | 240, x, y) + ripple(x, y, phase);
+                        if (d > 3) grid[y][x] = soil[y][x];
+                        else if (d > 0) grid[y][x] = blend(grid[y][x], "#655c7490");
+                    }
+                }
+                fungalGrowth(stage);
+            });
+        }
         if (mask) landscape("field", mask, 6, () => fringe(mask));
         for (const [key, source, tint, width] of [
             ["crop", "farmland_straight", "#637049", 3],
@@ -276,8 +305,7 @@
 
             ...["slimepit", "slimepit_down"].map((id) => [id, id, "#566350", 4]),
             ...["triffid_field", "triffid_grove", "triffid_sprout"].map((id) => [id, id, "#4f6948", 4]),
-            ...["fungal_bloom", "fungal_flowers", "fungal_buds", "fungal_tower"].map((id) =>
-                [id, id, "#586760", id === "fungal_tower" ? 2 : 4]),
+            ["fungal_tower", "fungal_tower", "#586760", 2],
         ]) {
             landscape(key, mask, scattered(key) ? 5 : 1, () => margin(mask, source, tint, width));
         }

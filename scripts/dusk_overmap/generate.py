@@ -43,6 +43,7 @@ PARTS = (
     "sample",
     "landscape",
     "elevation",
+    "discoveries",
     "export",
 )
 

@@ -73,6 +73,53 @@ function drawHoneycomb(keep) {
     }
 }
 
+// Draw these after shaping the colony floor. An isolated tile must still
+// show the whole silhouette, including the outer petals and pod tips.
+const fungalStages = ["fungal_buds", "fungal_flowers", "fungal_bloom"];
+function fungalGrowth(stage) {
+    const shadow = "#342a49", vein = "#82c5ba";
+    for (const [x, y] of [[4, 17], [9, 7], [19, 4], [27, 11], [26, 24], [9, 27]]) {
+        line(15, 21, x, y, shadow, 3);
+        trail(vein, 16, 22, x + 1, y + 1, x - 2, y);
+        oval(x, y, 2, 1, "#b7ded1");
+    }
+    if (stage === "fungal_buds") {
+        for (const [x, y] of [[8, 15], [22, 13], [15, 9]]) {
+            line(15, 24, x, y, shadow, 3);
+            line(16, 23, x + 1, y, vein, 2);
+            oval(x, y, 4, 6, shadow);
+            oval(x, y, 3, 5, "#9562ae");
+            oval(x, y - 2, 2, 3, "#e6adee");
+            r(x - 1, y - 4, 1, 3, cold);
+            trail(vein, x - 3, y + 1, x, y + 4, x + 3, y + 1);
+        }
+        return;
+    }
+    const bloom = stage === "fungal_bloom";
+    const flowers = bloom ? [[16, 15, 7]] : [[9, 15, 3], [22, 11, 3], [18, 21, 4]];
+    for (const [x, y, size] of flowers) {
+        for (let layer = 0; layer < 3; layer++) {
+            for (let i = 0; i < 6; i++) {
+                const a = i * Math.PI / 3;
+                const u = x + Math.round(size * Math.cos(a));
+                const v = y + Math.round(size * Math.sin(a));
+                const radius = Math.round(size * 0.55);
+                if (!layer) oval(u, v + 1, radius + 1, radius + 1, shadow);
+                else if (layer === 1) oval(u, v, radius, radius, bloom ? "#ae74c3" : "#d786b5");
+                else oval(u, v - 1, radius - 1, radius - 1, bloom ? "#e5b6fa" : "#ffe1e8");
+            }
+        }
+        oval(x, y, size - 1, size - 1, shadow);
+        oval(x, y, size - 2, size - 2, "#eca55b");
+        dash(x - 1, y - 1, 2, "#fff4b7");
+        if (bloom) {
+            oval(x, y, 4, 4, "#76488f");
+            oval(x, y, 2, 3, vein);
+            dash(x - 1, y - 2, 2, cold);
+        }
+    }
+}
+
 function fungalGround() {
     base("#55546a", 26);
     for (let i = 0; i < 10; i++) {
@@ -253,26 +300,46 @@ function fungalGround() {
     }
 
     function pond(kind) {
-        if (kind === "forest") woods(1);
-        else base(kind === "bog" ? "#40584b" : meadow);
-        const wider = kind === "spring" ? 7 : 13;
-        oval(15, 16, wider, 10, grassEdge);
-        oval(15, 16, wider - 1, 9, kind === "bog" ? "#395956" : shallowWater);
-        oval(16, 16, wider - 3, 7, kind === "bog" ? "#304846" : lake);
-        for (const [x, y, width] of [
-            [12, 13, 8],
-            [10, 18, 4],
-            [17, 20, 5],
-        ])
-            dash(x, y, width, teal);
-        if (kind === "bog" || kind === "spring") {
-            for (let i = 0; i < 5; i++) {
-                const x = 4 + i * 6;
-                const y = (i % 2 ? 22 : 9) + rnd(2);
-                r(x, y, 1, 4, pine);
-                dash(x - 1, y, 2, moss);
+        if (kind !== "discovery") grassland();
+        const bog = kind === "bog", spring = kind === "spring";
+        // Offset lobes form a cove. Turn the shoreline with the terrain,
+        // then place reflections and vegetation in screen space.
+        for (let y = 0; y < 32; y++) {
+            for (let x = 0; x < 32; x++) {
+                const d = Math.min(Math.hypot(x - 12, y - 17) - 8,
+                    Math.hypot(x - 19, y - 12) - 7, Math.hypot(x - 22, y - 19) - 5)
+                    + Math.sin(x + y / 2) * 0.6 + Math.cos(y * 1.4) * 0.5 + (spring ? 2 : 0);
+                if (d < 2) grid[y][x] = d > 1 ? "#547051" : d > 0 ? "#84905e"
+                    : d > -2 ? bog ? "#54795f" : "#58989a"
+                    : bog ? "#284e4b" : spring ? "#287d8a" : lake;
             }
         }
+        const signs = [[12, 16], [19, 12], [21, 19]].map(([x, y]) => ({
+            x, y, draw(a, b) {
+                dash(a - 2, b, 4, bog ? "#507871" : teal);
+                dash(a, b - 1, 2, spring ? cold : "#699fa6");
+            },
+        }));
+        for (const [x, y] of [[7, 13], [16, 24], [26, 17]]) {
+            signs.push({ x, y, draw(a, b) {
+                oval(a, b, 3, 1, "#295044");
+                for (const i of [-2, 0, 2]) {
+                    r(a + i, b - 3, 1, 4, moss);
+                    dash(a + i, b - 4, 1, "#d8b576");
+                }
+            } });
+        }
+        if (kind === "forest" || bog) {
+            for (const [x, y, k] of [[6, 6, 3], [11, 7, 2], [25, 6, 4], [7, 24, 3], [23, 25, 2]]) {
+                signs.push({ x, y, draw: (a, b) => drawCrown(a, b, 4, k) });
+            }
+        }
+        if (spring) signs.push({ x: 15, y: 15, draw(a, b) {
+            oval(a, b, 4, 2, "#69c4bb");
+            oval(a, b, 3, 1, "#287d8a");
+            dash(a - 1, b - 2, 2, cold);
+        } });
+        return uprightFrames(signs);
     }
     for (const [id, kind] of [
         ["pond_field", "open"],
@@ -280,7 +347,9 @@ function fungalGround() {
         ["pond_swamp", "bog"],
         ["natural_spring", "spring"],
     ])
-        claim(id, () => pond(kind));
+        claim(id, () => pond(kind), { rotates: true, directional: true });
+
+    discovery("mx_pond", () => { grid = pond("discovery")[0]; });
 
     function lakeFloor() {
         base(deepWater, 20);
@@ -574,8 +643,7 @@ function fungalGround() {
         dash(13, 23, 4, "#80a65d");
         dash(18, 13, 3, "#80a65d");
     });
-    claim("crater", () => {
-        base();
+    function crater() {
         weatheredGround(16, 16, 15, 14, ["#616452", "#766452", "#514537"]);
         weatheredGround(15, 17, 12, 11, ["#857569", "#6e5142", "#40363a"]);
         weatheredGround(14, 18, 8, 7, ["#55423a", "#413536", "#302d32"]);
@@ -586,7 +654,12 @@ function fungalGround() {
             const y = 16 + Math.round(radius * Math.sin(angle));
             dash(x, y, 1 + rnd(2), i % 3 ? "#9b8875" : "#524a43");
         }
+    }
+    claim("crater", () => {
+        base();
+        crater();
     });
+    discovery("mx_crater", crater);
     claim("rift", () => {
         base(rock, 24);
         poly(ink, 6, 0, 19, 0, 25, 10, 21, 19, 24, 32, 11, 32, 9, 24, 13, 16, 5, 8);
@@ -643,27 +716,11 @@ function fungalGround() {
         base("#605f46", 15);
         drawHoneycomb(() => true);
     });
-    function fungus(stage) {
-        fungalGround();
-        if (stage === "tower") {
-            poly(ink, 10, 25, 11, 11, 15, 4, 20, 4, 22, 12, 21, 25);
-            poly("#9ca490", 11, 24, 12, 12, 15, 5, 19, 5, 21, 12, 20, 24);
-            r(15, 9, 3, 15, "#d6d1b3");
-            oval(17, 8, 4, 3, cold);
-        } else if (stage === "bloom" || stage === "flowers") {
-            for (const [x, y] of [
-                [10, 10],
-                [21, 14],
-                [13, 21],
-            ]) {
-                oval(x, y + 2, 5, 3, "#586b68");
-                oval(x, y, 4, 3, cold);
-                dash(x - 2, y, 4, stage === "bloom" ? "#ccafb5" : "#e1d2a4");
-            }
-        }
-    }
-    for (const stage of ["tower", "bloom", "buds", "flowers"]) {
-        claim(`fungal_${stage}`, () => fungus(stage));
+    for (const stage of fungalStages) {
+        claim(stage, () => {
+            fungalGround();
+            fungalGrowth(stage);
+        });
     }
 
     function triffidField() {
@@ -885,8 +942,8 @@ function fungalGround() {
         { rotates: true, directional: true },
     );
 
-    function campsite(wild) {
-        base(wild ? "#304e45" : meadow);
+    function campsite() {
+        base();
         oval(16, 17, 13, 11, "#6f7656");
         for (const [x, y] of [
             [7, 11],
@@ -899,13 +956,8 @@ function fungalGround() {
         }
         oval(16, 17, 4, 2, dirt);
         dash(14, 16, 5, "#afb08b");
-        if (wild) return pineFrames([4, 7], [27, 7], [4, 27], [27, 27]);
     }
-    claim("campsite campsite_a survivor_forest_camp", () => campsite(true), {
-        rotates: true,
-        directional: true,
-    });
-    claim("campsite_field_biker campsite_field_biker_destroyed", () => campsite(false), rotating);
+    claim("campsite_field_biker campsite_field_biker_destroyed", campsite, rotating);
     const campPines = [
         [5, 13],
         [20, 6],
@@ -980,14 +1032,37 @@ function fungalGround() {
         rotating,
     );
     claim(
-        "trailhead_shack_z0 trailhead_outhouse_z0 trailhead_shack_z1 trailhead_outhouse_z1 hunting_blind",
+        "trailhead_shack_z0 trailhead_outhouse_z0 trailhead_shack_z1 trailhead_outhouse_z1",
         () => {
-            base("#304e45");
+            grassland();
             roof(12, 10, 12, 9, "clay");
-            return pineFrames([5, 8], [26, 8], [5, 18], [26, 24], [8, 26]);
+            return pineFrames([7, 8], [24, 8], [7, 18], [24, 24], [9, 24]);
         },
         { rotates: true, directional: true },
     );
+    claim("hunting_blind", () => {
+        grassland();
+        oval(16, 17, 11, 8, "#536a4c");
+        trail("#998564", 16, 21, 18, 26, 22, 29);
+        const trees = [[6, 7, 4], [11, 5, 2], [25, 9, 3], [6, 24, 3], [25, 22, 2]];
+        return uprightFrames([
+            ...trees.map(([x, y, k]) => ({ x, y, draw: (a, b) => drawCrown(a, b, 4, k) })),
+            { x: 15, y: 16, draw(x, y) {
+                oval(x, y + 7, 8, 2, fir);
+                for (const i of [-5, 5]) {
+                    r(x + i, y, 2, 8, ink);
+                    line(x + i, y + 1, x - i, y + 7, "#af885a");
+                }
+                tile(x - 6, y - 6, 14, 8, "#946049");
+                dash(x - 5, y - 2, 12, "#d99c63");
+                r(x - 5, y - 5, 12, 2, ink);
+                dash(x - 4, y - 4, 9, "#42535b");
+                for (let i = 0; i < 4; i++)
+                    dash(x - 7 + i, y - 6 - i, 16 - 2 * i, [ink, "#704537", "#ac6041", "#e49c60"][i]);
+                for (let i = 0; i < 4; i++) dash(x + 2, y + 2 * i, 4, "#e8bc79");
+            } },
+        ]);
+    }, { rotates: true, directional: true });
     claim("nest_dermatik nest_dermatik_roof", () => pit("#625041", "#9d8867", true));
 
     for (const [id, flavor] of [
@@ -998,7 +1073,7 @@ function fungalGround() {
         claim(id, () => woods(flavor));
     }
     claim("island_field", () => base());
-    claim("ranch_camp_17", () => pond("open"));
+    claim("ranch_camp_17", () => pond("open"), { rotates: true, directional: true });
     claim("cove_shoal", () => {
         water();
         oval(16, 15, 13, 9, shallowWater);

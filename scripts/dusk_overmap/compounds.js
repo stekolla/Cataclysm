@@ -207,33 +207,77 @@
         }
         r(2, 58, 29, 4, "#4e4134");
     });
-    function pod(x, y, radius) {
-        oval(x + 1, y + 2, radius, radius, ink);
-        oval(x, y, radius, radius, "#693d59");
-        oval(x, y - 1, radius - 2, radius - 2, "#b5696b");
-        oval(x - 1, y - 1, radius - 4, radius - 4, "#693d59");
-        dash(x - 2, y - 2, 3, gold);
-    }
     illustrate("overmap_special/Mi-Go Encampment", () => {
         miGoGround(0, 0, 64, 32);
-        for (let y of [6, 16, 25]) {
-            line(16, 16, 53, y, ink, 4);
-            line(16, 16, 53, y, "#a25a68", 2);
-            pod(53, y, 5);
-        }
-        pod(15, 15, 13);
-        pod(33, 16, 8);
+        miGoVein([16, 16, 25, 16, 33, 13, 43, 17, 49, 10, 55, 8], 2);
+        miGoVein([43, 17, 48, 24, 55, 24], 2);
+        miGoVein([6, 29, 9, 23, 16, 16, 20, 25, 17, 30]);
+        return {
+            signs: [
+                { x: 16, y: 15, radius: 12, draw: (x, y) => miGoPod(x, y, 11, 11) },
+                { x: 43, y: 17, radius: 11, draw: (x, y) => miGoSpire(x, y, 8, 11) },
+                { x: 55, y: 8, radius: 6, draw: (x, y) => miGoPod(x, y, 5, 5) },
+                { x: 55, y: 24, radius: 7, draw: (x, y) => miGoPod(x, y, 5, 5) },
+            ],
+        };
     });
-    illustrate("overmap_special/Migoship", () => {
+
+    function miGoShip(level) {
+        const { shadow, rind, shell, membrane, vein, light } = miGoColors;
         lot(0, 0, 64, 96, "#162736");
-        poly(ink, 32, 2, 55, 18, 62, 55, 48, 82, 32, 94, 16, 82, 2, 55, 9, 18);
-        poly("#422f46", 32, 5, 52, 20, 59, 54, 45, 81, 32, 90, 19, 81, 5, 54, 12, 20);
-        for (const x of [19, 45]) {
-            for (let y = 22; y <= 74; y += 13) {
-                line(32, 40, x, y, "#aa736e", 4);
-                pod(x, y, 9);
+        const inset = level === 8 ? 0 : level === 9 ? 3 : 7;
+        poly(ink, 32, 2 + inset, 49, 10 + inset, 61 - inset, 34, 58 - inset, 64, 45, 84 - inset, 32, 94 - inset, 19, 84 - inset, 6 + inset, 64, 3 + inset, 34, 15, 10 + inset);
+        poly(rind, 32, 4 + inset, 48, 12 + inset, 58 - inset, 35, 55 - inset, 62, 43, 82 - inset, 32, 90 - inset, 21, 82 - inset, 9 + inset, 62, 6 + inset, 35, 16, 12 + inset);
+        poly(shell, 32, 5 + inset, 44, 15 + inset, 52 - inset, 32, 48 - inset, 67, 32, 87 - inset, 16 + inset, 67, 12 + inset, 32, 20, 15 + inset);
+        for (const side of [-1, 1]) {
+            const rim = 32 + side * (23 - inset);
+            trail(membrane, 32, 8 + inset, 32 + side * 12, 16 + inset, rim, 33, rim - 2 * side, 61, 32 + side * 10, 77 - inset);
+            for (let y = 25; y <= 70; y += 11) {
+                const root = 32 + side * (17 - inset);
+                miGoVein([32, y + 3, 32 + side * 8, y, root, y - 4], 2);
+                oval(root, y - 4, 3, 2, shadow);
+                dash(root - 1, y - 4, 2, light);
             }
         }
-        for (let y of [16, 36, 56, 76]) pod(32, y, y === 36 ? 14 : 10);
-    });
+        if (level === 8) {
+            // The lowest deck has paired chambers around the central cavity.
+            for (const x of [20, 44]) for (const y of [31, 52, 67]) miGoPod(x, y, 7, 7);
+            miGoPod(32, 18, 9, 8);
+            miGoPod(32, 44, 12, 11);
+            miGoPod(32, 75, 8, 8);
+        } else if (level === 9) {
+            // The central deck has an exposed spine running the length of the hull.
+            miGoVein([32, 18, 27, 34, 32, 52, 35, 68, 32, 79], 3);
+            for (const [x, y] of [[32, 21], [28, 39], [36, 55], [32, 72]]) miGoPod(x, y, 8, 7);
+        } else {
+            // The carapace joins the upper deck into one continuous silhouette.
+            oval(32, 45, 13, 25, shadow);
+            oval(32, 44, 10, 23, membrane);
+            oval(32, 44, 6, 22, shell);
+            trail(vein, 31, 25, 28, 42, 32, 52, 29, 62);
+            for (const y of [28, 38, 48, 58, 64]) dash(30, y, 5, light);
+        }
+    }
+
+    illustrate("overmap_special/Migoship", () => miGoShip(8));
+    for (const level of [9, 10]) {
+        // Compose across all six cells before cutting the remaining elevated decks.
+        seed = hash("Mi-Go ship " + level);
+        grid = blank(64, 96);
+        ox = oy = 0;
+        miGoShip(level);
+        const deck = grid;
+        for (const [key, [x, y, z], raw] of sitePlacements["overmap_special/Migoship"].positions) {
+            if (z !== level) continue;
+            const turns = ["north", "east", "south", "west"].indexOf(raw.slice(key.length + 1));
+            if (turns < 0) throw Error("Unexpected ship facing " + raw);
+            replaceArt(
+                key,
+                () => {
+                    grid = turnSiteGrid(deck.slice(y * 32, y * 32 + 32).map((row) => row.slice(x * 32, x * 32 + 32)), turns);
+                },
+                { rotates: true },
+            );
+        }
+    }
 }

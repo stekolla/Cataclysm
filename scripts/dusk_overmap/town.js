@@ -448,28 +448,56 @@
         { rotates: true },
     );
 
-    function cabinArt(color, clearing) {
-        base(clearing);
+    function cabinArt(color) {
+        base();
+        weatheredGround(15, 17, 14, 12, ["#50664f", "#606a52", "#746e54"]);
         r(14, 0, 4, 11, gravel);
         roof(6, 10, 20, 14, color);
         r(11, 9, 10, 3, gravel);
     }
 
     claim(
-        standaloneIds(["cabin", "rural house", "hunting lodge", "riverside dwelling", "swamp shack"]),
+        standaloneIds(["cabin", "rural house", "hunting lodge"]),
         () => {
-            cabinArt("clay", lawn);
-            return pineFrames([5, 21], [26, 26]);
+            cabinArt("clay");
+            return pineFrames([7, 18], [24, 24, 1]);
+        },
+        { rotates: true, directional: true },
+    );
+    claim(
+        standaloneIds(["riverside dwelling", "swamp shack"]),
+        () => {
+            base();
+            weatheredGround(16, 16, 14, 12, ["#4e6652", "#506650", "#696e56"]);
+            oval(8, 23, 5, 3, "#396060");
+            oval(23, 25, 6, 3, "#396060");
+            dash(5, 23, 6, "#61908a");
+            dash(24, 25, 3, "#61908a");
+            for (const [x, y] of [
+                [5, 23],
+                [9, 25],
+                [25, 27],
+                [28, 24],
+            ]) {
+                r(x, y - 2, 1, 3, moss);
+            }
+            r(14, 0, 4, 15, "#9b8766");
+            for (const y of [3, 7, 11]) dash(14, y, 4, "#665640");
+            roof(5, 9, 22, 14, "sand");
+            tile(12, 7, 8, 4, "#786952");
+            dash(13, 8, 6, gold);
+            return pineFrames([7, 7], [24, 7, 1]);
         },
         { rotates: true, directional: true },
     );
     claim(
         standaloneIds(["ruined cabin", "incomplete cabin", "outbuilding"]),
         () => {
-            cabinArt("clay", lawn);
-            r(16, 13, 6, 3, ink);
-            r(16, 17, 2, 4, ink);
-            return pineFrames([5, 21], [26, 26]);
+            cabinArt("clay");
+            poly(ink, 14, 12, 22, 11, 20, 16, 23, 19, 18, 20, 15, 16);
+            line(14, 14, 19, 19, "#a88360");
+            dash(16, 21, 4, "#a88360");
+            return pineFrames([7, 20], [24, 24, 1]);
         },
         { rotates: true, directional: true },
     );
@@ -664,10 +692,14 @@
     claim(
         shelterGround,
         () => {
-            lotTexture();
-            r(7, 13, 15, 10, "#64705d");
-            panel(12, 14, 9, 6, "#506469", "#99a49b", deep);
-            return pineFrames([5, 8], [26, 9], [7, 26]);
+            base();
+            weatheredGround(16, 18, 13, 11, ["#536852", "#5a6c56", "#69725a"]);
+            line(15, 2, 14, 15, "#776e57", 3);
+            panel(9, 13, 14, 11, "#637777", "#aeb6a0", deep);
+            tile(12, 16, 8, 6, "#294548");
+            for (const y of [17, 19]) dash(13, y, 6, "#9eae9d");
+            dash(12, 13, 8, "#bdae88");
+            return pineFrames([7, 8], [24, 8, 1], [7, 24]);
         },
         { rotates: true, directional: true },
     );

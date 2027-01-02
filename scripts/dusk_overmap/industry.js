@@ -1,19 +1,119 @@
 // Industrial sites, services, and visibly distinct facility levels.
-function miGoGround(x, y, width, height) {
+const miGoColors = {
+    shadow: "#271c31",
+    rind: "#52324d",
+    shell: "#83455d",
+    membrane: "#c46d80",
+    vein: "#e99091",
+    light: "#ffd0a9",
+};
+
+function miGoVein(points, thickness = 1) {
+    for (let i = 2; i < points.length; i += 2) {
+        const [x, y, x2, y2] = points.slice(i - 2, i + 2);
+        line(x - 1, y - 1, x2 - 1, y2 - 1, miGoColors.shadow, thickness + 2);
+    }
+    for (let i = 2; i < points.length; i += 2) {
+        const [x, y, x2, y2] = points.slice(i - 2, i + 2);
+        line(x, y, x2, y2, "#95616c", thickness);
+    }
+}
+
+function miGoGround(x, y, width, height, urban = false) {
     lot(x, y, width, height, meadow);
+    if (urban) {
+        poly("#52616a", 3, 8, 14, 4, 30, 6, 27, 21, 23, 26, 7, 24, 2, 19);
+        trail("#344452", 3, 14, 6, 16, 4, 21, 8, 24, 8, 27);
+        dash(23, 8, 5, "#9a9e91");
+        dash(4, 19, 3, "#9a9e91");
+    }
     const cx = x + width / 2;
     const cy = y + height / 2;
-    weatheredGround(cx, cy, width / 2 - 2, height / 2 - 1, ["#514e4d", "#564457", "#422f46"]);
-    for (let i = 0; i < 10; i++) {
-        const angle = (i * 2 * Math.PI) / 10;
-        const dx = Math.cos(angle) * (width / 2 - 6);
-        const dy = Math.sin(angle) * (height / 2 - 6);
+    weatheredGround(cx, cy, width / 2 - 2, height / 2 - 1, ["#514e4d", "#574054", "#422f46"]);
+    const count = width > 32 ? 16 : 9;
+    for (let i = 0; i < count; i++) {
+        const angle = (i * 2 * Math.PI) / count;
+        const dx = Math.round(Math.cos(angle) * (width / 2 - 4 - rnd(4)));
+        const dy = Math.round(Math.sin(angle) * (height / 2 - 4 - rnd(4)));
+        const midX = cx + Math.round(dx * 0.65) + rnd(5) - 2;
+        const midY = cy + Math.round(dy * 0.65) + rnd(5) - 2;
         const tipX = cx + dx;
         const tipY = cy + dy;
-        trail("#95616c", cx, cy, cx + dx * 0.5, cy + dy * 0.65, tipX - 2, tipY, tipX, tipY - 2);
-        oval(Math.round(tipX), Math.round(tipY - 2), 2, 1, "#412f42");
-        dash(tipX - 1, tipY - 3, 2, "#be7876");
+        trail("#784f66", cx, cy, midX, midY, tipX, tipY);
+        if (i % 2 === 0) trail("#78536a", midX, midY, tipX - 3, tipY + 3);
+        oval(tipX, tipY, 2, 1, "#412f42");
+        dash(tipX - 1, tipY - 1, 2, "#be7876");
     }
+}
+
+function miGoPod(x, y, width, height) {
+    const { shadow, rind, shell, membrane, vein, light } = miGoColors;
+    oval(x + 1, y + 2, width + 1, height, shadow);
+    poly(
+        rind,
+        x - width, y + 1,
+        x - Math.round(width * 0.75), y - Math.round(height * 0.7),
+        x - 2, y - height,
+        x + Math.round(width * 0.6), y - Math.round(height * 0.8),
+        x + width, y - 1,
+        x + Math.round(width * 0.8), y + Math.round(height * 0.65),
+        x + 2, y + height,
+        x - Math.round(width * 0.65), y + Math.round(height * 0.8),
+    );
+    oval(x, y, width - 2, height - 2, shell);
+    oval(x - 1, y - 2, width - 3, height - 3, membrane);
+    dash(x - 2, y - Math.round(height / 2), 4, vein);
+    oval(x, y + 1, Math.max(2, width - 5), height - 4, shadow);
+    oval(x, y + 1, Math.max(1, width - 7), height - 5, rind);
+    dash(x - 1, y + 1, 2, light);
+    for (const dx of [-1, 1]) {
+        const rim = x + dx * (width - 2);
+        trail(vein, x + dx * 2, y - height + 2, rim, y - 3, rim - dx, y);
+        dash(rim - 1, y + 2, 2, shell);
+    }
+}
+
+function miGoSpire(x, y, width, height) {
+    const { shadow, rind, shell, membrane, vein, light } = miGoColors;
+    poly(
+        shadow,
+        x - width, y + 7,
+        x - width + 2, y - 1,
+        x - 4, y - height + 3,
+        x - 1, y - height,
+        x + 5, y - height + 4,
+        x + 6, y - 4,
+        x + width, y + 6,
+        x + 2, y + 9,
+        x - 6, y + 8,
+    );
+    poly(shell, x - width + 2, y + 5, x - 4, y - 4, x - 1, y - height + 1, x + 4, y - 7, x + 5, y, x + width - 2, y + 6, x + 1, y + 7);
+    poly(membrane, x - 5, y + 3, x - 3, y - 4, x, y - height + 2, x + 3, y - 5, x + 2, y + 5);
+    trail(vein, x, y - height + 3, x - 1, y - 4, x - 3, y + 2, x - 6, y + 4);
+    oval(x + 1, y - 2, 3, 4, rind);
+    oval(x + 1, y - 3, 2, 2, light);
+    dash(x - 5, y + 5, 3, vein);
+    dash(x + 4, y + 5, 3, vein);
+}
+
+function miGoSky() {
+    base("#162736", 2);
+}
+
+function miGoTowerArt(key, ground, subject) {
+    replaceArt(
+        key,
+        () => {
+            ground();
+            const plan = grid;
+            return seq(4).map((facing) => {
+                grid = turnSiteGrid(plan, facing).map((row) => row.slice());
+                subject();
+                return grid;
+            });
+        },
+        { rotates: true, directional: true },
+    );
 }
 
 {
@@ -666,14 +766,27 @@ function miGoGround(x, y, width, height) {
     });
 
     // Unusual surface forms use locally visible landmarks.
-    family(/(?:mi-go|migo)/, () => {
-        miGoGround(0, 0, 32, 32);
-        for (let n of [0, 1, 2]) {
-            oval(16 + (n - 1) * 6, 16 + n * 3, 6, 9, "#332d4b");
-            oval(16 + (n - 1) * 6, 14 + n * 3, 4, 7, "#8b647f");
-            dash(15 + (n - 1) * 6, 14 + n * 3, 3, "#dcb6a1");
-        }
-        line(12, 24, 19, 28, "#c68492", 2);
+    miGoTowerArt("mi-go_scout_tower_1", () => miGoGround(0, 0, 32, 32), () => miGoSpire(16, 17, 10, 14));
+    miGoTowerArt("mi-go_scout_tower_2", miGoSky, () => miGoSpire(16, 17, 9, 12));
+    miGoTowerArt("mi-go_scout_tower_3", miGoSky, () => miGoSpire(16, 16, 8, 11));
+    miGoTowerArt("mi-go_scout_tower_4", miGoSky, () => miGoPod(16, 15, 9, 9));
+    miGoTowerArt("mi-go_forward_camp_1", () => miGoGround(0, 0, 32, 32, true), () => {
+        miGoPod(8, 20, 5, 5);
+        miGoPod(24, 19, 5, 5);
+        miGoSpire(16, 16, 8, 11);
+    });
+    miGoTowerArt("mi-go_forward_camp_2", miGoSky, () => miGoSpire(16, 17, 8, 12));
+    miGoTowerArt("mi-go_forward_camp_3", miGoSky, () => {
+        oval(16, 16, 10, 7, miGoColors.rind);
+        miGoPod(16, 15, 8, 6);
+        for (const x of [7, 16, 25]) r(x, 18, 1, 3, miGoColors.light);
+    });
+    miGoTowerArt("mi-go_camp2-1", miGoSky, () => miGoSpire(16, 16, 11, 13));
+    miGoTowerArt("mi-go_camp2-2", miGoSky, () => {
+        oval(16, 17, 12, 8, miGoColors.shadow);
+        oval(16, 16, 11, 7, miGoColors.membrane);
+        oval(16, 16, 8, 5, miGoColors.rind);
+        for (const [x, y] of [[7, 15], [16, 11], [25, 15], [16, 21]]) dash(x - 1, y, 3, miGoColors.light);
     });
     family(/(?:lesser incursion|hellmouth|^rift$)/, () => {
         base(gravel);

@@ -40,7 +40,8 @@ function grainSilo(x, y) {
     replaceArt(
         cabins,
         () => {
-            base(lawn);
+            base();
+            weatheredGround(15, 17, 14, 13, ["#53664f", "#59654d", "#696650"]);
             r(14, 0, 4, 13, path);
             roof(6, 10, 20, 14, "clay");
             tile(19, 11, 4, 5, slate);
@@ -49,7 +50,7 @@ function grainSilo(x, y) {
             dash(11, 9, 10, amber);
             tile(12, 7, 8, 3, gold);
             for (let x of [8, 11, 14]) dash(x, 25, 2, wood);
-            return pineFrames([5, 8], [26, 8], [26, 26], [5, 26]);
+            return pineFrames([7, 7], [24, 8, 1], [24, 24]);
         },
         { rotates: true, directional: true },
     );
@@ -58,15 +59,15 @@ function grainSilo(x, y) {
     cover(10, 8, 12, 5);
     for (const key of cabins) heightMasks.set(key, { mask, outline: maskEdge(mask), chevron: true });
     replaceArt("cave", () => {
-        base(lawn);
+        base();
+        weatheredGround(16, 17, 15, 12, ["#526758", "#566558", "#5e6255"]);
         for (let [x, y] of [
-            [5, 8],
-            [26, 8],
-            [6, 27],
-            [26, 28],
+            [5, 10],
+            [26, 9],
+            [25, 26],
         ])
             tree(x, y);
-        r(14, 21, 4, 11, path);
+        line(15, 23, 16, 29, "#766a53", 3);
         oval(15, 17, 13, 9, deep);
         for (let [x, y, w] of [
             [9, 16, 6],
@@ -83,39 +84,65 @@ function grainSilo(x, y) {
         r(9, 19, 13, 6, ink);
         dash(10, 25, 11, soil);
     });
-    replaceArt("campsite campsite_a", () => {
-        base(lawn);
-        for (let [x, y] of [
-            [4, 8],
-            [26, 8],
-            [5, 26],
-            [26, 27],
-        ])
-            tree(x, y);
-        oval(16, 17, 12, 10, "#747055");
-        for (const [x, y, c] of [
-            [3, 6, amber],
-            [17, 9, teal],
-        ]) {
-            poly(ink, x, y + 10, x + 6, y, x + 13, y + 10);
-            poly(c, x + 2, y + 9, x + 6, y + 2, x + 11, y + 9);
-            poly(deep, x + 4, y + 10, x + 6, y + 5, x + 9, y + 10);
-            dash(x, y + 10, 14, ink);
-        }
-        oval(15, 24, 5, 3, slate);
-        oval(15, 23, 4, 2, ink);
-        r(13, 21, 5, 3, red);
-        r(15, 19, 2, 5, gold);
-        dash(13, 24, 5, amber);
-    });
+    function tent(x, y, color) {
+        poly(ink, x - 6, y + 5, x, y - 5, x + 7, y + 5);
+        poly(color, x - 4, y + 4, x, y - 3, x + 5, y + 4);
+        poly(deep, x - 2, y + 5, x, y, x + 3, y + 5);
+        dash(x - 6, y + 5, 14, ink);
+    }
+
+    for (const [ids, fortified] of [["campsite campsite_a", false], ["survivor_forest_camp", true]]) {
+        replaceArt(ids, () => {
+            base();
+            weatheredGround(16, 16, 14, 13, ["#566a50", "#676a50", "#797254"]);
+            for (const [x, y, width] of [
+                [5, 19, 3],
+                [9, 27, 4],
+                [24, 23, 4],
+                [25, 8, 2],
+            ]) {
+                dash(x, y, width, "#889774");
+            }
+            if (fortified) {
+                for (let x = 4; x <= 27; x += 3) {
+                    r(x, 2, 3, 4, ink);
+                    r(x, 2, 2, 3, wood);
+                    dash(x, 2, 2, "#cdab73");
+                }
+            }
+            return uprightFrames([
+                { x: 24, y: 24, draw: tree },
+                { x: 7, y: 7, draw: (x, y) => tree(x, y, 1) },
+                { x: 10, y: 14, draw: (x, y) => tent(x, y, amber) },
+                { x: 22, y: 12, draw: (x, y) => tent(x, y, teal) },
+                {
+                    x: 15,
+                    y: 23,
+                    draw: (x, y) => {
+                        oval(x, y + 1, 5, 3, slate);
+                        oval(x, y, 4, 2, ink);
+                        r(x - 2, y - 2, 5, 3, red);
+                        r(x, y - 4, 2, 5, gold);
+                        dash(x - 2, y + 1, 5, amber);
+                    },
+                },
+            ]);
+        }, { rotates: true, directional: true });
+    }
     replaceArt(
         "trailhead trailhead_shack_z0 trailhead_outhouse_z0",
         () => {
-            base(lawn);
-            r(14, 0, 5, 32, path);
-            r(3, 20, 26, 12, pave);
+            base();
+            weatheredGround(16, 24, 14, 9, ["#5e6b53", "#6d6a54", "#85775e"]);
+            r(14, 0, 5, 32, "#7f755b");
+            dash(14, 9, 3, path);
+            dash(15, 14, 3, path);
+            for (const x of [7, 23]) {
+                r(x, 24, 1, 5, "#a09374");
+                dash(x - 3, 27, 3, "#96886b");
+            }
             tile(12, 22, 8, 3, gold);
-            const frames = pineFrames([5, 8], [26, 9], [5, 18], [26, 18]);
+            const frames = pineFrames([7, 7], [24, 8, 1], [7, 19], [24, 20]);
             return frames.map((frame) => {
                 grid = frame;
                 r(14, 4, 4, 21, ink);
@@ -169,7 +196,8 @@ function grainSilo(x, y) {
         replaceArt(
             keys,
             () => {
-                base("#596348");
+                base();
+                weatheredGround(16, 19, 14, 11, ["#576952", "#676c50", "#797053"]);
                 approach();
                 const lot = grid;
                 return seq(4).map((d) => {

@@ -22,6 +22,7 @@
 #    include "json.h"
 #    include "make_static.h"
 #    include "map/mapbuffer.h"
+#    include "mapgen/map_extras.h"
 #    include "mission.h"
 #    include "mongroup.h"
 #    include "npc.h"
@@ -1413,8 +1414,16 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                     ACTIVE_OVERMAP_BUFFER.note(omp));
 
                 bool drew_note_sprite = false;
-                const std::optional<std::string> note_sprite = overmap_ui::get_note_sprite_id(
-                    ACTIVE_OVERMAP_BUFFER.note(omp));
+                auto note_sprite = overmap_ui::get_note_sprite_id(ACTIVE_OVERMAP_BUFFER.note(omp));
+                // Auto-notes store the fallback sprite, which can be shared by several
+                // discoveries. Prefer the actual extra only while that sprite is unchanged.
+                if (note_sprite) {
+                    const auto extra = ACTIVE_OVERMAP_BUFFER.extra(omp);
+                    if (!extra.is_empty() && extra.is_valid() && extra->looks_like == note_sprite
+                        && find_tile_with_season(extra.str())) {
+                        note_sprite = extra.str();
+                    }
+                }
                 if (note_sprite && find_tile_with_season(*note_sprite)) {
                     const tile_search_params sprite_tile{*note_sprite, C_NONE, empty_string, 0, 0};
                     drew_note_sprite = draw_from_id_string(

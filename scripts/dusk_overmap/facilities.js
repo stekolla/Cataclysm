@@ -104,7 +104,7 @@
 
     function apron() {
         base(meadow, 12);
-        tile(2, 2, 28, 27, "#44584a");
+        weatheredGround(16, 17, 13, 12, ["#50634e", "#60664f", "#706c57"]);
         fence(2, 2, 10, 2);
         fence(21, 2, 29, 2);
         fence(2, 2, 2, 28);
@@ -149,6 +149,7 @@
         "wind_turbine_ground",
         () => {
             base(meadow, 12);
+            weatheredGround(16, 20, 11, 8, ["#536850", "#656c54", "#817a60"]);
             r(14, 0, 4, 15, approach);
         },
         () => {
@@ -195,9 +196,10 @@
     facility(
         "2silos 2silos_internal 2silos_rear_fenced 2silos_rear_walk",
         () => {
-            base(lawn);
-            r(12, 0, 7, 30, approach);
-            r(2, 20, 28, 8, "#837b61");
+            base();
+            weatheredGround(16, 20, 14, 11, ["#546651", "#6b6b54", "#837b61"]);
+            r(12, 0, 7, 23, approach);
+            dash(7, 24, 16, "#969272");
             tile(12, 2, 8, 3, gold);
         },
         () => {
@@ -209,9 +211,10 @@
         "ws_fire_lookout_tower_base",
         () => {
             base(meadow);
+            weatheredGround(16, 19, 12, 10, ["#526750", "#626951", "#766d52"]);
         },
         (d) => {
-            for (const anchor of [{ x: 5, y: 26 }, { x: 26, y: 16 }]) {
+            for (const anchor of [{ x: 7, y: 24 }, { x: 24, y: 16 }]) {
                 const { x, y } = turnSiteSign(anchor, d);
                 tree(x, y);
             }
@@ -901,8 +904,9 @@
     facility(
         "mine_entrance",
         () => {
-            base(pave);
-            gable(2, 4, 27, 26, "clay");
+            base();
+            weatheredGround(16, 19, 15, 12, ["#535f53", "#5d6056", "#746759"]);
+            gable(4, 5, 24, 22, "clay");
         },
         () => {
             for (const side of [-1, 1]) {
@@ -926,7 +930,8 @@
     facility(
         "bunker",
         () => {
-            base(lawn);
+            base();
+            weatheredGround(16, 17, 15, 12, ["#50664f", "#646c55", "#76715b"]);
             r(13, 0, 6, 11, "#968a71");
             for (let x of [2, 27])
                 for (let y of [4, 24]) {
@@ -950,12 +955,13 @@
             }
             tile(12, 6, 8, 3, gold);
         },
-        signAt(16, 20, militaryStar, { Y: gold }),
+        signAt(16, 17, militaryStar, { Y: gold }),
     );
     facility(
         "outpost outpost_1",
         () => {
-            base(lawn);
+            base();
+            weatheredGround(16, 17, 15, 12, ["#516751", "#656d55", "#776e55"]);
             r(13, 0, 6, 17, approach);
             for (const x of [3, 26]) for (const y of [4, 25]) tile(x - 2, y - 2, 6, 6, slate);
             for (const x of [4, 27]) r(x, 8, 1, 16, silver);
@@ -1032,8 +1038,8 @@
             r(x, y, 3, 2, cold);
     });
     replaceArt("silo", () => {
-        base(lawn);
-        tile(2, 3, 28, 26, slate);
+        base();
+        weatheredGround(16, 16, 15, 14, ["#54674f", "#687262", slate]);
         oval(16, 16, 12, 12, ink);
         oval(16, 16, 11, 11, silver);
         oval(16, 16, 9, 9, deep);
@@ -1050,6 +1056,7 @@
     });
     replaceArt("spider_pit", () => {
         base(meadow);
+        weatheredGround(16, 17, 14, 12, ["#536950", "#596354", "#4a514a"]);
         oval(16, 16, 12, 10, ink);
         for (let i = 0; i < 8; i++) {
             let t = (i * Math.PI) / 4;
@@ -1063,10 +1070,14 @@
                 ];
                 line(...p(i), ...p(i + 1), silver);
             }
-        oval(16, 16, 5, 5, ink);
-        r(14, 14, 2, 2, red);
-        r(18, 14, 2, 2, red);
-    });
+        return uprightFrames([{
+            x: 16, y: 16, draw(x, y) {
+                oval(x, y, 5, 5, ink);
+                r(x - 2, y - 2, 2, 2, red);
+                r(x + 2, y - 2, 2, 2, red);
+            },
+        }]);
+    }, { rotates: true, directional: true });
     replaceArt("lab", () => {
         base("#293640");
         panel(3, 3, 26, 26, ...inks.steel);
