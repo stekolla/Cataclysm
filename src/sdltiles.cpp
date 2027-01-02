@@ -756,6 +756,25 @@ static auto dirt_track_opens_toward(const oter_t& terrain, om_direction::type si
     return type == "dirt_road_4way";
 }
 
+// Use the displayed road, including private approaches that can turn a straight
+// into a T. The unrotated T runs east-west, while straights and ends run north-south.
+static auto road_note_rotation(std::string_view id, int rotation, int subtile) -> int {
+    if (id == "hiway_ew") { return 1; }
+    if (id == "road" || id == "road_nesw_manhole" || id.starts_with("om_rural_road_")) {
+        return (rotation + (subtile == t_connection ? 1 : 0)) % 2;
+    }
+    if (id.starts_with("dirt_road_3way") || id == "agricultural_track_tee") {
+        return (rotation + 1) % 2;
+    }
+    if (id.starts_with("rural_road") || id.starts_with("dirt_road") || id == "dirtroad"
+        || id == "agricultural_track" || id == "bridge" || id == "bridge_road"
+        || id == "bridgehead_ground" || id == "bridgehead_ramp" || id == "dam_road"
+        || id == "railroad_level_crossing") {
+        return rotation % 2;
+    }
+    return 0;
+}
+
 std::string cata_tiles::get_omt_id_rotation_and_subtile(
     const tripoint_abs_omt& omp, int& rota, int& subtile) {
     auto oter_at = [](const tripoint_abs_omt& p) {
@@ -1424,8 +1443,14 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                         note_sprite = extra.str();
                     }
                 }
-                if (note_sprite && find_tile_with_season(*note_sprite)) {
-                    const tile_search_params sprite_tile{*note_sprite, C_NONE, empty_string, 0, 0};
+                if (auto sprite =
+                        note_sprite ? find_tile_with_season(*note_sprite) : std::nullopt) {
+                    const int facing =
+                        sprite->tile().rotates && note_sprite->starts_with("mx_")
+                            ? road_note_rotation(id, rotation, subtile)
+                            : 0;
+                    const tile_search_params
+                        sprite_tile{*note_sprite, C_NONE, empty_string, 0, facing};
                     drew_note_sprite = draw_from_id_string(
                         sprite_tile, omp.reinterpret_as<tripoint_bub_ms>(), std::nullopt,
                         std::nullopt, lit_level::LIT, false, 0, false);

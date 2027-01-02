@@ -1,5 +1,4 @@
-// Small event scenes on transparent ground. Keep the long diagonals readable
-// over both north-south and east-west roads without turning the signs.
+// Small event scenes on transparent ground.
 {
     function debris() {
         weatheredGround(16, 17, 13, 12, ["#633f342e", "#432f2d86", "#33282bd6"]);
@@ -84,25 +83,32 @@
         }
     });
 
-    discovery("mx_roadblock", () => {
-        // Staggered sandbags flank a striped checkpoint arm.
-        for (const [x, y] of [[3, 20], [17, 14]]) {
+    // Paint for a north-south road. Turn the footprint for east-west roads,
+    // then redraw vertical details in screen space at their new positions.
+    function roadDiscovery(id, draw) {
+        seed = hash(id);
+        add(id, () => uprightFrames(draw() ?? []).slice(0, 2), { rotates: true, directional: true });
+        register(tiles.at(-1));
+    }
+
+    roadDiscovery("mx_roadblock", () => {
+        // Staggered sandbags on the shoulders, with a gate across both lanes.
+        for (const [x, y] of [[2, 19], [18, 9]]) {
             for (const [dx, dy] of [[0, 0], [6, 0], [3, -3]]) {
                 tile(x + dx, y + dy, 7, 5, "#97825e");
                 dash(x + dx + 1, y + dy + 1, 5, "#e0cc92");
             }
         }
-        line(5, 17, 23, 6, ink, 5);
-        for (let i = 0; i <= 18; i++)
-            r(6 + i, 18 - Math.round(i * 11 / 18), 2, 3, i % 6 < 3 ? red : bone);
-        for (const [x, y] of [[6, 18], [25, 7]]) {
-            tile(x - 2, y - 3, 5, 8, "#566553");
-            r(x - 1, y - 2, 3, 2, gold);
+        tile(4, 13, 24, 6, bone);
+        for (const x of [6, 12, 18, 24]) line(x - 2, 16, x, 14, red, 2);
+        for (const x of [5, 26]) {
+            tile(x - 2, 12, 5, 8, "#566553");
+            r(x - 1, 13, 3, 2, gold);
         }
     });
 
-    discovery("mx_bandits_block", () => {
-        for (const [x, y, end] of [[5, 7, 24], [5, 23, 6]]) {
+    roadDiscovery("mx_bandits_block", () => {
+        for (const [x, y, end] of [[5, 11, 20], [5, 20, 10]]) {
             line(x - 2, y - 2, 23, end - 2, ink, 6);
             line(x - 1, y - 1, 24, end - 1, "#734531", 4);
             line(x, y, 25, end, "#bb7845");
@@ -115,92 +121,89 @@
         line(14, 18, 19, 12, bone);
     });
 
-    discovery("mx_roadworks", () => {
-        oval(14, 16, 10, 6, "#906346");
-        oval(14, 16, 8, 5, "#342e2e");
-        for (const x of [6, 19]) tile(x, 9, 4, 15, silver);
-        tile(3, 12, 23, 7, bone);
-        for (const x of [4, 10, 16, 22]) line(x, 16, x + 2, 13, "#e46b35", 2);
-        for (const [x, y] of [[23, 23], [5, 6]]) {
-            r(x, y, 6, 2, ink);
-            r(x + 1, y - 2, 4, 3, amber);
-            r(x + 2, y - 5, 2, 4, red);
-            dash(x + 1, y - 2, 4, bone);
-        }
-    });
-
-    discovery("mx_minefield", () => {
-        for (const [x, y] of [[7, 19], [17, 24], [24, 17]]) {
-            oval(x, y, 5, 3, ink);
-            oval(x, y - 1, 4, 2, "#849264");
-            dash(x - 1, y - 3, 3, red);
-        }
-        tile(13, 10, 4, 11, "#af8460");
-        tile(7, 3, 16, 12, "#b43c34");
-        r(11, 5, 8, 5, bone);
-        r(13, 9, 4, 3, bone);
-        for (const x of [12, 16]) r(x, 7, 2, 2, ink);
-    });
-
-    // Side profiles keep the barred windows, lights and damaged hoods visible.
-    function wheels(x, y, span) {
-        for (const u of [x, x + span]) {
-            oval(u, y, 3, 3, ink);
-            oval(u, y, 1, 1, silver);
-        }
+    function cone(x, y) {
+        r(x - 3, y + 2, 6, 2, ink);
+        r(x - 2, y, 4, 3, amber);
+        r(x - 1, y - 3, 2, 4, red);
+        dash(x - 2, y, 4, bone);
     }
 
-    discovery("mx_prison_bus", () => {
-        tile(2, 8, 25, 14, "#bb6636");
-        dash(3, 9, 23, gold);
-        r(3, 11, 22, 5, ink);
-        for (let x = 4; x < 20; x += 2) r(x, 11, 1, 5, silver);
-        r(21, 11, 4, 4, slate);
-        tile(25, 15, 5, 7, amber);
-        dash(3, 17, 22, ink);
-        dash(3, 19, 22, gold);
-        wheels(8, 22, 15);
+    roadDiscovery("mx_roadworks", () => {
+        oval(15, 16, 10, 6, "#906346");
+        oval(15, 16, 8, 5, "#342e2e");
+        for (const x of [7, 21]) tile(x, 10, 4, 12, silver);
+        tile(4, 12, 24, 7, bone);
+        for (const x of [5, 11, 17, 23]) line(x, 16, x + 2, 13, "#e46b35", 2);
+        return [{ x: 25, y: 24, draw: cone }, { x: 6, y: 7, draw: cone }];
     });
 
-    discovery("mx_swat_truck", () => {
-        tile(3, 8, 18, 14, "#404f63");
-        tile(19, 10, 7, 12, slate);
-        tile(24, 15, 6, 7, "#404f63");
-        dash(4, 9, 15, silver);
-        for (const x of [5, 9, 13]) r(x, 12, 3, 2, ink);
-        r(20, 11, 4, 4, blue);
-        dash(4, 17, 24, cold);
-        tile(14, 5, 10, 4, ink);
-        r(15, 6, 4, 2, red);
-        r(19, 6, 4, 2, "#66beff");
-        wheels(8, 22, 15);
+    roadDiscovery("mx_minefield", () => {
+        const signs = [{ x: 15, y: 10, draw(x, y) {
+            tile(x - 2, y, 4, 10, "#af8460");
+            tile(x - 8, y - 7, 16, 12, "#b43c34");
+            r(x - 4, y - 5, 8, 5, bone);
+            r(x - 2, y - 1, 4, 3, bone);
+            for (const dx of [-3, 1]) r(x + dx, y - 3, 2, 2, ink);
+        } }];
+        for (const [x, y] of [[7, 19], [17, 24], [24, 18]]) {
+            signs.push({ x, y, draw(a, b) {
+                oval(a, b, 5, 3, ink);
+                oval(a, b - 1, 4, 2, "#849264");
+                dash(a - 1, b - 3, 3, red);
+            } });
+        }
+        return signs;
     });
 
-    function sedan(x, y, paint) {
-        tile(x + 3, y, 11, 7, paint);
-        r(x + 4, y + 1, 9, 4, deep);
-        r(x + 8, y + 1, 1, 4, silver);
-        tile(x, y + 5, 18, 6, paint);
-        dash(x + 1, y + 6, 16, "#ffffff60");
-        dash(x + 15, y + 7, 2, gold);
-        wheels(x + 4, y + 10, 9);
+    // Overhead vehicles can follow the lane without putting wheels in the air.
+    function vehicle(x, y, w, h, paint) {
+        for (const axle of [y + 3, y + h - 6]) r(x - 1, axle, w + 2, 4, ink);
+        tile(x, y, w, h, paint);
+        dash(x + 1, y + 1, w - 2, "#ffffff55");
+        for (const side of [x + 1, x + w - 3]) {
+            dash(side, y + 1, 2, bone);
+            dash(side, y + h - 2, 2, red);
+        }
+        r(x + 1, y + 3, w - 2, 3, deep);
+        dash(x + 2, y + 3, w - 4, teal);
+        r(x + 2, y + h - 5, w - 4, 2, deep);
     }
 
-    discovery("mx_surrounded_vehicle", () => {
-        for (const [x, y] of [[8, 7], [18, 6], [26, 12], [5, 17], [13, 24], [24, 24]]) {
-            oval(x, y + 1, 4, 3, ink);
-            oval(x, y - 1, 2, 3, "#819360");
-            dash(x - 1, y, 3, "#c1d383");
+    roadDiscovery("mx_prison_bus", () => {
+        vehicle(10, 2, 12, 28, "#bb6636");
+        for (const x of [11, 18]) {
+            r(x, 10, 3, 14, ink);
+            for (let y = 11; y < 24; y += 2) dash(x, y, 3, silver);
         }
-        sedan(7, 10, "#bc7540");
+        r(15, 9, 2, 15, gold);
     });
 
-    discovery("mx_mayhem", () => {
+    roadDiscovery("mx_swat_truck", () => {
+        vehicle(9, 4, 14, 24, "#404f63");
+        tile(10, 10, 12, 5, ink);
+        r(11, 11, 5, 3, red);
+        r(16, 11, 5, 3, "#66beff");
+        tile(13, 16, 6, 6, slate);
+        for (const x of [10, 21]) r(x, 16, 1, 8, silver);
+    });
+
+    roadDiscovery("mx_surrounded_vehicle", () => {
+        vehicle(11, 7, 10, 18, "#bc7540");
+        return [[7, 8], [16, 4], [25, 11], [5, 18], [13, 26], [24, 23]].map(([x, y]) => ({
+            x, y, draw(a, b) {
+                oval(a, b + 1, 4, 3, ink);
+                oval(a, b - 1, 2, 3, "#819360");
+                dash(a - 1, b, 3, "#c1d383");
+            },
+        }));
+    });
+
+    roadDiscovery("mx_mayhem", () => {
         debris();
-        sedan(3, 7, rust);
-        sedan(11, 15, slate);
+        vehicle(7, 3, 9, 16, rust);
+        vehicle(15, 13, 9, 16, slate);
         trail(amber, 21, 12, 20, 8, 23, 10, 26, 6);
         dash(24, 12, 4, gold);
-        flames(15, 19);
+        return [{ x: 15, y: 19, draw: flames }];
     });
 }
