@@ -42,8 +42,8 @@ for examples that compose these same parts into intact, open and fragmented obje
   variation, quiet interiors and connected, stepped transitions at shores and depth
   changes. Distinguish plants by leaf silhouette, branch structure and cluster position.
   Retain the tree and remove its fruit after harvesting.
-- **Continuous terrain.** Blend compatible surfaces on both sides, including corners
-  where three materials meet. Keep the center and texture of each cell legible.
+- **Continuous terrain.** Use irregular edges between distinct materials. Feather
+  closely related vegetation where it meets. Keep the center and texture of each cell legible.
   Draw a shared perimeter around excavations and a second bank at changes in depth.
   Keep discrete objects separate and preserve the identity of hazards and covers.
   Check a solitary tile, narrow trench, bend, wide basin and nested drop at game scale.
@@ -156,10 +156,28 @@ The six canvas wall and flap definitions share the furniture WALL group so open 
 closed flaps join neighboring fabric. Terrain walls are evaluated separately.
 
 [Margin art](../../scripts/dusk_local/transitions.py) follows visible neighbors.
-The [renderer](../../src/cata_tiles.cpp) blends ordinary dirt, dead grass and live
-grass (including long and tall grass) across edges and diagonal contacts. Water
-keeps its cardinal shallow-to-deep transitions for fresh, moving, salt and pool
-water. Decorative blends are omitted from map memory and terrain overrides.
+The [renderer](../../src/cata_tiles.cpp) selects one of four masks by absolute
+map coordinates so edges stay in place when the camera moves. Feather the narrow
+transition between live grass, dead grass and moss. Keep the dead grass ground
+close to live grass and use straw flecks for identification. Use crisp irregular
+cuts for other contacts, including shorelines and depth changes. Scatter a few
+soil grains into neighboring vegetation along dirt edges. Keep the original
+dirt and mud colors.
+
+Match the ground beneath plants, mounds and deposits. Include harvested, moving
+and underground variants where appropriate.
+Reuse an existing surface in `surface_for` when the background matches. For a new
+color, add the surface and its sprite name in the same order. Generate cut edges
+for every surface. Add soft edges and diagonal masks for related vegetation.
+Cut edges handle turns in the edge mask itself. Keep the center readable on a
+one-cell island or channel.
+
+Check a swamp with mixed fresh, salt and murky water, a sandy coast, a river bend
+and a forest clearing. Include narrow channels, diagonal banks and transitions
+between shallow and deep water. Keep ripples away from a regular grid and use a
+broken waterline at the shore. Keep pool depth transitions inside the pool.
+Preserve hard construction boundaries and distinct hazards. Decorative blends
+are omitted from map memory and terrain overrides.
 
 [Open pit art](../../scripts/dusk_local/excavations.py) uses the same four direction
 bits for connected sides. Shallow pits join shallow and deep pits. Deep pits join
@@ -235,9 +253,8 @@ IDs so one decision can address several states. The queue includes intentional r
 - **Elevation.** Slopes currently show an arrow on each cell. Explore one marker per
   visible group only if direction remains readable under partial visibility. Separate
   outdoor, natural and deck ladder drawings still need reliable placement context.
-- **Landscape.** Review diagonal water contacts, irregular banks spanning multiple
-  cells and other soil or water combinations. Check seasonal variants and partial
-  visibility in more generated locations.
+- **Landscape.** Check seasonal variants and partial visibility in more generated
+  locations, particularly tree canopies over banks and shorelines at night.
 - **Next stages.** Resume with Stage 3, Exercise 25, for items, weapons and equipment.
   Then review characters, worn gear and creatures, followed by vehicles, then effects
   and hazards. Choose batch sizes from coverage and recognition risk. Keep the review,

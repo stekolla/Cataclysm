@@ -1109,22 +1109,22 @@
           "id": "f_rack",
           "rotates": true,
           "fg": [
-            { "weight": 1, "sprite": [ 540, 11414, 11413, 11412 ] },
-            { "weight": 1, "sprite": [ 541, 11414, 11413, 11412 ] },
-            { "weight": 1, "sprite": [ 542, 11414, 11413, 11412 ] }
+            { "weight": 1, "sprite": [ 540, 12790, 12789, 12788 ] },
+            { "weight": 1, "sprite": [ 541, 12790, 12789, 12788 ] },
+            { "weight": 1, "sprite": [ 542, 12790, 12789, 12788 ] }
           ]
         },
         { "id": "f_bookcase", "rotates": true, "fg": [ 490, 493, 492, 491 ] },
-        { "id": "f_rack_wood", "rotates": true, "fg": [ 544, 11417, 11416, 11415 ] },
-        { "id": "f_utility_shelf", "rotates": true, "fg": [ 11452, 11453, 11451, 11450 ] },
-        { "id": "f_glass_freezer", "rotates": true, "fg": [ 530, 11361, 11360, 11359 ] },
-        { "id": "f_glass_fridge", "rotates": true, "fg": [ 531, 11361, 11360, 11359 ] },
-        { "id": "f_hub_sample", "rotates": true, "fg": [ 531, 11361, 11360, 11359 ] },
-        { "id": "f_hub_culture", "rotates": true, "fg": [ 531, 11361, 11360, 11359 ] },
+        { "id": "f_rack_wood", "rotates": true, "fg": [ 544, 12793, 12792, 12791 ] },
+        { "id": "f_utility_shelf", "rotates": true, "fg": [ 12828, 12829, 12827, 12826 ] },
+        { "id": "f_glass_freezer", "rotates": true, "fg": [ 530, 12737, 12736, 12735 ] },
+        { "id": "f_glass_fridge", "rotates": true, "fg": [ 531, 12737, 12736, 12735 ] },
+        { "id": "f_hub_sample", "rotates": true, "fg": [ 531, 12737, 12736, 12735 ] },
+        { "id": "f_hub_culture", "rotates": true, "fg": [ 531, 12737, 12736, 12735 ] },
         {
           "id": "f_vending_reinforced",
           "rotates": true,
-          "fg": [ { "weight": 1, "sprite": [ 555, 11458, 11457, 11456 ] }, { "weight": 1, "sprite": [ 556, 11458, 11457, 11456 ] } ]
+          "fg": [ { "weight": 1, "sprite": [ 555, 12834, 12833, 12832 ] }, { "weight": 1, "sprite": [ 556, 12834, 12833, 12832 ] } ]
         },
         {
           "id": [ "f_table", "f_hub_receiving" ],
@@ -1134,28 +1134,28 @@
         {
           "id": "f_counter",
           "rotates": true,
-          "fg": [ { "weight": 1, "sprite": [ 501, 11313, 11312, 11311 ] }, { "weight": 1, "sprite": [ 502, 11313, 11312, 11311 ] } ]
+          "fg": [ { "weight": 1, "sprite": [ 501, 12689, 12688, 12687 ] }, { "weight": 1, "sprite": [ 502, 12689, 12688, 12687 ] } ]
         },
         { "id": "f_coffee_table", "rotates": false, "fg": 500 },
         { "id": "f_tourist_table", "rotates": false, "fg": 553 },
         { "id": "f_desk", "rotates": true, "fg": [ 505, 508, 507, 506 ] },
         { "id": "f_stool", "rotates": false, "fg": 548 },
         { "id": "f_chair", "rotates": true, "fg": [ 496, 499, 498, 497 ] },
-        { "id": "f_camp_chair", "rotates": true, "fg": [ 494, 11305, 11304, 11303 ] },
+        { "id": "f_camp_chair", "rotates": true, "fg": [ 494, 12681, 12680, 12679 ] },
         { "id": "f_armchair", "rotates": true, "fg": [ 480, 483, 482, 481 ] },
         { "id": "f_cupboard", "rotates": true, "fg": [ 504, 493, 492, 491 ] },
-        { "id": "f_dresser", "rotates": true, "fg": [ 513, 11328, 11327, 11326 ] },
+        { "id": "f_dresser", "rotates": true, "fg": [ 513, 12704, 12703, 12702 ] },
         { "id": "f_oven", "rotates": true, "fg": [ 536, 539, 538, 537 ] },
         { "id": "f_fridge", "rotates": true, "fg": [ 520, 529, 522, 521 ] },
         { "id": "f_fridge_on", "rotates": true, "fg": [ 526, 528, 522, 527 ] },
         { "id": "f_fridge_off", "rotates": true, "fg": [ 523, 525, 522, 524 ] },
         { "id": "f_dishwasher", "rotates": true, "fg": [ 509, 512, 511, 510 ] },
-        { "id": "f_sink", "rotates": true, "fg": [ 546, 11440, 11439, 11438 ] },
-        { "id": "f_toilet", "rotates": true, "fg": [ 552, 11449, 11448, 11447 ] },
+        { "id": "f_sink", "rotates": true, "fg": [ 546, 12816, 12815, 12814 ] },
+        { "id": "f_toilet", "rotates": true, "fg": [ 552, 12825, 12824, 12823 ] },
         { "id": "f_washer", "rotates": true, "fg": [ 557, 560, 559, 558 ] },
         { "id": "f_dryer", "rotates": true, "fg": [ 514, 517, 516, 515 ] },
         { "id": "f_rack_coat", "rotates": false, "fg": 543 },
-        { "id": "f_fireplace", "rotates": true, "fg": [ 519, 11340, 11339, 11338 ] },
+        { "id": "f_fireplace", "rotates": true, "fg": [ 519, 12716, 12715, 12714 ] },
         { "id": "f_crate_c", "rotates": false, "fg": 503 },
         { "id": "f_cardboard_box", "rotates": false, "fg": 495 },
         { "id": "f_rotary_clothesline", "rotates": false, "fg": 545 },
@@ -1167,12 +1167,12 @@
         { "id": "f_mailbox", "rotates": false, "fg": 535 },
         { "id": "f_trashcan", "rotates": false, "fg": 554 },
         { "id": "f_dumpster", "rotates": false, "fg": 518 },
-        { "id": "f_locker", "fg": [ 567, 11396, 11395, 11394 ], "rotates": true },
-        { "id": "f_safe_l", "fg": [ 568, 11425, 11386, 11424 ], "rotates": true },
+        { "id": "f_locker", "fg": [ 567, 12772, 12771, 12770 ], "rotates": true },
+        { "id": "f_safe_l", "fg": [ 568, 12801, 12762, 12800 ], "rotates": true },
         { "id": "f_indoor_plant_y", "fg": 566, "rotates": false },
-        { "id": "f_grid_air_conditioner", "fg": [ 563, 11376, 11369, 11368 ], "rotates": true },
-        { "id": "f_grid_air_conditioner_off", "fg": [ 564, 11372, 11371, 11370 ], "rotates": true },
-        { "id": "f_grid_air_conditioner_on", "fg": [ 565, 11375, 11374, 11373 ], "rotates": true }
+        { "id": "f_grid_air_conditioner", "fg": [ 563, 12752, 12745, 12744 ], "rotates": true },
+        { "id": "f_grid_air_conditioner_off", "fg": [ 564, 12748, 12747, 12746 ], "rotates": true },
+        { "id": "f_grid_air_conditioner_on", "fg": [ 565, 12751, 12750, 12749 ], "rotates": true }
       ]
     },
     {
@@ -2137,44 +2137,44 @@
         { "id": "f_floor_lamp_on", "fg": 1048, "rotates": false },
         { "id": "f_bigmirror", "fg": 1027, "rotates": false },
         { "id": "f_bigmirror_b", "fg": 1028, "rotates": false },
-        { "id": "f_entertainment_center", "fg": [ 1040, 11331, 11330, 11329 ], "rotates": true },
-        { "id": "f_wardrobe", "fg": [ 1090, 11461, 11460, 11459 ], "rotates": true },
-        { "id": "f_glass_cabinet", "fg": [ 1052, 11358, 11357, 11356 ], "rotates": true },
-        { "id": "f_filing_cabinet", "fg": [ 1045, 11337, 11336, 11335 ], "rotates": true },
-        { "id": "f_file_cabinet", "fg": [ 1044, 11334, 11333, 11332 ], "rotates": true },
-        { "id": "f_workbench", "fg": [ 1095, 11482, 11481, 11480 ], "rotates": true },
-        { "id": "f_hub_optics", "fg": [ 1095, 11482, 11481, 11480 ], "rotates": true },
-        { "id": "f_hub_talon", "fg": [ 1095, 11482, 11481, 11480 ], "rotates": true },
-        { "id": "f_warehouse_shelf", "fg": [ 1091, 11464, 11463, 11462 ], "rotates": true },
-        { "id": "f_clothing_rail", "fg": [ 1033, 11308, 11307, 11306 ], "rotates": true },
-        { "id": "f_shower", "fg": [ 1083, 11437, 11436, 11435 ], "rotates": true },
+        { "id": "f_entertainment_center", "fg": [ 1040, 12707, 12706, 12705 ], "rotates": true },
+        { "id": "f_wardrobe", "fg": [ 1090, 12837, 12836, 12835 ], "rotates": true },
+        { "id": "f_glass_cabinet", "fg": [ 1052, 12734, 12733, 12732 ], "rotates": true },
+        { "id": "f_filing_cabinet", "fg": [ 1045, 12713, 12712, 12711 ], "rotates": true },
+        { "id": "f_file_cabinet", "fg": [ 1044, 12710, 12709, 12708 ], "rotates": true },
+        { "id": "f_workbench", "fg": [ 1095, 12858, 12857, 12856 ], "rotates": true },
+        { "id": "f_hub_optics", "fg": [ 1095, 12858, 12857, 12856 ], "rotates": true },
+        { "id": "f_hub_talon", "fg": [ 1095, 12858, 12857, 12856 ], "rotates": true },
+        { "id": "f_warehouse_shelf", "fg": [ 1091, 12840, 12839, 12838 ], "rotates": true },
+        { "id": "f_clothing_rail", "fg": [ 1033, 12684, 12683, 12682 ], "rotates": true },
+        { "id": "f_shower", "fg": [ 1083, 12813, 12812, 12811 ], "rotates": true },
         { "id": "f_water_heater", "fg": 1093, "rotates": false },
         { "id": "f_home_furnace", "fg": 1056, "rotates": false },
-        { "id": "f_woodstove", "fg": [ 1094, 11479, 11478, 11477 ], "rotates": true },
+        { "id": "f_woodstove", "fg": [ 1094, 12855, 12854, 12853 ], "rotates": true },
         { "id": "f_chimney", "fg": 1032, "rotates": false },
-        { "id": "f_water_dispenser", "fg": [ 1092, 11467, 11466, 11465 ], "rotates": true },
-        { "id": "f_vending_c", "fg": [ 1087, 11458, 11457, 11456 ], "rotates": true },
-        { "id": "f_vending_o", "fg": [ 1088, 11455, 11457, 11454 ], "rotates": true },
-        { "id": "f_aut_gas_console", "fg": [ 1021, 11302, 11433, 11299 ], "rotates": true },
-        { "id": "f_aut_gas_console_o", "fg": [ 1022, 11301, 11433, 11300 ], "rotates": true },
-        { "id": "f_displaycase", "fg": [ 1036, 11325, 11321, 11320 ], "rotates": true },
-        { "id": "f_displaycase_b", "fg": [ 1037, 11319, 11318, 11317 ], "rotates": true },
-        { "id": "f_displaycase_o", "fg": [ 1038, 11324, 11323, 11322 ], "rotates": true },
-        { "id": "f_freezer", "fg": [ 1049, 11355, 11343, 11341 ], "rotates": true },
-        { "id": "f_freezer_on", "fg": [ 1051, 11354, 11348, 11353 ], "rotates": true },
-        { "id": "f_freezer_off", "fg": [ 1050, 11352, 11345, 11351 ], "rotates": true },
-        { "id": "f_gunsafe_c", "fg": [ 1053, 11425, 11386, 11424 ], "rotates": true },
-        { "id": "f_gunsafe_ml", "fg": [ 1053, 11425, 11386, 11424 ], "rotates": true },
-        { "id": "f_gunsafe_mj", "fg": [ 1053, 11425, 11386, 11424 ], "rotates": true },
-        { "id": "f_gunsafe_o", "fg": [ 1054, 11390, 11389, 11388 ], "rotates": true },
-        { "id": "f_safe_c", "fg": [ 1065, 11423, 11422, 11421 ], "rotates": true },
-        { "id": "f_safe_o", "fg": [ 1066, 11428, 11427, 11426 ], "rotates": true },
+        { "id": "f_water_dispenser", "fg": [ 1092, 12843, 12842, 12841 ], "rotates": true },
+        { "id": "f_vending_c", "fg": [ 1087, 12834, 12833, 12832 ], "rotates": true },
+        { "id": "f_vending_o", "fg": [ 1088, 12831, 12833, 12830 ], "rotates": true },
+        { "id": "f_aut_gas_console", "fg": [ 1021, 12678, 12809, 12675 ], "rotates": true },
+        { "id": "f_aut_gas_console_o", "fg": [ 1022, 12677, 12809, 12676 ], "rotates": true },
+        { "id": "f_displaycase", "fg": [ 1036, 12701, 12697, 12696 ], "rotates": true },
+        { "id": "f_displaycase_b", "fg": [ 1037, 12695, 12694, 12693 ], "rotates": true },
+        { "id": "f_displaycase_o", "fg": [ 1038, 12700, 12699, 12698 ], "rotates": true },
+        { "id": "f_freezer", "fg": [ 1049, 12731, 12719, 12717 ], "rotates": true },
+        { "id": "f_freezer_on", "fg": [ 1051, 12730, 12724, 12729 ], "rotates": true },
+        { "id": "f_freezer_off", "fg": [ 1050, 12728, 12721, 12727 ], "rotates": true },
+        { "id": "f_gunsafe_c", "fg": [ 1053, 12801, 12762, 12800 ], "rotates": true },
+        { "id": "f_gunsafe_ml", "fg": [ 1053, 12801, 12762, 12800 ], "rotates": true },
+        { "id": "f_gunsafe_mj", "fg": [ 1053, 12801, 12762, 12800 ], "rotates": true },
+        { "id": "f_gunsafe_o", "fg": [ 1054, 12766, 12765, 12764 ], "rotates": true },
+        { "id": "f_safe_c", "fg": [ 1065, 12799, 12798, 12797 ], "rotates": true },
+        { "id": "f_safe_o", "fg": [ 1066, 12804, 12803, 12802 ], "rotates": true },
         { "id": "f_crate_o", "fg": 1034, "rotates": false },
         { "id": "f_birdbath", "fg": 1029, "rotates": false },
-        { "id": "f_deckchair", "fg": [ 1035, 11316, 11315, 11314 ], "rotates": true },
-        { "id": "f_piano", "fg": [ 1059, 11411, 11410, 11409 ], "rotates": true },
+        { "id": "f_deckchair", "fg": [ 1035, 12692, 12691, 12690 ], "rotates": true },
+        { "id": "f_piano", "fg": [ 1059, 12787, 12786, 12785 ], "rotates": true },
         { "id": "f_pool_table", "fg": 1060, "rotates": false },
-        { "id": "f_speaker_cabinet", "fg": [ 1085, 11443, 11442, 11441 ], "rotates": true },
+        { "id": "f_speaker_cabinet", "fg": [ 1085, 12819, 12818, 12817 ], "rotates": true },
         { "id": "f_beaded_door", "fg": 1024, "rotates": false },
         { "id": "f_beaded_door_o", "fg": 1025, "rotates": false },
         { "id": "t_little_column", "fg": 1166, "rotates": false, "bg": 2 },
@@ -3064,18 +3064,18 @@
           "multitile": true,
           "additional_tiles": [
             { "id": "unconnected", "fg": 1911, "bg": 56 },
-            { "id": "end_piece", "fg": [ 11274, 11281, 11287, 11283 ], "bg": 56 },
-            { "id": "edge", "fg": [ 11288, 11285 ], "bg": 56 },
-            { "id": "corner", "fg": [ 11282, 11275, 11277, 11284 ], "bg": 56 },
-            { "id": "t_connection", "fg": [ 11286, 11276, 11279, 11278 ], "bg": 56 },
+            { "id": "end_piece", "fg": [ 12639, 12646, 12652, 12648 ], "bg": 56 },
+            { "id": "edge", "fg": [ 12653, 12650 ], "bg": 56 },
+            { "id": "corner", "fg": [ 12647, 12640, 12642, 12649 ], "bg": 56 },
+            { "id": "t_connection", "fg": [ 12651, 12641, 12644, 12643 ], "bg": 56 },
             {
               "id": "center",
               "fg": [
-                { "sprite": 11280, "weight": 1 },
-                { "sprite": 11270, "weight": 1 },
-                { "sprite": 11271, "weight": 1 },
-                { "sprite": 11272, "weight": 1 },
-                { "sprite": 11273, "weight": 1 }
+                { "sprite": 12645, "weight": 1 },
+                { "sprite": 12635, "weight": 1 },
+                { "sprite": 12636, "weight": 1 },
+                { "sprite": 12637, "weight": 1 },
+                { "sprite": 12638, "weight": 1 }
               ],
               "bg": 56
             }
@@ -3089,18 +3089,18 @@
           "multitile": true,
           "additional_tiles": [
             { "id": "unconnected", "fg": 1910, "bg": 56 },
-            { "id": "end_piece", "fg": [ 11255, 11262, 11268, 11264 ], "bg": 56 },
-            { "id": "edge", "fg": [ 11269, 11266 ], "bg": 56 },
-            { "id": "corner", "fg": [ 11263, 11256, 11258, 11265 ], "bg": 56 },
-            { "id": "t_connection", "fg": [ 11267, 11257, 11260, 11259 ], "bg": 56 },
+            { "id": "end_piece", "fg": [ 12620, 12627, 12633, 12629 ], "bg": 56 },
+            { "id": "edge", "fg": [ 12634, 12631 ], "bg": 56 },
+            { "id": "corner", "fg": [ 12628, 12621, 12623, 12630 ], "bg": 56 },
+            { "id": "t_connection", "fg": [ 12632, 12622, 12625, 12624 ], "bg": 56 },
             {
               "id": "center",
               "fg": [
-                { "sprite": 11261, "weight": 1 },
-                { "sprite": 11251, "weight": 1 },
-                { "sprite": 11252, "weight": 1 },
-                { "sprite": 11253, "weight": 1 },
-                { "sprite": 11254, "weight": 1 }
+                { "sprite": 12626, "weight": 1 },
+                { "sprite": 12616, "weight": 1 },
+                { "sprite": 12617, "weight": 1 },
+                { "sprite": 12618, "weight": 1 },
+                { "sprite": 12619, "weight": 1 }
               ],
               "bg": 56
             }
@@ -9241,7 +9241,7 @@
         { "id": "f_char_purifier", "fg": 5973, "rotates": false },
         { "id": "charcoal_cooker", "fg": 5957, "rotates": false },
         { "id": "atomic_soda_machine", "fg": 5943, "rotates": false },
-        { "id": "f_gridsoda_machine", "fg": [ 5986, 11384, 11383, 11382 ], "rotates": true },
+        { "id": "f_gridsoda_machine", "fg": [ 5986, 12760, 12759, 12758 ], "rotates": true },
         { "id": "food_processor", "fg": 5993, "rotates": false },
         { "id": "f_gridfood_processor", "fg": 5981, "rotates": false },
         { "id": "microcentrifuge", "fg": 6022, "rotates": false },
@@ -9313,7 +9313,7 @@
         { "id": "overlay_worn_welding_mask_crude", "fg": 6040, "rotates": false },
         { "id": "welding_mask_crude_raised", "fg": 6071, "rotates": false },
         { "id": "overlay_worn_welding_mask_crude_raised", "fg": 6041, "rotates": false },
-        { "id": "f_control_station", "fg": [ 5974, 11310, 11295, 11309 ], "rotates": true },
+        { "id": "f_control_station", "fg": [ 5974, 12686, 12671, 12685 ], "rotates": true },
         { "id": "f_cvdmachine", "fg": 5975, "rotates": false },
         { "id": "portable_nanofab", "fg": 6045, "rotates": false },
         { "id": "f_nanofab_portable", "fg": 5988, "rotates": false },
@@ -9403,10 +9403,10 @@
         { "id": "f_router", "fg": 6212, "rotates": false },
         { "id": "f_drophammer", "fg": 6166, "rotates": false },
         { "id": "f_laser_cutter", "fg": 6196, "rotates": false },
-        { "id": "f_lab_bench", "fg": [ 6195, 11393, 11392, 11391 ], "rotates": true },
-        { "id": "f_hub_surgery", "fg": [ 6195, 11393, 11392, 11391 ], "rotates": true },
-        { "id": "f_survivors_workbench", "fg": [ 6224, 11446, 11445, 11444 ], "rotates": true },
-        { "id": "f_robobench", "fg": [ 6209, 11420, 11419, 11418 ], "rotates": true },
+        { "id": "f_lab_bench", "fg": [ 6195, 12769, 12768, 12767 ], "rotates": true },
+        { "id": "f_hub_surgery", "fg": [ 6195, 12769, 12768, 12767 ], "rotates": true },
+        { "id": "f_survivors_workbench", "fg": [ 6224, 12822, 12821, 12820 ], "rotates": true },
+        { "id": "f_robobench", "fg": [ 6209, 12796, 12795, 12794 ], "rotates": true },
         { "id": "f_3d_printer", "fg": 6142, "rotates": false },
         { "id": "f_3d_printer_advanced", "fg": 6143, "rotates": false },
         { "id": "f_welderrig", "fg": 6229, "rotates": false },
@@ -9432,7 +9432,7 @@
         { "id": "f_ore_smelter_empty", "fg": 6204, "rotates": false },
         { "id": "f_ore_smelter_full", "fg": 6205, "rotates": false },
         { "id": "f_air_compressor", "fg": 6145, "rotates": false },
-        { "id": "f_air_filter", "fg": [ 6146, 11296, 11295, 11294 ], "rotates": true },
+        { "id": "f_air_filter", "fg": [ 6146, 12672, 12671, 12670 ], "rotates": true },
         { "id": "f_standing_tank", "fg": 6221, "rotates": false },
         { "id": "f_standing_tank_plumbed", "fg": 6222, "rotates": false },
         { "id": "f_steam_turbine", "fg": 6223, "rotates": false },
@@ -9452,34 +9452,34 @@
         { "id": "f_grid_floodlight", "fg": 6177, "rotates": false },
         { "id": "f_grid_floodlight_off", "fg": 6178, "rotates": false },
         { "id": "f_grid_floodlight_on", "fg": 6179, "rotates": false },
-        { "id": "f_water_purifier", "fg": [ 6226, 11476, 11469, 11468 ], "rotates": true },
-        { "id": "f_water_purifier_off", "fg": [ 6227, 11472, 11471, 11470 ], "rotates": true },
-        { "id": "f_water_purifier_on", "fg": [ 6228, 11475, 11474, 11473 ], "rotates": true },
+        { "id": "f_water_purifier", "fg": [ 6226, 12852, 12845, 12844 ], "rotates": true },
+        { "id": "f_water_purifier_off", "fg": [ 6227, 12848, 12847, 12846 ], "rotates": true },
+        { "id": "f_water_purifier_on", "fg": [ 6228, 12851, 12850, 12849 ], "rotates": true },
         { "id": "f_electric_well_pump", "fg": 6167, "rotates": false },
         { "id": "f_electric_well_pump_off", "fg": 6168, "rotates": false },
         { "id": "f_electric_well_pump_on", "fg": 6169, "rotates": false },
-        { "id": "f_space_heater", "fg": [ 6215, 11376, 11369, 11368 ], "rotates": true },
-        { "id": "f_space_heater_off", "fg": [ 6219, 11372, 11371, 11370 ], "rotates": true },
-        { "id": "f_space_heater_on", "fg": [ 6220, 11375, 11374, 11373 ], "rotates": true },
-        { "id": "f_space_heater_large", "fg": [ 6216, 11376, 11369, 11368 ], "rotates": true },
-        { "id": "f_space_heater_large_off", "fg": [ 6217, 11372, 11371, 11370 ], "rotates": true },
-        { "id": "f_space_heater_large_on", "fg": [ 6218, 11375, 11374, 11373 ], "rotates": true },
-        { "id": "f_minifridge", "fg": [ 6200, 11405, 11398, 11397 ], "rotates": true },
-        { "id": "f_minifridge_off", "fg": [ 6201, 11401, 11400, 11399 ], "rotates": true },
-        { "id": "f_minifridge_on", "fg": [ 6202, 11404, 11403, 11402 ], "rotates": true },
-        { "id": "f_minifreezer", "fg": [ 6197, 11405, 11398, 11397 ], "rotates": true },
-        { "id": "f_minifreezer_off", "fg": [ 6198, 11401, 11400, 11399 ], "rotates": true },
-        { "id": "f_minifreezer_on", "fg": [ 6199, 11404, 11403, 11402 ], "rotates": true },
-        { "id": "f_freezer_industrial", "fg": [ 6174, 11350, 11343, 11342 ], "rotates": true },
-        { "id": "f_freezer_industrial_off", "fg": [ 6175, 11346, 11345, 11344 ], "rotates": true },
-        { "id": "f_freezer_industrial_on", "fg": [ 6176, 11349, 11348, 11347 ], "rotates": true },
+        { "id": "f_space_heater", "fg": [ 6215, 12752, 12745, 12744 ], "rotates": true },
+        { "id": "f_space_heater_off", "fg": [ 6219, 12748, 12747, 12746 ], "rotates": true },
+        { "id": "f_space_heater_on", "fg": [ 6220, 12751, 12750, 12749 ], "rotates": true },
+        { "id": "f_space_heater_large", "fg": [ 6216, 12752, 12745, 12744 ], "rotates": true },
+        { "id": "f_space_heater_large_off", "fg": [ 6217, 12748, 12747, 12746 ], "rotates": true },
+        { "id": "f_space_heater_large_on", "fg": [ 6218, 12751, 12750, 12749 ], "rotates": true },
+        { "id": "f_minifridge", "fg": [ 6200, 12781, 12774, 12773 ], "rotates": true },
+        { "id": "f_minifridge_off", "fg": [ 6201, 12777, 12776, 12775 ], "rotates": true },
+        { "id": "f_minifridge_on", "fg": [ 6202, 12780, 12779, 12778 ], "rotates": true },
+        { "id": "f_minifreezer", "fg": [ 6197, 12781, 12774, 12773 ], "rotates": true },
+        { "id": "f_minifreezer_off", "fg": [ 6198, 12777, 12776, 12775 ], "rotates": true },
+        { "id": "f_minifreezer_on", "fg": [ 6199, 12780, 12779, 12778 ], "rotates": true },
+        { "id": "f_freezer_industrial", "fg": [ 6174, 12726, 12719, 12718 ], "rotates": true },
+        { "id": "f_freezer_industrial_off", "fg": [ 6175, 12722, 12721, 12720 ], "rotates": true },
+        { "id": "f_freezer_industrial_on", "fg": [ 6176, 12725, 12724, 12723 ], "rotates": true },
         { "id": "f_gridwelder", "fg": 6189, "rotates": false },
         { "id": "f_gridgunkit", "fg": 6183, "rotates": false },
         { "id": "f_gridsmallgunkit", "fg": 6186, "rotates": false },
-        { "id": "f_gridmicrowave", "fg": [ 6185, 11381, 11369, 11380 ], "rotates": true },
+        { "id": "f_gridmicrowave", "fg": [ 6185, 12757, 12745, 12756 ], "rotates": true },
         { "id": "f_gridhotplate", "fg": 6184, "rotates": false },
         { "id": "f_gridvac_sealer", "fg": 6188, "rotates": false },
-        { "id": "f_gridcoffeemaker", "fg": [ 6181, 11379, 11378, 11377 ], "rotates": true },
+        { "id": "f_gridcoffeemaker", "fg": [ 6181, 12755, 12754, 12753 ], "rotates": true },
         { "id": "f_griddehydrator", "fg": 6182, "rotates": false },
         { "id": "f_gridsolderingiron", "fg": 6187, "rotates": false },
         { "id": "f_recharge_station", "fg": 6207, "rotates": false },
@@ -19022,7 +19022,7 @@
         { "id": "f_GC", "fg": 10447, "rotates": false },
         { "id": "f_MS", "fg": 10451, "rotates": false },
         { "id": "f_electron_microscope", "fg": 10465, "rotates": false },
-        { "id": "f_server", "fg": [ 10484, 11434, 11433, 11432 ], "rotates": true },
+        { "id": "f_server", "fg": [ 10484, 12810, 12809, 12808 ], "rotates": true },
         { "id": "f_dialysis", "fg": 10464, "rotates": false },
         { "id": "f_ventilator", "fg": 10496, "rotates": false },
         { "id": "f_shaker", "fg": 10485, "rotates": false },
@@ -19207,9 +19207,9 @@
         { "id": "f_counter_gate_c", "fg": 10463, "rotates": false },
         { "id": "f_cardboard_door", "fg": 10460, "rotates": false },
         { "id": "f_foot_locker", "fg": 10468, "rotates": false },
-        { "id": "f_organ", "fg": [ 10475, 11408, 11407, 11406 ], "rotates": true },
-        { "id": "f_gun_safe_el", "fg": [ 10471, 11387, 11386, 11385 ], "rotates": true },
-        { "id": "f_sample_freezer", "fg": [ 10483, 11431, 11430, 11429 ], "rotates": true },
+        { "id": "f_organ", "fg": [ 10475, 12784, 12783, 12782 ], "rotates": true },
+        { "id": "f_gun_safe_el", "fg": [ 10471, 12763, 12762, 12761 ], "rotates": true },
+        { "id": "f_sample_freezer", "fg": [ 10483, 12807, 12806, 12805 ], "rotates": true },
         { "id": "f_autodoc", "fg": 10456, "rotates": false },
         { "id": "f_anesthetic", "fg": 10454, "rotates": false },
         { "id": "f_still", "fg": 10487, "rotates": false },
@@ -19474,7 +19474,7 @@
         { "id": "f_curtain", "fg": 10846, "rotates": false },
         { "id": "f_curtain_open", "fg": 10847, "rotates": false },
         { "id": "f_room_divider", "fg": 10893, "rotates": false },
-        { "id": "f_arcade_machine", "fg": [ 9935, 11298, 11433, 11297 ], "rotates": true },
+        { "id": "f_arcade_machine", "fg": [ 9935, 12674, 12809, 12673 ], "rotates": true },
         { "id": "f_ball_mach", "fg": 9936, "rotates": false },
         { "id": "f_billybass", "fg": 9938, "rotates": false },
         { "id": "f_pinball_machine", "fg": 9956, "rotates": false },
@@ -19514,10 +19514,10 @@
         { "id": "f_fungal_clump", "fg": 10863, "rotates": false },
         { "id": "f_fungal_mass", "fg": 10864, "rotates": false },
         { "id": "f_glowingbulb", "fg": 10871, "rotates": false },
-        { "id": "f_glass_fridge_off", "fg": [ 10869, 11364, 11363, 11362 ], "rotates": true },
-        { "id": "f_glass_fridge_on", "fg": [ 10870, 11367, 11366, 11365 ], "rotates": true },
-        { "id": "f_glass_freezer_off", "fg": [ 10867, 11364, 11363, 11362 ], "rotates": true },
-        { "id": "f_glass_freezer_on", "fg": [ 10868, 11367, 11366, 11365 ], "rotates": true },
+        { "id": "f_glass_fridge_off", "fg": [ 10869, 12740, 12739, 12738 ], "rotates": true },
+        { "id": "f_glass_fridge_on", "fg": [ 10870, 12743, 12742, 12741 ], "rotates": true },
+        { "id": "f_glass_freezer_off", "fg": [ 10867, 12740, 12739, 12738 ], "rotates": true },
+        { "id": "f_glass_freezer_on", "fg": [ 10868, 12743, 12742, 12741 ], "rotates": true },
         { "id": "f_grave_head", "fg": 10872, "rotates": false },
         { "id": "f_grave_monument", "fg": 10873, "rotates": false },
         { "id": "f_grave_stone", "fg": 10874, "rotates": false },
@@ -19549,7 +19549,7 @@
         { "id": "f_skin_wall", "fg": 10916, "rotates": false },
         { "id": "f_tarptent", "fg": 10923, "rotates": false },
         { "id": "f_tarptent_leather", "fg": 10924, "rotates": false },
-        { "id": "f_supercomputer", "fg": [ 10922, 11434, 11433, 11432 ], "rotates": true },
+        { "id": "f_supercomputer", "fg": [ 10922, 12810, 12809, 12808 ], "rotates": true },
         { "id": "f_winter_wreath", "fg": 10926, "rotates": false },
         { "id": "f_xl_turbine_unit", "fg": 10928, "rotates": false },
         { "id": "f_xl_water_wheel_unit", "fg": 10929, "rotates": false },
@@ -19787,75 +19787,36 @@
     },
     {
       "file": "transitions.png",
-      "//": "range 11086 to 11293",
+      "//": "range 11086 to 12669",
       "tiles": [
         {
-          "id": "dusk_margin_water",
-          "fg": 11236,
+          "id": "dusk_margin_grass_cut_0",
+          "fg": 11596,
           "multitile": true,
           "rotates": true,
           "additional_tiles": [
-            { "id": "end_piece", "fg": [ 11236, 11237, 11243, 11239 ] },
-            { "id": "edge", "fg": [ 11244, 11241 ] },
-            { "id": "corner", "fg": [ 11238, 11245, 11247, 11240 ] },
-            { "id": "t_connection", "fg": [ 11242, 11246, 11249, 11248 ] },
-            { "id": "center", "fg": 11250 }
+            { "id": "end_piece", "fg": [ 11596, 11597, 11603, 11599 ] },
+            { "id": "edge", "fg": [ 11604, 11601 ] },
+            { "id": "corner", "fg": [ 11598, 11605, 11607, 11600 ] },
+            { "id": "t_connection", "fg": [ 11602, 11606, 11609, 11608 ] },
+            { "id": "center", "fg": 11610 }
           ]
         },
         {
-          "id": "dusk_margin_salt",
-          "fg": 11221,
+          "id": "dusk_margin_grass_soft_0",
+          "fg": 11656,
           "multitile": true,
           "rotates": true,
           "additional_tiles": [
-            { "id": "end_piece", "fg": [ 11221, 11222, 11228, 11224 ] },
-            { "id": "edge", "fg": [ 11229, 11226 ] },
-            { "id": "corner", "fg": [ 11223, 11230, 11232, 11225 ] },
-            { "id": "t_connection", "fg": [ 11227, 11231, 11234, 11233 ] },
-            { "id": "center", "fg": 11235 }
+            { "id": "end_piece", "fg": [ 11656, 11657, 11663, 11659 ] },
+            { "id": "edge", "fg": [ 11664, 11661 ] },
+            { "id": "corner", "fg": [ 11658, 11665, 11667, 11660 ] },
+            { "id": "t_connection", "fg": [ 11662, 11666, 11669, 11668 ] },
+            { "id": "center", "fg": 11670 }
           ]
         },
         {
-          "id": "dusk_margin_pool",
-          "fg": 11206,
-          "multitile": true,
-          "rotates": true,
-          "additional_tiles": [
-            { "id": "end_piece", "fg": [ 11206, 11207, 11213, 11209 ] },
-            { "id": "edge", "fg": [ 11214, 11211 ] },
-            { "id": "corner", "fg": [ 11208, 11215, 11217, 11210 ] },
-            { "id": "t_connection", "fg": [ 11212, 11216, 11219, 11218 ] },
-            { "id": "center", "fg": 11220 }
-          ]
-        },
-        {
-          "id": "dusk_margin_grass",
-          "fg": 11191,
-          "multitile": true,
-          "rotates": true,
-          "additional_tiles": [
-            { "id": "end_piece", "fg": [ 11191, 11192, 11198, 11194 ] },
-            { "id": "edge", "fg": [ 11199, 11196 ] },
-            { "id": "corner", "fg": [ 11193, 11200, 11202, 11195 ] },
-            { "id": "t_connection", "fg": [ 11197, 11201, 11204, 11203 ] },
-            { "id": "center", "fg": 11205 }
-          ]
-        },
-        {
-          "id": "dusk_corner_grass",
-          "fg": 11131,
-          "multitile": true,
-          "rotates": true,
-          "additional_tiles": [
-            { "id": "end_piece", "fg": [ 11131, 11132, 11138, 11134 ] },
-            { "id": "edge", "fg": [ 11139, 11136 ] },
-            { "id": "corner", "fg": [ 11133, 11140, 11142, 11135 ] },
-            { "id": "t_connection", "fg": [ 11137, 11141, 11144, 11143 ] },
-            { "id": "center", "fg": 11145 }
-          ]
-        },
-        {
-          "id": "dusk_margin_dead",
+          "id": "dusk_corner_grass_soft_0",
           "fg": 11161,
           "multitile": true,
           "rotates": true,
@@ -19868,20 +19829,33 @@
           ]
         },
         {
-          "id": "dusk_corner_dead",
-          "fg": 11086,
+          "id": "dusk_margin_grass_cut_1",
+          "fg": 11611,
           "multitile": true,
           "rotates": true,
           "additional_tiles": [
-            { "id": "end_piece", "fg": [ 11086, 11087, 11093, 11089 ] },
-            { "id": "edge", "fg": [ 11094, 11091 ] },
-            { "id": "corner", "fg": [ 11088, 11095, 11097, 11090 ] },
-            { "id": "t_connection", "fg": [ 11092, 11096, 11099, 11098 ] },
-            { "id": "center", "fg": 11100 }
+            { "id": "end_piece", "fg": [ 11611, 11612, 11618, 11614 ] },
+            { "id": "edge", "fg": [ 11619, 11616 ] },
+            { "id": "corner", "fg": [ 11613, 11620, 11622, 11615 ] },
+            { "id": "t_connection", "fg": [ 11617, 11621, 11624, 11623 ] },
+            { "id": "center", "fg": 11625 }
           ]
         },
         {
-          "id": "dusk_margin_dirt",
+          "id": "dusk_margin_grass_soft_1",
+          "fg": 11671,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11671, 11672, 11678, 11674 ] },
+            { "id": "edge", "fg": [ 11679, 11676 ] },
+            { "id": "corner", "fg": [ 11673, 11680, 11682, 11675 ] },
+            { "id": "t_connection", "fg": [ 11677, 11681, 11684, 11683 ] },
+            { "id": "center", "fg": 11685 }
+          ]
+        },
+        {
+          "id": "dusk_corner_grass_soft_1",
           "fg": 11176,
           "multitile": true,
           "rotates": true,
@@ -19894,7 +19868,189 @@
           ]
         },
         {
-          "id": "dusk_corner_dirt",
+          "id": "dusk_margin_grass_cut_2",
+          "fg": 11626,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11626, 11627, 11633, 11629 ] },
+            { "id": "edge", "fg": [ 11634, 11631 ] },
+            { "id": "corner", "fg": [ 11628, 11635, 11637, 11630 ] },
+            { "id": "t_connection", "fg": [ 11632, 11636, 11639, 11638 ] },
+            { "id": "center", "fg": 11640 }
+          ]
+        },
+        {
+          "id": "dusk_margin_grass_soft_2",
+          "fg": 11686,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11686, 11687, 11693, 11689 ] },
+            { "id": "edge", "fg": [ 11694, 11691 ] },
+            { "id": "corner", "fg": [ 11688, 11695, 11697, 11690 ] },
+            { "id": "t_connection", "fg": [ 11692, 11696, 11699, 11698 ] },
+            { "id": "center", "fg": 11700 }
+          ]
+        },
+        {
+          "id": "dusk_corner_grass_soft_2",
+          "fg": 11191,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11191, 11192, 11198, 11194 ] },
+            { "id": "edge", "fg": [ 11199, 11196 ] },
+            { "id": "corner", "fg": [ 11193, 11200, 11202, 11195 ] },
+            { "id": "t_connection", "fg": [ 11197, 11201, 11204, 11203 ] },
+            { "id": "center", "fg": 11205 }
+          ]
+        },
+        {
+          "id": "dusk_margin_grass_cut_3",
+          "fg": 11641,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11641, 11642, 11648, 11644 ] },
+            { "id": "edge", "fg": [ 11649, 11646 ] },
+            { "id": "corner", "fg": [ 11643, 11650, 11652, 11645 ] },
+            { "id": "t_connection", "fg": [ 11647, 11651, 11654, 11653 ] },
+            { "id": "center", "fg": 11655 }
+          ]
+        },
+        {
+          "id": "dusk_margin_grass_soft_3",
+          "fg": 11701,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11701, 11702, 11708, 11704 ] },
+            { "id": "edge", "fg": [ 11709, 11706 ] },
+            { "id": "corner", "fg": [ 11703, 11710, 11712, 11705 ] },
+            { "id": "t_connection", "fg": [ 11707, 11711, 11714, 11713 ] },
+            { "id": "center", "fg": 11715 }
+          ]
+        },
+        {
+          "id": "dusk_corner_grass_soft_3",
+          "fg": 11206,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11206, 11207, 11213, 11209 ] },
+            { "id": "edge", "fg": [ 11214, 11211 ] },
+            { "id": "corner", "fg": [ 11208, 11215, 11217, 11210 ] },
+            { "id": "t_connection", "fg": [ 11212, 11216, 11219, 11218 ] },
+            { "id": "center", "fg": 11220 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dead_cut_0",
+          "fg": 11356,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11356, 11357, 11363, 11359 ] },
+            { "id": "edge", "fg": [ 11364, 11361 ] },
+            { "id": "corner", "fg": [ 11358, 11365, 11367, 11360 ] },
+            { "id": "t_connection", "fg": [ 11362, 11366, 11369, 11368 ] },
+            { "id": "center", "fg": 11370 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dead_soft_0",
+          "fg": 11416,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11416, 11417, 11423, 11419 ] },
+            { "id": "edge", "fg": [ 11424, 11421 ] },
+            { "id": "corner", "fg": [ 11418, 11425, 11427, 11420 ] },
+            { "id": "t_connection", "fg": [ 11422, 11426, 11429, 11428 ] },
+            { "id": "center", "fg": 11430 }
+          ]
+        },
+        {
+          "id": "dusk_corner_dead_soft_0",
+          "fg": 11086,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11086, 11087, 11093, 11089 ] },
+            { "id": "edge", "fg": [ 11094, 11091 ] },
+            { "id": "corner", "fg": [ 11088, 11095, 11097, 11090 ] },
+            { "id": "t_connection", "fg": [ 11092, 11096, 11099, 11098 ] },
+            { "id": "center", "fg": 11100 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dead_cut_1",
+          "fg": 11371,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11371, 11372, 11378, 11374 ] },
+            { "id": "edge", "fg": [ 11379, 11376 ] },
+            { "id": "corner", "fg": [ 11373, 11380, 11382, 11375 ] },
+            { "id": "t_connection", "fg": [ 11377, 11381, 11384, 11383 ] },
+            { "id": "center", "fg": 11385 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dead_soft_1",
+          "fg": 11431,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11431, 11432, 11438, 11434 ] },
+            { "id": "edge", "fg": [ 11439, 11436 ] },
+            { "id": "corner", "fg": [ 11433, 11440, 11442, 11435 ] },
+            { "id": "t_connection", "fg": [ 11437, 11441, 11444, 11443 ] },
+            { "id": "center", "fg": 11445 }
+          ]
+        },
+        {
+          "id": "dusk_corner_dead_soft_1",
+          "fg": 11101,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11101, 11102, 11108, 11104 ] },
+            { "id": "edge", "fg": [ 11109, 11106 ] },
+            { "id": "corner", "fg": [ 11103, 11110, 11112, 11105 ] },
+            { "id": "t_connection", "fg": [ 11107, 11111, 11114, 11113 ] },
+            { "id": "center", "fg": 11115 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dead_cut_2",
+          "fg": 11386,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11386, 11387, 11393, 11389 ] },
+            { "id": "edge", "fg": [ 11394, 11391 ] },
+            { "id": "corner", "fg": [ 11388, 11395, 11397, 11390 ] },
+            { "id": "t_connection", "fg": [ 11392, 11396, 11399, 11398 ] },
+            { "id": "center", "fg": 11400 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dead_soft_2",
+          "fg": 11446,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11446, 11447, 11453, 11449 ] },
+            { "id": "edge", "fg": [ 11454, 11451 ] },
+            { "id": "corner", "fg": [ 11448, 11455, 11457, 11450 ] },
+            { "id": "t_connection", "fg": [ 11452, 11456, 11459, 11458 ] },
+            { "id": "center", "fg": 11460 }
+          ]
+        },
+        {
+          "id": "dusk_corner_dead_soft_2",
           "fg": 11116,
           "multitile": true,
           "rotates": true,
@@ -19907,7 +20063,1047 @@
           ]
         },
         {
+          "id": "dusk_margin_dead_cut_3",
+          "fg": 11401,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11401, 11402, 11408, 11404 ] },
+            { "id": "edge", "fg": [ 11409, 11406 ] },
+            { "id": "corner", "fg": [ 11403, 11410, 11412, 11405 ] },
+            { "id": "t_connection", "fg": [ 11407, 11411, 11414, 11413 ] },
+            { "id": "center", "fg": 11415 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dead_soft_3",
+          "fg": 11461,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11461, 11462, 11468, 11464 ] },
+            { "id": "edge", "fg": [ 11469, 11466 ] },
+            { "id": "corner", "fg": [ 11463, 11470, 11472, 11465 ] },
+            { "id": "t_connection", "fg": [ 11467, 11471, 11474, 11473 ] },
+            { "id": "center", "fg": 11475 }
+          ]
+        },
+        {
+          "id": "dusk_corner_dead_soft_3",
+          "fg": 11131,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11131, 11132, 11138, 11134 ] },
+            { "id": "edge", "fg": [ 11139, 11136 ] },
+            { "id": "corner", "fg": [ 11133, 11140, 11142, 11135 ] },
+            { "id": "t_connection", "fg": [ 11137, 11141, 11144, 11143 ] },
+            { "id": "center", "fg": 11145 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dirt_cut_0",
+          "fg": 11476,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11476, 11477, 11483, 11479 ] },
+            { "id": "edge", "fg": [ 11484, 11481 ] },
+            { "id": "corner", "fg": [ 11478, 11485, 11487, 11480 ] },
+            { "id": "t_connection", "fg": [ 11482, 11486, 11489, 11488 ] },
+            { "id": "center", "fg": 11490 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dirt_fleck_0",
+          "fg": 11536,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11536, 11537, 11543, 11539 ] },
+            { "id": "edge", "fg": [ 11544, 11541 ] },
+            { "id": "corner", "fg": [ 11538, 11545, 11547, 11540 ] },
+            { "id": "t_connection", "fg": [ 11542, 11546, 11549, 11548 ] },
+            { "id": "center", "fg": 11550 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dirt_cut_1",
+          "fg": 11491,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11491, 11492, 11498, 11494 ] },
+            { "id": "edge", "fg": [ 11499, 11496 ] },
+            { "id": "corner", "fg": [ 11493, 11500, 11502, 11495 ] },
+            { "id": "t_connection", "fg": [ 11497, 11501, 11504, 11503 ] },
+            { "id": "center", "fg": 11505 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dirt_fleck_1",
+          "fg": 11551,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11551, 11552, 11558, 11554 ] },
+            { "id": "edge", "fg": [ 11559, 11556 ] },
+            { "id": "corner", "fg": [ 11553, 11560, 11562, 11555 ] },
+            { "id": "t_connection", "fg": [ 11557, 11561, 11564, 11563 ] },
+            { "id": "center", "fg": 11565 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dirt_cut_2",
+          "fg": 11506,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11506, 11507, 11513, 11509 ] },
+            { "id": "edge", "fg": [ 11514, 11511 ] },
+            { "id": "corner", "fg": [ 11508, 11515, 11517, 11510 ] },
+            { "id": "t_connection", "fg": [ 11512, 11516, 11519, 11518 ] },
+            { "id": "center", "fg": 11520 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dirt_fleck_2",
+          "fg": 11566,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11566, 11567, 11573, 11569 ] },
+            { "id": "edge", "fg": [ 11574, 11571 ] },
+            { "id": "corner", "fg": [ 11568, 11575, 11577, 11570 ] },
+            { "id": "t_connection", "fg": [ 11572, 11576, 11579, 11578 ] },
+            { "id": "center", "fg": 11580 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dirt_cut_3",
+          "fg": 11521,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11521, 11522, 11528, 11524 ] },
+            { "id": "edge", "fg": [ 11529, 11526 ] },
+            { "id": "corner", "fg": [ 11523, 11530, 11532, 11525 ] },
+            { "id": "t_connection", "fg": [ 11527, 11531, 11534, 11533 ] },
+            { "id": "center", "fg": 11535 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dirt_fleck_3",
+          "fg": 11581,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11581, 11582, 11588, 11584 ] },
+            { "id": "edge", "fg": [ 11589, 11586 ] },
+            { "id": "corner", "fg": [ 11583, 11590, 11592, 11585 ] },
+            { "id": "t_connection", "fg": [ 11587, 11591, 11594, 11593 ] },
+            { "id": "center", "fg": 11595 }
+          ]
+        },
+        {
+          "id": "dusk_margin_moss_cut_0",
+          "fg": 11716,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11716, 11717, 11723, 11719 ] },
+            { "id": "edge", "fg": [ 11724, 11721 ] },
+            { "id": "corner", "fg": [ 11718, 11725, 11727, 11720 ] },
+            { "id": "t_connection", "fg": [ 11722, 11726, 11729, 11728 ] },
+            { "id": "center", "fg": 11730 }
+          ]
+        },
+        {
+          "id": "dusk_margin_moss_soft_0",
+          "fg": 11776,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11776, 11777, 11783, 11779 ] },
+            { "id": "edge", "fg": [ 11784, 11781 ] },
+            { "id": "corner", "fg": [ 11778, 11785, 11787, 11780 ] },
+            { "id": "t_connection", "fg": [ 11782, 11786, 11789, 11788 ] },
+            { "id": "center", "fg": 11790 }
+          ]
+        },
+        {
+          "id": "dusk_corner_moss_soft_0",
+          "fg": 11221,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11221, 11222, 11228, 11224 ] },
+            { "id": "edge", "fg": [ 11229, 11226 ] },
+            { "id": "corner", "fg": [ 11223, 11230, 11232, 11225 ] },
+            { "id": "t_connection", "fg": [ 11227, 11231, 11234, 11233 ] },
+            { "id": "center", "fg": 11235 }
+          ]
+        },
+        {
+          "id": "dusk_margin_moss_cut_1",
+          "fg": 11731,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11731, 11732, 11738, 11734 ] },
+            { "id": "edge", "fg": [ 11739, 11736 ] },
+            { "id": "corner", "fg": [ 11733, 11740, 11742, 11735 ] },
+            { "id": "t_connection", "fg": [ 11737, 11741, 11744, 11743 ] },
+            { "id": "center", "fg": 11745 }
+          ]
+        },
+        {
+          "id": "dusk_margin_moss_soft_1",
+          "fg": 11791,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11791, 11792, 11798, 11794 ] },
+            { "id": "edge", "fg": [ 11799, 11796 ] },
+            { "id": "corner", "fg": [ 11793, 11800, 11802, 11795 ] },
+            { "id": "t_connection", "fg": [ 11797, 11801, 11804, 11803 ] },
+            { "id": "center", "fg": 11805 }
+          ]
+        },
+        {
+          "id": "dusk_corner_moss_soft_1",
+          "fg": 11236,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11236, 11237, 11243, 11239 ] },
+            { "id": "edge", "fg": [ 11244, 11241 ] },
+            { "id": "corner", "fg": [ 11238, 11245, 11247, 11240 ] },
+            { "id": "t_connection", "fg": [ 11242, 11246, 11249, 11248 ] },
+            { "id": "center", "fg": 11250 }
+          ]
+        },
+        {
+          "id": "dusk_margin_moss_cut_2",
+          "fg": 11746,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11746, 11747, 11753, 11749 ] },
+            { "id": "edge", "fg": [ 11754, 11751 ] },
+            { "id": "corner", "fg": [ 11748, 11755, 11757, 11750 ] },
+            { "id": "t_connection", "fg": [ 11752, 11756, 11759, 11758 ] },
+            { "id": "center", "fg": 11760 }
+          ]
+        },
+        {
+          "id": "dusk_margin_moss_soft_2",
+          "fg": 11806,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11806, 11807, 11813, 11809 ] },
+            { "id": "edge", "fg": [ 11814, 11811 ] },
+            { "id": "corner", "fg": [ 11808, 11815, 11817, 11810 ] },
+            { "id": "t_connection", "fg": [ 11812, 11816, 11819, 11818 ] },
+            { "id": "center", "fg": 11820 }
+          ]
+        },
+        {
+          "id": "dusk_corner_moss_soft_2",
+          "fg": 11251,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11251, 11252, 11258, 11254 ] },
+            { "id": "edge", "fg": [ 11259, 11256 ] },
+            { "id": "corner", "fg": [ 11253, 11260, 11262, 11255 ] },
+            { "id": "t_connection", "fg": [ 11257, 11261, 11264, 11263 ] },
+            { "id": "center", "fg": 11265 }
+          ]
+        },
+        {
+          "id": "dusk_margin_moss_cut_3",
+          "fg": 11761,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11761, 11762, 11768, 11764 ] },
+            { "id": "edge", "fg": [ 11769, 11766 ] },
+            { "id": "corner", "fg": [ 11763, 11770, 11772, 11765 ] },
+            { "id": "t_connection", "fg": [ 11767, 11771, 11774, 11773 ] },
+            { "id": "center", "fg": 11775 }
+          ]
+        },
+        {
+          "id": "dusk_margin_moss_soft_3",
+          "fg": 11821,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11821, 11822, 11828, 11824 ] },
+            { "id": "edge", "fg": [ 11829, 11826 ] },
+            { "id": "corner", "fg": [ 11823, 11830, 11832, 11825 ] },
+            { "id": "t_connection", "fg": [ 11827, 11831, 11834, 11833 ] },
+            { "id": "center", "fg": 11835 }
+          ]
+        },
+        {
+          "id": "dusk_corner_moss_soft_3",
+          "fg": 11266,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11266, 11267, 11273, 11269 ] },
+            { "id": "edge", "fg": [ 11274, 11271 ] },
+            { "id": "corner", "fg": [ 11268, 11275, 11277, 11270 ] },
+            { "id": "t_connection", "fg": [ 11272, 11276, 11279, 11278 ] },
+            { "id": "center", "fg": 11280 }
+          ]
+        },
+        {
+          "id": "dusk_margin_mud_cut_0",
+          "fg": 11836,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11836, 11837, 11843, 11839 ] },
+            { "id": "edge", "fg": [ 11844, 11841 ] },
+            { "id": "corner", "fg": [ 11838, 11845, 11847, 11840 ] },
+            { "id": "t_connection", "fg": [ 11842, 11846, 11849, 11848 ] },
+            { "id": "center", "fg": 11850 }
+          ]
+        },
+        {
+          "id": "dusk_margin_mud_cut_1",
+          "fg": 11851,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11851, 11852, 11858, 11854 ] },
+            { "id": "edge", "fg": [ 11859, 11856 ] },
+            { "id": "corner", "fg": [ 11853, 11860, 11862, 11855 ] },
+            { "id": "t_connection", "fg": [ 11857, 11861, 11864, 11863 ] },
+            { "id": "center", "fg": 11865 }
+          ]
+        },
+        {
+          "id": "dusk_margin_mud_cut_2",
+          "fg": 11866,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11866, 11867, 11873, 11869 ] },
+            { "id": "edge", "fg": [ 11874, 11871 ] },
+            { "id": "corner", "fg": [ 11868, 11875, 11877, 11870 ] },
+            { "id": "t_connection", "fg": [ 11872, 11876, 11879, 11878 ] },
+            { "id": "center", "fg": 11880 }
+          ]
+        },
+        {
+          "id": "dusk_margin_mud_cut_3",
+          "fg": 11881,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11881, 11882, 11888, 11884 ] },
+            { "id": "edge", "fg": [ 11889, 11886 ] },
+            { "id": "corner", "fg": [ 11883, 11890, 11892, 11885 ] },
+            { "id": "t_connection", "fg": [ 11887, 11891, 11894, 11893 ] },
+            { "id": "center", "fg": 11895 }
+          ]
+        },
+        {
+          "id": "dusk_margin_sand_cut_0",
+          "fg": 12316,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12316, 12317, 12323, 12319 ] },
+            { "id": "edge", "fg": [ 12324, 12321 ] },
+            { "id": "corner", "fg": [ 12318, 12325, 12327, 12320 ] },
+            { "id": "t_connection", "fg": [ 12322, 12326, 12329, 12328 ] },
+            { "id": "center", "fg": 12330 }
+          ]
+        },
+        {
+          "id": "dusk_margin_sand_cut_1",
+          "fg": 12331,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12331, 12332, 12338, 12334 ] },
+            { "id": "edge", "fg": [ 12339, 12336 ] },
+            { "id": "corner", "fg": [ 12333, 12340, 12342, 12335 ] },
+            { "id": "t_connection", "fg": [ 12337, 12341, 12344, 12343 ] },
+            { "id": "center", "fg": 12345 }
+          ]
+        },
+        {
+          "id": "dusk_margin_sand_cut_2",
+          "fg": 12346,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12346, 12347, 12353, 12349 ] },
+            { "id": "edge", "fg": [ 12354, 12351 ] },
+            { "id": "corner", "fg": [ 12348, 12355, 12357, 12350 ] },
+            { "id": "t_connection", "fg": [ 12352, 12356, 12359, 12358 ] },
+            { "id": "center", "fg": 12360 }
+          ]
+        },
+        {
+          "id": "dusk_margin_sand_cut_3",
+          "fg": 12361,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12361, 12362, 12368, 12364 ] },
+            { "id": "edge", "fg": [ 12369, 12366 ] },
+            { "id": "corner", "fg": [ 12363, 12370, 12372, 12365 ] },
+            { "id": "t_connection", "fg": [ 12367, 12371, 12374, 12373 ] },
+            { "id": "center", "fg": 12375 }
+          ]
+        },
+        {
+          "id": "dusk_margin_clay_cut_0",
+          "fg": 11296,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11296, 11297, 11303, 11299 ] },
+            { "id": "edge", "fg": [ 11304, 11301 ] },
+            { "id": "corner", "fg": [ 11298, 11305, 11307, 11300 ] },
+            { "id": "t_connection", "fg": [ 11302, 11306, 11309, 11308 ] },
+            { "id": "center", "fg": 11310 }
+          ]
+        },
+        {
+          "id": "dusk_margin_clay_cut_1",
+          "fg": 11311,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11311, 11312, 11318, 11314 ] },
+            { "id": "edge", "fg": [ 11319, 11316 ] },
+            { "id": "corner", "fg": [ 11313, 11320, 11322, 11315 ] },
+            { "id": "t_connection", "fg": [ 11317, 11321, 11324, 11323 ] },
+            { "id": "center", "fg": 11325 }
+          ]
+        },
+        {
+          "id": "dusk_margin_clay_cut_2",
+          "fg": 11326,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11326, 11327, 11333, 11329 ] },
+            { "id": "edge", "fg": [ 11334, 11331 ] },
+            { "id": "corner", "fg": [ 11328, 11335, 11337, 11330 ] },
+            { "id": "t_connection", "fg": [ 11332, 11336, 11339, 11338 ] },
+            { "id": "center", "fg": 11340 }
+          ]
+        },
+        {
+          "id": "dusk_margin_clay_cut_3",
+          "fg": 11341,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11341, 11342, 11348, 11344 ] },
+            { "id": "edge", "fg": [ 11349, 11346 ] },
+            { "id": "corner", "fg": [ 11343, 11350, 11352, 11345 ] },
+            { "id": "t_connection", "fg": [ 11347, 11351, 11354, 11353 ] },
+            { "id": "center", "fg": 11355 }
+          ]
+        },
+        {
+          "id": "dusk_margin_stone_cut_0",
+          "fg": 12376,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12376, 12377, 12383, 12379 ] },
+            { "id": "edge", "fg": [ 12384, 12381 ] },
+            { "id": "corner", "fg": [ 12378, 12385, 12387, 12380 ] },
+            { "id": "t_connection", "fg": [ 12382, 12386, 12389, 12388 ] },
+            { "id": "center", "fg": 12390 }
+          ]
+        },
+        {
+          "id": "dusk_margin_stone_cut_1",
+          "fg": 12391,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12391, 12392, 12398, 12394 ] },
+            { "id": "edge", "fg": [ 12399, 12396 ] },
+            { "id": "corner", "fg": [ 12393, 12400, 12402, 12395 ] },
+            { "id": "t_connection", "fg": [ 12397, 12401, 12404, 12403 ] },
+            { "id": "center", "fg": 12405 }
+          ]
+        },
+        {
+          "id": "dusk_margin_stone_cut_2",
+          "fg": 12406,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12406, 12407, 12413, 12409 ] },
+            { "id": "edge", "fg": [ 12414, 12411 ] },
+            { "id": "corner", "fg": [ 12408, 12415, 12417, 12410 ] },
+            { "id": "t_connection", "fg": [ 12412, 12416, 12419, 12418 ] },
+            { "id": "center", "fg": 12420 }
+          ]
+        },
+        {
+          "id": "dusk_margin_stone_cut_3",
+          "fg": 12421,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12421, 12422, 12428, 12424 ] },
+            { "id": "edge", "fg": [ 12429, 12426 ] },
+            { "id": "corner", "fg": [ 12423, 12430, 12432, 12425 ] },
+            { "id": "t_connection", "fg": [ 12427, 12431, 12434, 12433 ] },
+            { "id": "center", "fg": 12435 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pale_cut_0",
+          "fg": 12076,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12076, 12077, 12083, 12079 ] },
+            { "id": "edge", "fg": [ 12084, 12081 ] },
+            { "id": "corner", "fg": [ 12078, 12085, 12087, 12080 ] },
+            { "id": "t_connection", "fg": [ 12082, 12086, 12089, 12088 ] },
+            { "id": "center", "fg": 12090 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pale_cut_1",
+          "fg": 12091,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12091, 12092, 12098, 12094 ] },
+            { "id": "edge", "fg": [ 12099, 12096 ] },
+            { "id": "corner", "fg": [ 12093, 12100, 12102, 12095 ] },
+            { "id": "t_connection", "fg": [ 12097, 12101, 12104, 12103 ] },
+            { "id": "center", "fg": 12105 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pale_cut_2",
+          "fg": 12106,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12106, 12107, 12113, 12109 ] },
+            { "id": "edge", "fg": [ 12114, 12111 ] },
+            { "id": "corner", "fg": [ 12108, 12115, 12117, 12110 ] },
+            { "id": "t_connection", "fg": [ 12112, 12116, 12119, 12118 ] },
+            { "id": "center", "fg": 12120 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pale_cut_3",
+          "fg": 12121,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12121, 12122, 12128, 12124 ] },
+            { "id": "edge", "fg": [ 12129, 12126 ] },
+            { "id": "corner", "fg": [ 12123, 12130, 12132, 12125 ] },
+            { "id": "t_connection", "fg": [ 12127, 12131, 12134, 12133 ] },
+            { "id": "center", "fg": 12135 }
+          ]
+        },
+        {
+          "id": "dusk_margin_turf_cut_0",
+          "fg": 12436,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12436, 12437, 12443, 12439 ] },
+            { "id": "edge", "fg": [ 12444, 12441 ] },
+            { "id": "corner", "fg": [ 12438, 12445, 12447, 12440 ] },
+            { "id": "t_connection", "fg": [ 12442, 12446, 12449, 12448 ] },
+            { "id": "center", "fg": 12450 }
+          ]
+        },
+        {
+          "id": "dusk_margin_turf_cut_1",
+          "fg": 12451,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12451, 12452, 12458, 12454 ] },
+            { "id": "edge", "fg": [ 12459, 12456 ] },
+            { "id": "corner", "fg": [ 12453, 12460, 12462, 12455 ] },
+            { "id": "t_connection", "fg": [ 12457, 12461, 12464, 12463 ] },
+            { "id": "center", "fg": 12465 }
+          ]
+        },
+        {
+          "id": "dusk_margin_turf_cut_2",
+          "fg": 12466,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12466, 12467, 12473, 12469 ] },
+            { "id": "edge", "fg": [ 12474, 12471 ] },
+            { "id": "corner", "fg": [ 12468, 12475, 12477, 12470 ] },
+            { "id": "t_connection", "fg": [ 12472, 12476, 12479, 12478 ] },
+            { "id": "center", "fg": 12480 }
+          ]
+        },
+        {
+          "id": "dusk_margin_turf_cut_3",
+          "fg": 12481,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12481, 12482, 12488, 12484 ] },
+            { "id": "edge", "fg": [ 12489, 12486 ] },
+            { "id": "corner", "fg": [ 12483, 12490, 12492, 12485 ] },
+            { "id": "t_connection", "fg": [ 12487, 12491, 12494, 12493 ] },
+            { "id": "center", "fg": 12495 }
+          ]
+        },
+        {
+          "id": "dusk_margin_paddy_cut_0",
+          "fg": 12016,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12016, 12017, 12023, 12019 ] },
+            { "id": "edge", "fg": [ 12024, 12021 ] },
+            { "id": "corner", "fg": [ 12018, 12025, 12027, 12020 ] },
+            { "id": "t_connection", "fg": [ 12022, 12026, 12029, 12028 ] },
+            { "id": "center", "fg": 12030 }
+          ]
+        },
+        {
+          "id": "dusk_margin_paddy_cut_1",
+          "fg": 12031,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12031, 12032, 12038, 12034 ] },
+            { "id": "edge", "fg": [ 12039, 12036 ] },
+            { "id": "corner", "fg": [ 12033, 12040, 12042, 12035 ] },
+            { "id": "t_connection", "fg": [ 12037, 12041, 12044, 12043 ] },
+            { "id": "center", "fg": 12045 }
+          ]
+        },
+        {
+          "id": "dusk_margin_paddy_cut_2",
+          "fg": 12046,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12046, 12047, 12053, 12049 ] },
+            { "id": "edge", "fg": [ 12054, 12051 ] },
+            { "id": "corner", "fg": [ 12048, 12055, 12057, 12050 ] },
+            { "id": "t_connection", "fg": [ 12052, 12056, 12059, 12058 ] },
+            { "id": "center", "fg": 12060 }
+          ]
+        },
+        {
+          "id": "dusk_margin_paddy_cut_3",
+          "fg": 12061,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12061, 12062, 12068, 12064 ] },
+            { "id": "edge", "fg": [ 12069, 12066 ] },
+            { "id": "corner", "fg": [ 12063, 12070, 12072, 12065 ] },
+            { "id": "t_connection", "fg": [ 12067, 12071, 12074, 12073 ] },
+            { "id": "center", "fg": 12075 }
+          ]
+        },
+        {
+          "id": "dusk_margin_water_cut_0",
+          "fg": 12496,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12496, 12497, 12503, 12499 ] },
+            { "id": "edge", "fg": [ 12504, 12501 ] },
+            { "id": "corner", "fg": [ 12498, 12505, 12507, 12500 ] },
+            { "id": "t_connection", "fg": [ 12502, 12506, 12509, 12508 ] },
+            { "id": "center", "fg": 12510 }
+          ]
+        },
+        {
+          "id": "dusk_margin_water_cut_1",
+          "fg": 12511,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12511, 12512, 12518, 12514 ] },
+            { "id": "edge", "fg": [ 12519, 12516 ] },
+            { "id": "corner", "fg": [ 12513, 12520, 12522, 12515 ] },
+            { "id": "t_connection", "fg": [ 12517, 12521, 12524, 12523 ] },
+            { "id": "center", "fg": 12525 }
+          ]
+        },
+        {
+          "id": "dusk_margin_water_cut_2",
+          "fg": 12526,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12526, 12527, 12533, 12529 ] },
+            { "id": "edge", "fg": [ 12534, 12531 ] },
+            { "id": "corner", "fg": [ 12528, 12535, 12537, 12530 ] },
+            { "id": "t_connection", "fg": [ 12532, 12536, 12539, 12538 ] },
+            { "id": "center", "fg": 12540 }
+          ]
+        },
+        {
+          "id": "dusk_margin_water_cut_3",
+          "fg": 12541,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12541, 12542, 12548, 12544 ] },
+            { "id": "edge", "fg": [ 12549, 12546 ] },
+            { "id": "corner", "fg": [ 12543, 12550, 12552, 12545 ] },
+            { "id": "t_connection", "fg": [ 12547, 12551, 12554, 12553 ] },
+            { "id": "center", "fg": 12555 }
+          ]
+        },
+        {
+          "id": "dusk_margin_water_deep_cut_0",
+          "fg": 12556,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12556, 12557, 12563, 12559 ] },
+            { "id": "edge", "fg": [ 12564, 12561 ] },
+            { "id": "corner", "fg": [ 12558, 12565, 12567, 12560 ] },
+            { "id": "t_connection", "fg": [ 12562, 12566, 12569, 12568 ] },
+            { "id": "center", "fg": 12570 }
+          ]
+        },
+        {
+          "id": "dusk_margin_water_deep_cut_1",
+          "fg": 12571,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12571, 12572, 12578, 12574 ] },
+            { "id": "edge", "fg": [ 12579, 12576 ] },
+            { "id": "corner", "fg": [ 12573, 12580, 12582, 12575 ] },
+            { "id": "t_connection", "fg": [ 12577, 12581, 12584, 12583 ] },
+            { "id": "center", "fg": 12585 }
+          ]
+        },
+        {
+          "id": "dusk_margin_water_deep_cut_2",
+          "fg": 12586,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12586, 12587, 12593, 12589 ] },
+            { "id": "edge", "fg": [ 12594, 12591 ] },
+            { "id": "corner", "fg": [ 12588, 12595, 12597, 12590 ] },
+            { "id": "t_connection", "fg": [ 12592, 12596, 12599, 12598 ] },
+            { "id": "center", "fg": 12600 }
+          ]
+        },
+        {
+          "id": "dusk_margin_water_deep_cut_3",
+          "fg": 12601,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12601, 12602, 12608, 12604 ] },
+            { "id": "edge", "fg": [ 12609, 12606 ] },
+            { "id": "corner", "fg": [ 12603, 12610, 12612, 12605 ] },
+            { "id": "t_connection", "fg": [ 12607, 12611, 12614, 12613 ] },
+            { "id": "center", "fg": 12615 }
+          ]
+        },
+        {
+          "id": "dusk_margin_salt_cut_0",
+          "fg": 12256,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12256, 12257, 12263, 12259 ] },
+            { "id": "edge", "fg": [ 12264, 12261 ] },
+            { "id": "corner", "fg": [ 12258, 12265, 12267, 12260 ] },
+            { "id": "t_connection", "fg": [ 12262, 12266, 12269, 12268 ] },
+            { "id": "center", "fg": 12270 }
+          ]
+        },
+        {
+          "id": "dusk_margin_salt_cut_1",
+          "fg": 12271,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12271, 12272, 12278, 12274 ] },
+            { "id": "edge", "fg": [ 12279, 12276 ] },
+            { "id": "corner", "fg": [ 12273, 12280, 12282, 12275 ] },
+            { "id": "t_connection", "fg": [ 12277, 12281, 12284, 12283 ] },
+            { "id": "center", "fg": 12285 }
+          ]
+        },
+        {
+          "id": "dusk_margin_salt_cut_2",
+          "fg": 12286,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12286, 12287, 12293, 12289 ] },
+            { "id": "edge", "fg": [ 12294, 12291 ] },
+            { "id": "corner", "fg": [ 12288, 12295, 12297, 12290 ] },
+            { "id": "t_connection", "fg": [ 12292, 12296, 12299, 12298 ] },
+            { "id": "center", "fg": 12300 }
+          ]
+        },
+        {
+          "id": "dusk_margin_salt_cut_3",
+          "fg": 12301,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12301, 12302, 12308, 12304 ] },
+            { "id": "edge", "fg": [ 12309, 12306 ] },
+            { "id": "corner", "fg": [ 12303, 12310, 12312, 12305 ] },
+            { "id": "t_connection", "fg": [ 12307, 12311, 12314, 12313 ] },
+            { "id": "center", "fg": 12315 }
+          ]
+        },
+        {
+          "id": "dusk_margin_ocean_cut_0",
+          "fg": 11956,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11956, 11957, 11963, 11959 ] },
+            { "id": "edge", "fg": [ 11964, 11961 ] },
+            { "id": "corner", "fg": [ 11958, 11965, 11967, 11960 ] },
+            { "id": "t_connection", "fg": [ 11962, 11966, 11969, 11968 ] },
+            { "id": "center", "fg": 11970 }
+          ]
+        },
+        {
+          "id": "dusk_margin_ocean_cut_1",
+          "fg": 11971,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11971, 11972, 11978, 11974 ] },
+            { "id": "edge", "fg": [ 11979, 11976 ] },
+            { "id": "corner", "fg": [ 11973, 11980, 11982, 11975 ] },
+            { "id": "t_connection", "fg": [ 11977, 11981, 11984, 11983 ] },
+            { "id": "center", "fg": 11985 }
+          ]
+        },
+        {
+          "id": "dusk_margin_ocean_cut_2",
+          "fg": 11986,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11986, 11987, 11993, 11989 ] },
+            { "id": "edge", "fg": [ 11994, 11991 ] },
+            { "id": "corner", "fg": [ 11988, 11995, 11997, 11990 ] },
+            { "id": "t_connection", "fg": [ 11992, 11996, 11999, 11998 ] },
+            { "id": "center", "fg": 12000 }
+          ]
+        },
+        {
+          "id": "dusk_margin_ocean_cut_3",
+          "fg": 12001,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12001, 12002, 12008, 12004 ] },
+            { "id": "edge", "fg": [ 12009, 12006 ] },
+            { "id": "corner", "fg": [ 12003, 12010, 12012, 12005 ] },
+            { "id": "t_connection", "fg": [ 12007, 12011, 12014, 12013 ] },
+            { "id": "center", "fg": 12015 }
+          ]
+        },
+        {
+          "id": "dusk_margin_murky_cut_0",
+          "fg": 11896,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11896, 11897, 11903, 11899 ] },
+            { "id": "edge", "fg": [ 11904, 11901 ] },
+            { "id": "corner", "fg": [ 11898, 11905, 11907, 11900 ] },
+            { "id": "t_connection", "fg": [ 11902, 11906, 11909, 11908 ] },
+            { "id": "center", "fg": 11910 }
+          ]
+        },
+        {
+          "id": "dusk_margin_murky_cut_1",
+          "fg": 11911,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11911, 11912, 11918, 11914 ] },
+            { "id": "edge", "fg": [ 11919, 11916 ] },
+            { "id": "corner", "fg": [ 11913, 11920, 11922, 11915 ] },
+            { "id": "t_connection", "fg": [ 11917, 11921, 11924, 11923 ] },
+            { "id": "center", "fg": 11925 }
+          ]
+        },
+        {
+          "id": "dusk_margin_murky_cut_2",
+          "fg": 11926,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11926, 11927, 11933, 11929 ] },
+            { "id": "edge", "fg": [ 11934, 11931 ] },
+            { "id": "corner", "fg": [ 11928, 11935, 11937, 11930 ] },
+            { "id": "t_connection", "fg": [ 11932, 11936, 11939, 11938 ] },
+            { "id": "center", "fg": 11940 }
+          ]
+        },
+        {
+          "id": "dusk_margin_murky_cut_3",
+          "fg": 11941,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11941, 11942, 11948, 11944 ] },
+            { "id": "edge", "fg": [ 11949, 11946 ] },
+            { "id": "corner", "fg": [ 11943, 11950, 11952, 11945 ] },
+            { "id": "t_connection", "fg": [ 11947, 11951, 11954, 11953 ] },
+            { "id": "center", "fg": 11955 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pool_cut_0",
+          "fg": 12136,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12136, 12137, 12143, 12139 ] },
+            { "id": "edge", "fg": [ 12144, 12141 ] },
+            { "id": "corner", "fg": [ 12138, 12145, 12147, 12140 ] },
+            { "id": "t_connection", "fg": [ 12142, 12146, 12149, 12148 ] },
+            { "id": "center", "fg": 12150 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pool_cut_1",
+          "fg": 12151,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12151, 12152, 12158, 12154 ] },
+            { "id": "edge", "fg": [ 12159, 12156 ] },
+            { "id": "corner", "fg": [ 12153, 12160, 12162, 12155 ] },
+            { "id": "t_connection", "fg": [ 12157, 12161, 12164, 12163 ] },
+            { "id": "center", "fg": 12165 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pool_cut_2",
+          "fg": 12166,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12166, 12167, 12173, 12169 ] },
+            { "id": "edge", "fg": [ 12174, 12171 ] },
+            { "id": "corner", "fg": [ 12168, 12175, 12177, 12170 ] },
+            { "id": "t_connection", "fg": [ 12172, 12176, 12179, 12178 ] },
+            { "id": "center", "fg": 12180 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pool_cut_3",
+          "fg": 12181,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12181, 12182, 12188, 12184 ] },
+            { "id": "edge", "fg": [ 12189, 12186 ] },
+            { "id": "corner", "fg": [ 12183, 12190, 12192, 12185 ] },
+            { "id": "t_connection", "fg": [ 12187, 12191, 12194, 12193 ] },
+            { "id": "center", "fg": 12195 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pool_deep_cut_0",
+          "fg": 12196,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12196, 12197, 12203, 12199 ] },
+            { "id": "edge", "fg": [ 12204, 12201 ] },
+            { "id": "corner", "fg": [ 12198, 12205, 12207, 12200 ] },
+            { "id": "t_connection", "fg": [ 12202, 12206, 12209, 12208 ] },
+            { "id": "center", "fg": 12210 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pool_deep_cut_1",
+          "fg": 12211,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12211, 12212, 12218, 12214 ] },
+            { "id": "edge", "fg": [ 12219, 12216 ] },
+            { "id": "corner", "fg": [ 12213, 12220, 12222, 12215 ] },
+            { "id": "t_connection", "fg": [ 12217, 12221, 12224, 12223 ] },
+            { "id": "center", "fg": 12225 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pool_deep_cut_2",
+          "fg": 12226,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12226, 12227, 12233, 12229 ] },
+            { "id": "edge", "fg": [ 12234, 12231 ] },
+            { "id": "corner", "fg": [ 12228, 12235, 12237, 12230 ] },
+            { "id": "t_connection", "fg": [ 12232, 12236, 12239, 12238 ] },
+            { "id": "center", "fg": 12240 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pool_deep_cut_3",
+          "fg": 12241,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 12241, 12242, 12248, 12244 ] },
+            { "id": "edge", "fg": [ 12249, 12246 ] },
+            { "id": "corner", "fg": [ 12243, 12250, 12252, 12245 ] },
+            { "id": "t_connection", "fg": [ 12247, 12251, 12254, 12253 ] },
+            { "id": "center", "fg": 12255 }
+          ]
+        },
+        {
           "id": "dusk_corner_shallow",
+          "fg": 11281,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 11281, 11282, 11288, 11284 ] },
+            { "id": "edge", "fg": [ 11289, 11286 ] },
+            { "id": "corner", "fg": [ 11283, 11290, 11292, 11285 ] },
+            { "id": "t_connection", "fg": [ 11287, 11291, 11294, 11293 ] },
+            { "id": "center", "fg": 11295 }
+          ]
+        },
+        {
+          "id": "dusk_corner_deep",
           "fg": 11146,
           "multitile": true,
           "rotates": true,
@@ -19918,23 +21114,10 @@
             { "id": "t_connection", "fg": [ 11152, 11156, 11159, 11158 ] },
             { "id": "center", "fg": 11160 }
           ]
-        },
-        {
-          "id": "dusk_corner_deep",
-          "fg": 11101,
-          "multitile": true,
-          "rotates": true,
-          "additional_tiles": [
-            { "id": "end_piece", "fg": [ 11101, 11102, 11108, 11104 ] },
-            { "id": "edge", "fg": [ 11109, 11106 ] },
-            { "id": "corner", "fg": [ 11103, 11110, 11112, 11105 ] },
-            { "id": "t_connection", "fg": [ 11107, 11111, 11114, 11113 ] },
-            { "id": "center", "fg": 11115 }
-          ]
         }
       ]
     },
-    { "file": "facings.png", "//": "range 11294 to 11485", "tiles": [  ] },
+    { "file": "facings.png", "//": "range 12670 to 12861", "tiles": [  ] },
     {
       "file": "fallback.png",
       "tiles": [  ],

@@ -62,19 +62,18 @@ export function plant(ctx, n, v, X, Y) {
     }
     if (n === 3 || n === 9) {
         let tall = n === 9;
-        for (let [a, b] of tall
-            ? [
-                  [8, 21],
-                  [22, 20],
-                  [15, 27],
-              ]
+        // Stagger the upper and lower tufts so meadows do not repeat a triangle.
+        const clumps = tall
+            ? [[8, 21], [22, 20], [15, 27]]
             : [
-                  [7, 16],
-                  [23, 17],
-                  [14, 28],
-              ]) {
-            a += rnd(5) - 2;
-            b -= rnd(6);
+                  [[8, 15], [23, 18], [14, 28]],
+                  [[18, 13], [8, 25], [23, 27]],
+                  [[8, 17], [22, 25]],
+                  [[23, 14], [13, 20], [7, 29]],
+              ][v % 4];
+        for (let [a, b] of clumps) {
+            a = Math.max(6, Math.min(24, a + rnd(5) - 2));
+            b = Math.max(tall ? 20 : 10, b - rnd(5));
             o(a, b, 5, 1, "1c3935");
             for (let j = -3; j <= 3; j++) {
                 let h = (tall ? 17 : 9) - rnd(3) - Math.abs(j),

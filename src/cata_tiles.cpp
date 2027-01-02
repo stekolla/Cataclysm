@@ -4809,84 +4809,148 @@ void cata_tiles::draw_legacy_memory_marker(const tripoint_bub_ms& p) {
 }
 
 namespace {
-// Use only currently visible neighbors. A soft margin is decoration, never part of map memory.
-struct terrain_margin {
-    const std::string& sprite;
-    char mask = 0;
-};
-
-auto visible_margin(const ter_id terrain, const tripoint_bub_ms& p, const bool (&invisible)[5])
-    -> terrain_margin {
-    const auto matching = [&](const std::string& sprite, auto accepts) {
-        const map& here = get_map();
-        terrain_margin result{sprite};
-        for (const auto i : std::views::iota(0, 4)) {
-            if (!invisible[i + 1] && accepts(here.ter(p + neighborhood[i]))) {
-                result.mask |= 1 << i;
-            }
-        }
-        return result;
-    };
-    if (terrain == t_water_dp || terrain == t_water_moving_dp
-        || terrain.id().str() == "t_water_dp_underground") {
-        static const std::string water = "dusk_margin_water";
-        return matching(water, [](ter_id t) {
-            return t == t_water_sh || t == t_water_moving_sh
-                || t.id().str() == "t_water_sh_underground";
-        });
-    }
-    if (terrain == t_swater_dp) {
-        static const std::string salt = "dusk_margin_salt";
-        return matching(salt, [](ter_id t) { return t == t_swater_sh; });
-    }
-    if (terrain == t_water_pool || terrain.id().str() == "t_water_pool_outdoors") {
-        static const std::string pool = "dusk_margin_pool";
-        return matching(pool, [](ter_id t) {
-            return t.id().str() == "t_water_pool_shallow"
-                || t.id().str() == "t_water_pool_shallow_outdoors";
-        });
-    }
-    return {empty_string};
-}
-
 // A shallow floor extends to the lip of a deeper hole. Only the deep side draws that lip.
 auto pit_continues(ter_id current, ter_id neighbor) -> bool {
     return neighbor == t_pit || (current == t_pit_shallow && neighbor == t_pit_shallow);
 }
 
-enum class soil { grass, dead, dirt, other };
+// Match the ground visible under plants and deposits, independent of their gameplay flags.
+// Keep the names in sync with the palettes in scripts/dusk_local/transitions.py.
+enum class surface {
+    grass,
+    dead,
+    dirt,
+    moss,
+    mud,
+    sand,
+    clay,
+    stone,
+    pale,
+    turf,
+    paddy,
+    water,
+    deep,
+    salt,
+    ocean,
+    murky,
+    pool,
+    pool_deep,
+    other
+};
 
-auto soil_for(ter_id t) -> soil {
-    if (t == t_grass || t == t_grass_long || t == t_grass_tall) { return soil::grass; }
-    if (t == t_grass_dead) { return soil::dead; }
-    if (t == t_dirt || t == t_pit || t == t_pit_shallow) { return soil::dirt; }
-    return soil::other;
+auto surface_for(ter_id t) -> surface {
+    if (t == t_grass || t == t_grass_long || t == t_grass_tall) { return surface::grass; }
+    if (t == t_grass_dead) { return surface::dead; }
+    if (t == t_dirt || t == t_pit || t == t_pit_shallow) { return surface::dirt; }
+    if (t == t_water_sh || t == t_water_moving_sh) { return surface::water; }
+    if (t == t_water_dp || t == t_water_moving_dp) { return surface::deep; }
+    if (t == t_swater_sh) { return surface::salt; }
+    if (t == t_swater_dp) { return surface::ocean; }
+    if (t == t_moss || t == t_moss_underground || t == t_lake_moss) { return surface::moss; }
+
+    std::string_view id = t.id().str();
+    constexpr std::string_view underground = "_underground";
+    if (id == "t_slope_down_underground") { return surface::stone; }
+    if (id.ends_with(underground)) { id.remove_suffix(underground.size()); }
+    if (id == "t_water_sh" || id == "t_water_moving_sh") { return surface::water; }
+    if (id == "t_water_dp" || id == "t_water_moving_dp" || id == "t_lake_trunk"
+        || id == "t_water_cube" || id == "t_floating_plastic") {
+        return surface::deep;
+    }
+    if (id == "t_swater_sh") { return surface::salt; }
+    if (id == "t_swater_dp") { return surface::ocean; }
+    if (id == "t_water_murky" || id == "t_water_sh_murky") { return surface::murky; }
+    if (id == "t_water_pool" || id == "t_water_pool_outdoors") { return surface::pool_deep; }
+    if (id == "t_water_pool_shallow" || id == "t_water_pool_shallow_outdoors") {
+        return surface::pool;
+    }
+    if (id == "t_sand" || id == "t_sandmound" || id == "t_lake_bed" || id == "t_ocean_bed"
+        || id == "t_floating_plastic_sand") {
+        return surface::sand;
+    }
+    if (id == "t_mud" || id == "t_clay_bog" || id == "t_bog_iron" || id == "t_alluvial_deposit") {
+        return surface::mud;
+    }
+    if (id == "t_clay" || id == "t_claymound") { return surface::clay; }
+    if (id == "t_dirt" || id == "t_dirtmound" || id == "t_grave" || id == "t_grave_new"
+        || id == "t_woodchips" || id == "t_fungus_mound" || id.starts_with("t_pit_")
+        || id == "t_slope_up" || id == "t_slope_down") {
+        return surface::dirt;
+    }
+    if (id == "t_rock_floor" || id == "t_rock_floor_no_roof") { return surface::stone; }
+    if (id == "t_grass_white" || id == "t_fern_harvested" || id == "t_underbrush_harvested") {
+        return surface::pale;
+    }
+    if (id == "t_grass_golf" || id == "t_golf_hole") { return surface::turf; }
+    if (id == "t_paddy") { return surface::paddy; }
+    if (id == "t_underbrush" || id == "t_fern" || id == "t_trunk" || id == "t_stump"
+        || id == "t_marloss" || id == "t_marloss_tree" || id == "t_triffid_leaves" || id == "t_tree"
+        || id.starts_with("t_tree_") || id.starts_with("t_shrub")) {
+        return surface::grass;
+    }
+    return surface::other;
 }
 
 // The four diagonal bits run SE, NE, NW, SW, as in excavations.py.
 auto draw_ground_joins(
-    ter_id t, const tripoint_bub_ms& p, const bool (&invisible)[5], const auto& draw) -> void {
+    ter_id t, surface base, const tripoint_bub_ms& p, const bool (&invisible)[5], const auto& draw)
+    -> void {
     const map& here = get_map();
     const bool pit = t == t_pit || t == t_pit_shallow;
-    const soil base = soil_for(t);
-    const auto material = [&](ter_id neighbor) {
-        if (pit) { return pit_continues(t, neighbor) ? base : soil::other; }
-        return soil_for(neighbor);
+    constexpr auto count = static_cast<size_t>(surface::other);
+    static const std::array<std::string, count> names{
+        "grass", "dead",  "dirt",  "moss",       "mud",  "sand",  "clay",  "stone", "pale",
+        "turf",  "paddy", "water", "water_deep", "salt", "ocean", "murky", "pool",  "pool_deep"};
+    const auto vegetation = [](surface s) {
+        return s == surface::grass || s == surface::dead || s == surface::moss;
     };
-    std::array<soil, 4> sides{};
-    std::array<char, 3> edges{};
-    std::array<char, 3> corners{};
+    // Bake names once. A border belongs to the adjacent surface, while the
+    // pair determines whether to feather it or to scatter soil onto vegetation.
+    using phases = std::array<std::string, 4>;
+    const auto variants = [](const std::string& stem) {
+        phases result;
+        for (size_t i = 0; i < result.size(); ++i) { result[i] = stem + std::to_string(i); }
+        return result;
+    };
+    const auto sprites = [&](const std::string& prefix, bool soft) {
+        std::array<phases, count> result;
+        for (size_t i = 0; i < count; ++i) {
+            if (!soft || vegetation(static_cast<surface>(i))) {
+                result[i] = variants(prefix + names[i] + (soft ? "_soft_" : "_cut_"));
+            }
+        }
+        return result;
+    };
+    static const auto rims = sprites("dusk_margin_", false);
+    static const auto soft_rims = sprites("dusk_margin_", true);
+    static const auto soft_tips = sprites("dusk_corner_", true);
+    static const auto crumbs = variants("dusk_margin_dirt_fleck_");
+    const auto material = [&](ter_id neighbor) {
+        if (pit) { return pit_continues(t, neighbor) ? base : surface::other; }
+        const auto adjacent = surface_for(neighbor);
+        // Constructed pool edges stay straight. Only blend depths inside the pool.
+        const auto pool = [](surface s) { return s == surface::pool || s == surface::pool_deep; };
+        return pool(base) == pool(adjacent) ? adjacent : surface::other;
+    };
+    std::array<surface, 4> sides{};
+    std::array<char, count> edges{};
+    std::array<char, count> corners{};
     for (int i = 0; i < 4; ++i) {
-        const auto s = invisible[i + 1] ? soil::other : material(here.ter(p + neighborhood[i]));
+        const auto s = invisible[i + 1] ? surface::other : material(here.ter(p + neighborhood[i]));
         sides[i] = s;
-        if (s != soil::other && s != base) { edges[static_cast<int>(s)] |= 1 << i; }
+        if (s != surface::other && s != base) { edges[static_cast<int>(s)] |= 1 << i; }
     }
     const auto& level = here.access_cache(p.z());
     constexpr std::array<std::pair<int, int>, 4> pairs{{{0, 1}, {3, 1}, {3, 2}, {0, 2}}};
     char banks = 0;
     for (int i = 0; i < 4; ++i) {
         const auto [a, b] = pairs[i];
-        if (sides[a] == soil::other || sides[b] == soil::other) { continue; }
+        if (sides[a] == surface::other || sides[b] == surface::other) { continue; }
+        // Cut edges turn through their own corners. Drawing a separate tip
+        // from a diagonal-only contact leaves detached pixels on the far side.
+        if (!pit && (!vegetation(base) || !vegetation(sides[a]) || !vegetation(sides[b]))) {
+            continue;
+        }
         const auto q = p + neighborhood[a] + neighborhood[b];
         if (!level.inbounds({q.x(), q.y()})
             || here.get_visibility(level.visibility_cache[level.idx(q.x(), q.y())],
@@ -4897,7 +4961,7 @@ auto draw_ground_joins(
         const auto diagonal = material(here.ter(q));
         if (pit) {
             if (diagonal != base) { banks |= 1 << i; }
-        } else if (diagonal != soil::other && diagonal != base && diagonal != sides[a]
+        } else if (vegetation(diagonal) && diagonal != base && diagonal != sides[a]
                    && diagonal != sides[b]) {
             corners[static_cast<int>(diagonal)] |= 1 << i;
         }
@@ -4908,13 +4972,18 @@ auto draw_ground_joins(
         draw(t == t_pit ? deep : shallow, banks);
         return;
     }
-    static const std::array<std::string, 3>
-        rims{"dusk_margin_grass", "dusk_margin_dead", "dusk_margin_dirt"};
-    static const std::array<std::string, 3>
-        tips{"dusk_corner_grass", "dusk_corner_dead", "dusk_corner_dirt"};
+    const auto abs_pos = bub_to_abs(p);
+    const int phase = (abs_pos.x() & 1) + 2 * (abs_pos.y() & 1);
     for (size_t i = 0; i < edges.size(); ++i) {
-        draw(rims[i], edges[i]);
-        draw(tips[i], corners[i]);
+        if (!edges[i] && !corners[i]) { continue; }
+        const auto adjacent = static_cast<surface>(i);
+        if (vegetation(base) && vegetation(adjacent)) {
+            draw(soft_rims[i][phase], edges[i]);
+            draw(soft_tips[i][phase], corners[i]);
+        } else {
+            const bool scatter = vegetation(base) && adjacent == surface::dirt;
+            draw(scatter ? crumbs[phase] : rims[i][phase], edges[i]);
+        }
     }
 }
 } // namespace
@@ -4992,11 +5061,8 @@ bool cata_tiles::draw_terrain(
                     {margin, C_NONE, empty_string, subtile, rotation}, p, std::nullopt,
                     std::nullopt, ll, true, z_drop, false, height_3d);
             };
-            if (soil_for(t) != soil::other) {
-                draw_ground_joins(t, p, invisible, draw_margin);
-            } else {
-                const auto [margin, mask] = visible_margin(t, p, invisible);
-                draw_margin(margin, mask);
+            if (const auto base = surface_for(t); base != surface::other) {
+                draw_ground_joins(t, base, p, invisible, draw_margin);
             }
             return drawn;
         }

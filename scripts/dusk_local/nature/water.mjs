@@ -37,7 +37,7 @@ export function water(ctx, name, variant) {
     }
     for (let i = 0; i < (moving ? 3 : 2); i++) {
         const x = 1 + random(16) + (moving ? variant : 0);
-        const y = 4 + i * 10 + random(6);
+        const y = moving ? 4 + i * 10 + random(6) : 4 + i * 13 + random(11);
         const w = 6 + random(8);
         rect(x, y, w, 1, shade);
         rect(x + 1, y - 1, w - 3, 1, ripple);
@@ -71,26 +71,21 @@ const shoreSides = {
 export function shore(ctx, shape) {
     for (const side of shoreSides[shape]) {
         for (let i = 0; i < 32; i++) {
-            // Match the ends of neighboring overlays. Reserve the palest line for
-            // scuffs in the rim, with diffuse stepped tones into the tile.
+            // Keep a broken waterline just inside the blended bank. Avoid a
+            // bright repeating scallop around every single-cell channel.
             const bump = Math.round(
-                Math.sin((i * Math.PI) / 31) * (2 + Math.sin(i * 0.67)),
+                Math.sin((i * Math.PI) / 31) * (1 + Math.sin(i * 0.41)),
             );
-            const start = 1 + bump;
-            const bands = [
-                "#0e333e9c",
-                "#345252df",
-                "#508178a8",
-                "#5a91997c",
-                "#4d929d57",
-                "#578b9c2c",
-            ];
-            for (let j = 0; j < start + bands.length; j++) {
-                const x = side === "west" ? j : side === "east" ? 31 - j : i;
-                const y = side === "north" ? j : side === "south" ? 31 - j : i;
-                ctx.fillStyle = j < start ? "#183a45cc" : bands[j - start];
-                if (j === start + 2 && hash(i + 33) % 5 === 0)
-                    ctx.fillStyle = "#8cb0a292";
+            const start = 2 + bump;
+            const bands = ["#193c4648", "#17394263", "#4b857f54", "#57909528"];
+            if (i < 3 || i > 28 || hash(9 + (i >> 2)) % 4 === 0) continue;
+            for (let j = 0; j < bands.length; j++) {
+                const d = start + j;
+                const x = side === "west" ? d : side === "east" ? 31 - d : i;
+                const y = side === "north" ? d : side === "south" ? 31 - d : i;
+                ctx.fillStyle = bands[j];
+                if (j === 2 && hash(i + 33) % 6 === 0)
+                    ctx.fillStyle = "#8cb0a262";
                 ctx.fillRect(x, y, 1, 1);
             }
         }

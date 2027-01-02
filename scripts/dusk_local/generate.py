@@ -76,7 +76,9 @@ def assemble(work):
         folder = source / f"pngs_{name}_32x32"
         folder.mkdir()
         write_json(folder / "entries.json", module.draw(folder))
-        info.append({name + ".png": {"sprites_across": 16}})
+        info.append(
+            {name + ".png": {"sprites_across": 48 if module is transitions else 16}}
+        )
     write_json(source / "tile_info.json", info)
     for family in (nature, structures, camps, fixtures, excavations, finishes, facings):
         family.apply(source)
