@@ -80,7 +80,7 @@
             r(11, 0, 6, 16, gravel);
             r(11, 8, 11, 8, gravel);
             mobileHome(5, 12, 23, 11, "sea");
-            return pineFrames([25, 25]);
+            return pineFrames([24, 24]);
         },
         { rotates: true, directional: true },
     );
@@ -157,7 +157,7 @@
             r(9, 0, 14, 10, gravel);
             roof(5, 9, 22, 13, "sand");
             r(11, 21, 9, 4, "#9a7457");
-            return pineFrames([6, 25], [25, 25]);
+            return pineFrames([7, 24], [24, 24]);
         },
         { rotates: true, directional: true },
     );
@@ -560,7 +560,7 @@
             oval(16, 17, 5, 5, deep);
             oval(16, 17, 4, 3, teal);
             dash(15, 16, 3, blue);
-            return pineFrames([6, 8, 1], [25, 8, 1], [6, 25, 1], [25, 25, 1]);
+            return pineFrames([7, 8, 1], [24, 8, 1], [7, 24, 1], [24, 24, 1]);
         },
         { rotates: true, directional: true },
     );
@@ -628,7 +628,7 @@
                     roof(5, 47, 15, 13, "sand");
                     panel(34, 47, 8, 11, "#8d9280", chalk, deep);
                 });
-                if (roofId) return pineFrames([x ? 25 : 6, 26]);
+                if (roofId) return pineFrames([x ? 24 : 7, 24]);
             },
             { rotates: true, directional: Boolean(roofId) },
         );
@@ -803,7 +803,7 @@
                 roof(x, y, 8, 6, col);
             }
             oval(16, 23, 3, 2, asphalt);
-            return pineFrames([25, 25]);
+            return pineFrames([24, 24]);
         },
         { rotates: true, directional: true },
     );
@@ -814,7 +814,7 @@
             r(12, 0, 8, 15, gravel);
             panel(6, 9, 20, 16, "#547976", chalk, deep);
             dash(7, 17, 18, inks.sea[1]);
-            return pineFrames([25, 25]);
+            return pineFrames([24, 24]);
         },
         { rotates: true, directional: true },
     );

@@ -60,7 +60,7 @@
                 const color = bog
                     ? d < -1 ? "#566e52" : d < 2 ? "#426659" : d < 8 ? "#30595a" : "#254a53"
                     : d < -2 ? "#697950" : d < 0 ? "#a69b72" : d < 1 ? "#94b7a4"
-                    : d < 4 ? "#538f90" : d < 9 ? "#316e80" : d < 16 ? lake : "#214865";
+                    : d < 4 ? "#538f90" : d < 9 ? "#316e80" : d < 16 ? lake : openWater;
                 grid[y][x] = color;
                 if (x < 5 || x > 25 || y < 7 || y > 25) continue;
                 if (d > 3 && !rnd(63)) {
@@ -171,10 +171,47 @@
     });
     register(tiles.at(-1));
 
-    // Slice one continuous patch around the site. The middle cell belongs
-    // to the landmark, so only the eight neighboring pieces are exported.
-    function outskirts(group, colors) {
-        const [soil, shade, light] = colors;
+    // Opposite the renderer's N/E/S/W and diagonal neighbor offsets,
+    // then the east and west outer columns, top to bottom.
+    const offsets = [[0, 1], [-1, 0], [0, -1], [1, 0], [-1, 1], [-1, -1], [1, -1], [1, 1],
+        [2, -1], [2, 0], [2, 1], [-2, -1], [-2, 0], [-2, 1]];
+    for (const [group, patch] of [["fungal", fungalPatch], ["migo", miGoPatch], ["slime", slimePatch]]) {
+        offsets.forEach(([x, y], i) => {
+            if (group === "slime" && Math.abs(x) > 1) return;
+            const slice = patch(x, y);
+            for (let mask = 0; mask < 15; mask++) {
+                // At least one direction back to the colony must be open.
+                const inward = (x > 0 ? 8 : x < 0 ? 2 : 0) | (y > 0 ? 1 : y < 0 ? 4 : 0);
+                if ((mask & inward) === inward) continue;
+                landscape("fringe_" + group + "_" + i, mask, 1, () => {
+                    grid = slice.map((row, v) => row.map((pixel, u) => {
+                        if (!pixel || !mask) return pixel;
+                        const d = depth(255 ^ mask, u, v, 13) + 1.25 * ripple(u, v, 0);
+                        if (d >= 9) return pixel;
+                        const opacity = parseInt(pixel.slice(7) || "ff", 16);
+                        const alpha = Math.max(1, Math.round(opacity * Math.max(0, d - 1) / 8));
+                        return pixel.slice(0, 7) + alpha.toString(16).padStart(2, "0");
+                    }));
+                });
+            }
+        });
+    }
+    // Only soften the sides blocked by buildings, roads or unexplored terrain.
+    // Leave clear routes to the adjoining growth untouched.
+    for (let mask = 1; mask < 16; mask++) {
+        landscape("colony_edge", mask, 1, () => {
+            for (let y = 0; y < 32; y++) {
+                for (let x = 0; x < 32; x++) {
+                    const d = depth(255 ^ mask, x, y, 8) + 0.55 * ripple(x, y, 0);
+                    if (d < 3) grid[y][x] = meadow + (d < 0.5 ? "ff" : d < 1.5 ? "bd" : "58");
+                }
+            }
+        });
+    }
+
+    function triffidOutskirts() {
+        const group = "triffid";
+        const [soil, shade, light] = ["#375036", "#698849", "#abbb63"];
         seed = hash(group);
         grid = blank(96, 96);
         for (let y = 0; y < 96; y += 32)
@@ -194,7 +231,7 @@
             for (let j = 0; j < steps; j++) {
                 const a = x + 4 * Math.cos(angle) + rnd(3) - 1;
                 const b = y + 4 * Math.sin(angle) + rnd(3) - 1;
-                if (group !== "slime") line(x, y, a, b, shade, j < 5 ? 2 : 1);
+                line(x, y, a, b, shade, j < 5 ? 2 : 1);
                 x = Math.round(a);
                 y = Math.round(b);
                 angle += (rnd(7) - 3) / 10;
@@ -225,10 +262,7 @@
             });
         });
     }
-    outskirts("fungal", ["#655c74", "#a99aba", "#dad7d5"]);
-    outskirts("triffid", ["#375036", "#698849", "#abbb63"]);
-    outskirts("migo", ["#574054", "#95616c", "#be7876"]);
-    outskirts("slime", ["#425739", "#657e4d", "#a8b47c"]);
+    triffidOutskirts();
 
     // The subterranean rim meets bare rock instead of grass.
     function strata() {
@@ -243,21 +277,22 @@
     variant(["om_strata"], 16, strata);
     register(tiles.at(-1));
 
+    add("om_blob_sink", blobSink);
+    register(tiles.at(-1));
+
     function pool(mask) {
         strata();
         const phase = rnd(628) / 100;
         for (let y = 0; y < 32; y++) {
             for (let x = 0; x < 32; x++) {
                 const d = depth(mask | 240, x, y, 22) + ripple(x, y, phase);
-                if (d > 2) grid[y][x] = d < 5 ? "#566350" : d < 8 ? "#627546" : "#385839";
+                if (d > 2) grid[y][x] = d < 4 ? "#433e52" : d < 7 ? blobSkin : blobBlack;
             }
         }
         for (let i = 0; i < 10; i++) {
             const x = 5 + rnd(22), y = 4 + rnd(24);
             if (depth(mask | 240, x, y, 22) < 9) continue;
-            const width = 2 + rnd(4);
-            oval(x, y, width, 2, "#506e42");
-            dash(x - 1, y - 1, width, i % 3 ? "#80a65d" : moss);
+            blobBead(x, y, 2 + rnd(3));
         }
     }
 
@@ -281,31 +316,12 @@
                     if (inside(x, y) + ripple(x, y, 0) > 3) grid[y][x] = "#605f46";
             drawHoneycomb((x, y) => inside(x, y) >= 6);
         });
-        for (const stage of fungalStages) {
-            landscape(stage, mask, 3, () => {
-                fungalGround();
-                const soil = grid;
-                grid = blank(32, 32);
-                grassland();
-                const phase = rnd(628) / 100;
-                for (let y = 0; y < 32; y++) {
-                    for (let x = 0; x < 32; x++) {
-                        const d = depth(mask | 240, x, y) + ripple(x, y, phase);
-                        if (d > 3) grid[y][x] = soil[y][x];
-                        else if (d > 0) grid[y][x] = blend(grid[y][x], "#655c7490");
-                    }
-                }
-                fungalGrowth(stage);
-            });
-        }
         if (mask) landscape("field", mask, 6, () => fringe(mask));
         for (const [key, source, tint, width] of [
             ["crop", "farmland_straight", "#637049", 3],
             ["hay", "hayfield_straight", "#74724f", 3],
 
-            ...["slimepit", "slimepit_down"].map((id) => [id, id, "#566350", 4]),
             ...["triffid_field", "triffid_grove", "triffid_sprout"].map((id) => [id, id, "#4f6948", 4]),
-            ["fungal_tower", "fungal_tower", "#586760", 2],
         ]) {
             landscape(key, mask, scattered(key) ? 5 : 1, () => margin(mask, source, tint, width));
         }

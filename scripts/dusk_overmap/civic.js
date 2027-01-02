@@ -188,6 +188,12 @@
 
     illustrate("overmap_special/motel-twd", () => {
         pavement(2, 3, 60, 50);
+        // Both halves of the motel lot have a north-facing road entrance.
+        for (const x of [8, 40]) {
+            r(x, 0, 16, 8, pave);
+            r(x, 0, 1, 4, curb);
+            r(x + 15, 0, 1, 4, curb);
+        }
         for (const x of [14, 20, 26, 33, 40, 47]) r(x, 20, 1, 7, curb);
         gable(2, 8, 12, 19, "clay");
         gable(50, 8, 12, 20, "clay");
@@ -500,7 +506,11 @@
         gable(67, 103, 11, 12, "grape");
         gable(85, 103, 11, 12, "grape");
         stalls(0, 132, 160, 59);
-        for (let x = 10; x < 160; x += 22) planter(x, 127, 13, 5);
+        for (let x = 10; x < 160; x += 22) {
+            if (x < 70 || x >= 90) planter(x, 127, 13, 5);
+        }
+        r(71, 125, 18, 67, pave);
+        for (const x of [71, 88]) r(x, 174, 1, 18, curb);
     });
 
     illustrate("overmap_special/private_resort", () => {
@@ -580,6 +590,8 @@
         entry(6, 23, 20, 10, "#8ea9a7");
         r(9, 28, 14, 2, stonework);
         for (let x = 11; x < 22; x += 3) dash(x, 28, 2, silver);
+        r(8, 48, 16, 16, pave);
+        for (const x of [8, 23]) r(x, 54, 1, 10, curb);
         lawnTree(4, 61);
         lawnTree(28, 61);
         return {

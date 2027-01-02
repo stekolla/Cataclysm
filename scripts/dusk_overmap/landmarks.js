@@ -1,7 +1,7 @@
 {
     const sites = read("overmap_special").map((r) => r.definition);
     const atlas = new Map();
-    const grass = "#425d50",
+    const grass = meadow,
         tar = "#263544",
         stone = "#526777",
         sand = "#8a8668",

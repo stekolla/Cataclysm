@@ -19,31 +19,13 @@ function miGoVein(points, thickness = 1) {
     }
 }
 
-function miGoGround(x, y, width, height, urban = false) {
-    lot(x, y, width, height, meadow);
-    if (urban) {
-        poly("#52616a", 3, 8, 14, 4, 30, 6, 27, 21, 23, 26, 7, 24, 2, 19);
-        trail("#344452", 3, 14, 6, 16, 4, 21, 8, 24, 8, 27);
-        dash(23, 8, 5, "#9a9e91");
-        dash(4, 19, 3, "#9a9e91");
-    }
-    const cx = x + width / 2;
-    const cy = y + height / 2;
-    weatheredGround(cx, cy, width / 2 - 2, height / 2 - 1, ["#514e4d", "#574054", "#422f46"]);
-    const count = width > 32 ? 16 : 9;
-    for (let i = 0; i < count; i++) {
-        const angle = (i * 2 * Math.PI) / count;
-        const dx = Math.round(Math.cos(angle) * (width / 2 - 4 - rnd(4)));
-        const dy = Math.round(Math.sin(angle) * (height / 2 - 4 - rnd(4)));
-        const midX = cx + Math.round(dx * 0.65) + rnd(5) - 2;
-        const midY = cy + Math.round(dy * 0.65) + rnd(5) - 2;
-        const tipX = cx + dx;
-        const tipY = cy + dy;
-        trail("#784f66", cx, cy, midX, midY, tipX, tipY);
-        if (i % 2 === 0) trail("#78536a", midX, midY, tipX - 3, tipY + 3);
-        oval(tipX, tipY, 2, 1, "#412f42");
-        dash(tipX - 1, tipY - 1, 2, "#be7876");
-    }
+function miGoPavement() {
+    // Fractured concrete under the forward camp marks the former city lot.
+    poly("#52616a", 4, 9, 13, 5, 28, 6, 26, 21, 23, 26, 7, 24, 3, 19);
+    trail("#344452", 3, 14, 6, 16, 4, 21, 8, 24, 8, 27);
+    dash(22, 7, 5, "#abb1a2");
+    dash(4, 19, 3, "#abb1a2");
+    miGoVein([5, 8, 10, 12, 16, 18, 23, 13, 28, 14]);
 }
 
 function miGoPod(x, y, width, height) {
@@ -100,14 +82,19 @@ function miGoSky() {
     base("#162736", 2);
 }
 
-function miGoTowerArt(key, ground, subject) {
+function miGoTowerArt(key, ground, subject, surface = false) {
     replaceArt(
         key,
         () => {
-            ground();
+            if (ground) ground();
             const plan = grid;
             return seq(4).map((facing) => {
-                grid = turnSiteGrid(plan, facing).map((row) => row.slice());
+                // The pad turns with the lot. The veins meet the same world
+                // edges in all four facings, and the raised features stay upright.
+                const floor = surface ? miGoPatch(0, 0) : null;
+                grid = turnSiteGrid(plan, facing).map((row, y) =>
+                    floor ? row.map((pixel, x) => blend(floor[y][x], pixel)) : row.slice(),
+                );
                 subject();
                 return grid;
             });
@@ -766,15 +753,15 @@ function miGoTowerArt(key, ground, subject) {
     });
 
     // Unusual surface forms use locally visible landmarks.
-    miGoTowerArt("mi-go_scout_tower_1", () => miGoGround(0, 0, 32, 32), () => miGoSpire(16, 17, 10, 14));
+    miGoTowerArt("mi-go_scout_tower_1", null, () => miGoSpire(16, 17, 10, 14), true);
     miGoTowerArt("mi-go_scout_tower_2", miGoSky, () => miGoSpire(16, 17, 9, 12));
     miGoTowerArt("mi-go_scout_tower_3", miGoSky, () => miGoSpire(16, 16, 8, 11));
     miGoTowerArt("mi-go_scout_tower_4", miGoSky, () => miGoPod(16, 15, 9, 9));
-    miGoTowerArt("mi-go_forward_camp_1", () => miGoGround(0, 0, 32, 32, true), () => {
+    miGoTowerArt("mi-go_forward_camp_1", miGoPavement, () => {
         miGoPod(8, 20, 5, 5);
         miGoPod(24, 19, 5, 5);
         miGoSpire(16, 16, 8, 11);
-    });
+    }, true);
     miGoTowerArt("mi-go_forward_camp_2", miGoSky, () => miGoSpire(16, 17, 8, 12));
     miGoTowerArt("mi-go_forward_camp_3", miGoSky, () => {
         oval(16, 16, 10, 7, miGoColors.rind);

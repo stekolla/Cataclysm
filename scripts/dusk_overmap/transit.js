@@ -1,7 +1,6 @@
 {
     const tarmac = "#52616a",
-        stripe = "#edd79a",
-        ocean = "#214a68";
+        stripe = "#edd79a";
     function runway(x, y, length, width, vertical = false) {
         function rect(a, b, w, h, c) {
             if (vertical) r(x + b, y + a, h, w, c);
@@ -212,17 +211,32 @@
         r(29, 21, 6, 26, chalk);
         gable(10, 43, 44, 16, "clay");
         tile(26, 43, 12, 6, teal);
-        return { signs: [5, 14, 51, 59].map((x) => ({ x, y: 38, radius: 7, draw: tree })) };
+        return { signs: [8, 17, 46, 55].map((x) => ({ x, y: 40, radius: 7, draw: tree })) };
     });
-    illustrate("overmap_special/cargoship", () => {
-        lot(0, 0, 32, 64, ocean);
+    // The ship turns independently of the riverbank underneath. Keep a
+    // narrow rim of water between the hull and even the shallowest bank.
+    function bargeHull() {
+        poly("#316e80", 2, 62, 2, 15, 6, 5, 16, 0, 26, 5, 30, 15, 30, 62);
+        for (const x of [2, 29]) {
+            r(x, 18, 1, 8, "#73b2b6");
+            r(x, 29, 1, 3, "#538f90");
+            r(x, 46, 1, 5, "#538f90");
+        }
         poly(ink, 4, 60, 4, 16, 8, 6, 16, 1, 24, 6, 28, 16, 28, 60);
         poly("#995743", 6, 58, 6, 16, 11, 6, 16, 4, 21, 6, 26, 16, 26, 58);
         for (let y = 15; y < 45; y += 10) for (let x of [8, 17]) panel(x, y, 8, 9, slate, teal, deep);
         hall(7, 46, 18, 10, "linen", "");
         r(15, 6, 2, 7, silver);
         dash(10, 11, 12, deep);
+    }
+    illustrate("overmap_special/cargoship", () => {
+        lot(0, 0, 32, 64, openWater);
+        bargeHull();
     });
+    for (const [index, key] of ["Cargoshipu_0_0", "Cargoshipu_1_0"].entries()) {
+        add("om_hull_" + key, () => at(0, -32 * index, bargeHull), { rotates: true });
+        register(tiles.at(-1));
+    }
     illustrate("overmap_special/Shipwreck", () => {
         // The exposed hull sits on a muddy shoal. Keep meadow at its perimeter
         // to meet the banks drawn by neighboring river tiles.

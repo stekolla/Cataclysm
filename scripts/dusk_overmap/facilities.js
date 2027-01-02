@@ -193,20 +193,33 @@
         dash(15, 3, 3, red);
     });
 
-    facility(
-        "2silos 2silos_internal 2silos_rear_fenced 2silos_rear_walk",
-        () => {
-            base();
-            weatheredGround(16, 20, 14, 11, ["#546651", "#6b6b54", "#837b61"]);
-            r(12, 0, 7, 23, approach);
-            dash(7, 24, 16, "#969272");
-            tile(12, 2, 8, 3, gold);
-        },
-        () => {
-            grainSilo(9, 4);
-            grainSilo(22, 8);
-        },
-    );
+    for (const [key, access] of [
+        ["2silos", "front"],
+        ["2silos_internal", "none"],
+        ["2silos_rear_fenced", "fenced"],
+        ["2silos_rear_walk", "rear"],
+    ]) {
+        facility(
+            key,
+            () => {
+                base();
+                weatheredGround(16, 20, 14, 11, ["#546651", "#6b6b54", "#837b61"]);
+                if (access === "front") {
+                    r(12, 0, 7, 23, approach);
+                    tile(12, 2, 8, 3, gold);
+                } else if (access === "rear") {
+                    r(14, 21, 4, 11, approach);
+                } else if (access === "fenced") {
+                    fence(1, 28, 30, 28);
+                }
+                dash(7, 24, 16, "#969272");
+            },
+            () => {
+                grainSilo(9, 4);
+                grainSilo(22, 8);
+            },
+        );
+    }
     facility(
         "ws_fire_lookout_tower_base",
         () => {
@@ -574,7 +587,7 @@
             },
             (d) => {
                 if (!isShop)
-                    for (const a of [5, 26]) {
+                    for (const a of [8, 23]) {
                         const { x, y } = turnSiteSign({ x: a, y: 10 }, d);
                         tree(x, y);
                     }
@@ -689,7 +702,7 @@
             [21, 10],
         ])
             dash(x, y, 3, moss);
-        return pineFrames([5, 11], [26, 24]);
+        return pineFrames([7, 11], [24, 24]);
     }, { rotates: true, directional: true });
 
     const robot =
@@ -871,7 +884,7 @@
     facility(
         "lighthouse_ground",
         () => {
-            base(lake, 20);
+            base(openWater, 20);
             oval(15, 18, 15, 11, "#527f80");
             oval(15, 18, 13, 10, "#b3aa87");
             oval(15, 18, 11, 8, "#787f6b");

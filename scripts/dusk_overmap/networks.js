@@ -73,6 +73,134 @@ function drawHoneycomb(keep) {
     }
 }
 
+// Match the concept sheet's branching colonies. The center belongs to
+// the landmark. Slice the surrounding growth only after drawing it all.
+function colonyPatch(group, colors) {
+    const savedGrid = grid, savedSeed = seed;
+    const fungal = group === "fungal";
+    seed = hash(group);
+    grid = blank(160, 96);
+    function depthAt(x, y) {
+        const u = x + (fungal ? 204 : 153);
+        const noise = Math.sin(u / 14 + y / 8) + Math.cos(y / 13 - u / 9)
+            + 0.4 * Math.sin(u / 4 + y / 5) + 0.22 * Math.sin(u / 2 - y / 3);
+        return 48 - Math.hypot((x - 80) * 0.77, (y - 48) * 1.14) + noise * 5;
+    }
+    for (let y = 0; y < 96; y++) {
+        for (let x = 0; x < 160; x++) {
+            const d = depthAt(x, y);
+            if (d > 0) grid[y][x] = colors[d > 25 ? 2 : d > 10 ? 1 : 0];
+        }
+    }
+    for (let i = 0; i < 27; i++) {
+        let angle = i * 2 * Math.PI / 27;
+        let x = 80, y = 48;
+        const length = 8 + rnd(7);
+        for (let j = 0; j < length; j++) {
+            const a = x + Math.round(Math.cos(angle) * 6) + rnd(7) - 3;
+            const b = y + Math.round(Math.sin(angle) * 4) + rnd(5) - 2;
+            if (depthAt(a, b) < -3) break;
+            line(x, y, a, b, fungal ? "#b7a5d2" : "#af6978", j < 4 ? 2 : 1);
+            x = a;
+            y = b;
+            if (!rnd(4)) angle += rnd(3) - 1;
+        }
+    }
+    for (let i = 0; i < (fungal ? 100 : 56); i++) {
+        const x = rnd(160), y = rnd(96);
+        if (depthAt(x, y) < (fungal ? -4 : 1)) continue;
+        if (fungal) {
+            const w = 1 + rnd(4);
+            oval(x, y + 2, w, 2, "#4b5261");
+            oval(x, y, w, Math.ceil(w / 2), rnd(2) ? "#aab9b3" : "#b9a3cc");
+            dash(x - 1, y - 1, 2, cold);
+        } else {
+            oval(x, y, 3, 2, "#352639");
+            dash(x - 1, y - 1, 2, "#d0817f");
+        }
+    }
+    // Only soften the perimeter. Internal cuts must preserve the veins.
+    for (let y = 0; y < 96; y++) {
+        for (let x = 0; x < 160; x++) {
+            const edge = Math.min(x, y, 159 - x, 95 - y);
+            if (edge < 6 && grid[y][x]) {
+                const alpha = ["00", "26", "59", "8c", "bd", "e6"][edge];
+                grid[y][x] = edge ? grid[y][x] + alpha : null;
+            }
+        }
+    }
+    const patch = grid;
+    grid = savedGrid;
+    seed = savedSeed;
+    return (x, y) => patch.slice(32 + y * 32, 64 + y * 32)
+        .map((row) => row.slice(64 + x * 32, 96 + x * 32));
+}
+const fungalPatch = colonyPatch("fungal", ["#586760", "#66697a", "#55546a"]);
+const miGoPatch = colonyPatch("migo", ["#514e4d", "#564457", "#422f46"]);
+
+// Black goo reads by its silhouette and the small cold reflections on
+// each bulge. Keep the bodies dark even against underground rock.
+const blobBlack = "#080910", blobSkin = "#151521", blobGlint = "#b9d9e2";
+function blobBead(x, y, size) {
+    const h = Math.ceil(size * 0.7);
+    oval(x, y + 1, size, h, blobBlack);
+    oval(x, y, size, h, "#343448");
+    oval(x, y + 1, size - 1, h, "#0d0d17");
+    dash(x - size + 1, y - h + 1, size, "#6c7794");
+    dash(x - 1, y - h, Math.ceil(size / 2), blobGlint);
+    if (size >= 4) dash(x + 2, y + h - 1, 2, "#575372");
+}
+
+function blobSink() {
+    oval(16, 17, 11, 8, blobBlack);
+    oval(16, 16, 10, 7, "#474662");
+    oval(16, 15, 9, 6, "#1e1d32");
+    oval(16, 15, 8, 5, "#020207");
+    trail("#8588ae", 7, 15, 9, 12, 14, 10, 19, 10, 22, 11);
+    dash(11, 11, 4, blobGlint);
+    trail("#646586", 12, 21, 18, 21, 22, 19, 23, 17);
+    dash(18, 21, 3, blobGlint);
+    blobBead(7, 19, 3);
+    blobBead(24, 12, 2);
+}
+
+function blobPool() {
+    const saved = grid;
+    grid = blank(96, 96);
+    // Merge uneven lobes before shading so a single slick flows across
+    // the center and the eight surrounding tiles.
+    const lobes = [
+        [48, 48, 23, 19], [29, 43, 13, 9], [37, 31, 10, 7], [57, 29, 8, 9],
+        [67, 40, 12, 8], [72, 52, 13, 6], [60, 62, 12, 11], [38, 63, 11, 7],
+        [27, 59, 9, 6], [18, 40, 7, 4], [63, 71, 5, 6],
+    ];
+    for (let y = 0; y < 96; y++) {
+        for (let x = 0; x < 96; x++) {
+            let d = Infinity;
+            for (const [a, b, w, h] of lobes) {
+                d = Math.min(d, (Math.hypot((x - a) / w, (y - b) / h) - 1) * h);
+            }
+            d += 0.9 * Math.sin(x / 3 + y / 2) + 0.55 * Math.sin(x - y / 3);
+            if (d > 5) continue;
+            grid[y][x] = d > 2 ? "#1f182d44" : d > 0 ? "#2a243a90"
+                : d > -2 ? blobBlack : d > -3 ? "#39374b" : d > -6 ? blobSkin : blobBlack;
+        }
+    }
+    for (const bead of [
+        [18, 39, 4], [27, 41, 6], [34, 44, 3], [36, 30, 5], [42, 33, 2],
+        [55, 28, 6], [62, 31, 3], [68, 39, 5], [73, 42, 2], [78, 51, 4],
+        [58, 61, 5], [66, 63, 4], [62, 72, 3], [39, 63, 5], [30, 58, 4],
+        [26, 60, 2], [11, 56, 2], [18, 66, 4], [26, 71, 2], [38, 77, 2],
+        [58, 84, 2], [78, 69, 3], [82, 65, 2], [86, 33, 3], [72, 24, 4],
+        [67, 17, 2], [48, 13, 3], [28, 19, 3], [19, 26, 2], [10, 32, 2],
+    ]) blobBead(...bead);
+    const patch = grid;
+    grid = saved;
+    return (x, y) => patch.slice(32 + y * 32, 64 + y * 32)
+        .map((row) => row.slice(32 + x * 32, 64 + x * 32));
+}
+const slimePatch = blobPool();
+
 // Draw these after shaping the colony floor. An isolated tile must still
 // show the whole silhouette, including the outer petals and pod tips.
 const fungalStages = ["fungal_buds", "fungal_flowers", "fungal_bloom"];
@@ -121,17 +249,8 @@ function fungalGrowth(stage) {
 }
 
 function fungalGround() {
-    base("#55546a", 26);
-    for (let i = 0; i < 10; i++) {
-        const x = 3 + rnd(26);
-        const y = 3 + rnd(26);
-        const width = 1 + rnd(4);
-        const towardCenter = x < 16 ? 1 : -1;
-        trail("#a99aba", x, y, x + 3 * towardCenter, y + 2, x + 5 * towardCenter, y + 2);
-        oval(x, y + 1, width, 2, "#4b5261");
-        oval(x, y, width, width > 3 ? 2 : 1, i % 2 ? "#aab9b3" : "#b9a3cc");
-        dash(x - 1, y - 1, 2, cold);
-    }
+    grid = fungalPatch(0, 0);
+    oval(16, 16, 10, 9, "#514961");
 }
 
 {
@@ -363,26 +482,33 @@ function fungalGround() {
     claim("lake_bed lake_bed_lab_entrance_roof island_sand_lakebed", lakeFloor);
     claim("island_sand island_sand_column", () => {
         water();
-        oval(15, 16, 13, 11, shallowWater);
-        oval(15, 16, 11, 9, "#bfa779");
-        oval(16, 16, 8, 6, "#988a5c");
-        dash(12, 11, 6, "#d5bc87");
-        dash(19, 18, 3, "#c8b680");
-    });
+        weatheredGround(15, 16, 15, 14, ["#316e80", shallowWater, "#94b7a4"]);
+        weatheredGround(15, 16, 12, 10, ["#c9b78b", "#bfa779", "#988a5c"]);
+        return uprightFrames([[12, 12], [19, 18]].map(([x, y]) =>
+            ({ x, y, draw: (a, b) => dash(a - 1, b, 3, "#d5bc87") })));
+    }, { rotates: true, directional: true });
 
     // Both banks stay visible beside the bridge. The north-facing bridgehead
     // points away from the water, with the deck joining on its south edge.
     function bridgeDeck(rail, approach = false) {
         water();
         if (approach) {
+            // Continue the lake's shallow shelf past the abutments. Paint the
+            // bank up to the deck and keep the road shoulders on dry land.
             for (let x = 0; x < 32; x++) {
-                const bank = 8 + Math.round(3 * Math.sin((x * Math.PI) / 31));
-                r(x, 0, 1, bank - 2, meadow);
-                r(x, bank - 2, 1, 1, grassEdge);
-                r(x, bank - 1, 1, 2, "#a49b73");
-                r(x, bank + 1, 1, 3, shallowWater);
+                const bank = 7 + Math.round(3 * Math.sin((x * Math.PI) / 31));
+                r(x, 0, 1, bank - 4, meadow);
+                r(x, bank - 4, 1, 2, "#697950");
+                r(x, bank - 2, 1, 2, "#a69b72");
+                r(x, bank, 1, 1, "#94b7a4");
+                r(x, bank + 1, 1, 3, "#538f90");
+                r(x, bank + 4, 1, 5, "#316e80");
+                r(x, bank + 9, 1, 7, lake);
             }
+            const bank = grid;
+            grid = bank.slice(0, 5);
             roadSurface(9, "road");
+            grid = bank;
         }
         const first = approach ? 5 : 0;
         r(24, first, 3, 32 - first, "#112d4266");
@@ -539,13 +665,23 @@ function fungalGround() {
     }
 
     claim(group("orchard", "apple orchard"), () => {
-        base();
-        for (const x of [5, 16, 27])
-            for (const y of [6, 21]) {
-                oval(x, y + 2, 5, 3, "#58694f99");
-                fruitTree(x, y);
+        grassland();
+        const trees = [];
+        for (const x of [6, 16, 25]) {
+            for (const y of [8, 23]) {
+                oval(x, y, 5, 4, "#58694f99");
+                trees.push({ x, y, draw(a, b) {
+                    // Compact trees fit both row spacings after a quarter turn.
+                    oval(a, b + 4, 4, 2, fir);
+                    r(a, b + 1, 1, 5, "#dea56c");
+                    drawCrown(a, b - 1, 4, 3);
+                    for (const [dx, dy] of [[-3, -1], [0, -3], [1, 0]])
+                        r(a + dx, b + dy, 2, 2, red);
+                } });
             }
-    });
+        }
+        return uprightFrames(trees);
+    }, { rotates: true, directional: true });
     claim(
         group("grape farm"),
         () => {
@@ -626,23 +762,13 @@ function fungalGround() {
         ])
             line(16, 17, x, y, "#929e89");
     });
-    claim("slimepit slimepit_down", () => {
-        base("#566350", 28);
-        weatheredGround(16, 17, 15, 13, ["#627546", "#243f34", "#385839"]);
-        weatheredGround(17, 17, 11, 9, ["#506e42", "#657e4d", "#476a45"]);
-        for (const [x, y, size] of [
-            [8, 10, 2],
-            [12, 16, 3],
-            [17, 21, 2],
-            [23, 15, 3],
-            [24, 21, 1],
-        ]) {
-            oval(x, y, size, size - 1, "#3b5139");
-            dash(x - 1, y - size + 1, size, moss);
-        }
-        dash(13, 23, 4, "#80a65d");
-        dash(18, 13, 3, "#80a65d");
-    });
+    for (const id of ["slimepit", "slimepit_down"]) {
+        claim(id, () => {
+            grid = slimePatch(0, 0);
+            if (id === "slimepit_down") blobSink();
+            else blobBead(15, 15, 7);
+        });
+    }
     function crater() {
         weatheredGround(16, 16, 15, 14, ["#616452", "#766452", "#514537"]);
         weatheredGround(15, 17, 12, 11, ["#857569", "#6e5142", "#40363a"]);
@@ -832,18 +958,25 @@ function fungalGround() {
     };
     for (const [metal, color] of Object.entries(metalTints)) {
         claim(`omt_ore_vein_${metal}`, () => {
-            base(rock, 26);
-            trail("#4d5e61", 3, 26, 10, 19, 17, 14, 17, 9, 26, 3);
+            // Prospecting sites sit on the surface.
+            grassland();
+            weatheredGround(16, 16, 13, 12, ["#536055", "#55574f", "#434a48"]);
+            trail("#333e41", 3, 26, 10, 19, 17, 14, 17, 9, 26, 3);
+            const stones = [];
             for (const [x, y, size] of [
                 [8, 21, 4],
                 [14, 15, 4],
                 [18, 10, 3],
                 [23, 5, 4],
             ]) {
-                oval(x, y, size, 2, color);
-                dash(x - 1, y - 1, 2, silver);
+                stones.push({ x, y, draw(a, b) {
+                    oval(a, b + 1, size + 1, 3, "#263638");
+                    oval(a, b, size, 2, color);
+                    dash(a - 1, b - 1, 2, silver);
+                } });
             }
-        });
+            return uprightFrames(stones);
+        }, { rotates: true, directional: true });
     }
 
     // Reserve the pickaxe for access points. Plain drift cells repeat underground.
@@ -931,10 +1064,11 @@ function fungalGround() {
         "small_wooded_trail",
         () => {
             const signs = [];
-            woods(1, (x, y, type) => {
-                if (Math.abs(x - 16) > 7)
-                    signs.push({ x, y, draw: (a, b) => tree(a, b, type) });
-            });
+            grassland();
+            for (const [x, y, kind] of [[7, 7, 1], [6, 15, 3], [7, 24, 2],
+                [24, 7, 3], [24, 16, 0], [25, 25, 4]]) {
+                signs.push({ x, y, draw: (a, b) => drawCrown(a, b, 5, kind) });
+            }
             routeBand(9, 3, dirt);
             routeBand(9, 2, "#a28d63");
             return uprightFrames(signs);
@@ -959,22 +1093,11 @@ function fungalGround() {
     }
     claim("campsite_field_biker campsite_field_biker_destroyed", campsite, rotating);
     const campPines = [
-        [5, 13],
-        [20, 6],
-        [32, 10],
-        [55, 7],
-        [62, 27],
-        [14, 26],
-        [4, 35],
-        [5, 47],
-        [19, 61],
-        [28, 40],
-        [41, 54],
-        [55, 44],
-        [60, 61],
+        [7, 14], [20, 7], [32, 10], [55, 7], [56, 27], [14, 26],
+        [7, 35], [7, 47], [19, 56], [28, 40], [41, 54], [55, 44], [56, 56],
     ];
     function campground() {
-        r(0, 0, 64, 64, "#52664e");
+        r(0, 0, 64, 64, meadow);
         line(27, 0, 28, 29, dirt, 5);
         line(28, 29, 33, 63, dirt, 5);
         line(0, 30, 28, 30, dirt, 5);
@@ -1017,7 +1140,7 @@ function fungalGround() {
             routeBand(9, 3, dirt);
             panel(19, 6, 8, 6, "#678180", "#a6bbac", deep);
             panel(5, 21, 8, 6, "#867760", "#c5b084", deep);
-            return pineFrames([6, 8], [6, 16], [25, 19], [25, 27]);
+            return pineFrames([7, 8], [7, 16], [24, 19], [24, 24]);
         },
         { rotates: true, directional: true },
     );
@@ -1081,7 +1204,8 @@ function fungalGround() {
         dash(11, 15, 10, "#a8b79f");
     });
     claim("kraken_lair", () => {
-        lakeFloor();
+        water();
+        weatheredGround(16, 16, 15, 14, ["#1f4561", "#1c3e56", "#193442"]);
         oval(16, 17, 11, 9, "#193442");
         oval(15, 15, 8, 6, ink);
         for (const [x, y] of [

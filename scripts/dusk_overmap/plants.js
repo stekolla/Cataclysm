@@ -155,7 +155,15 @@
             "overmap_special/Wyrms mine",
         ],
         () => {
-            stalls(0, 0, 32, 32);
+            // The parking lot has two banks of stalls divided by a center aisle.
+            // Keep the mapgen's grass verge around the pavement.
+            r(3, 2, 26, 28, pave);
+            r(12, 2, 8, 28, tar);
+            for (const y of [8, 15, 22]) {
+                dash(3, y, 9, chalk);
+                dash(20, y, 9, chalk);
+            }
+            for (const x of [3, 27]) tile(x, 3, 2, 2, amber);
             lot(0, 32, 64, 32, serviceYard);
             paved(31, 41, 28, 17);
             gable(2, 34, 27, 28, "clay");
@@ -193,7 +201,7 @@
             hall(7, y, 19, len, "smoke", "e");
         stalls(32, 89, 32, 21);
         lot(36, 113, 28, 9, "#687b63");
-        return { signs: trees(40, 120, 26) };
+        return { signs: trees(36, 120, 26) };
     });
 
     illustrate("overmap_special/automated_logistics_depot", () => {
@@ -223,7 +231,7 @@
         panel(10, 27, 76, 11, "#6d9ca0", "#a4cfc7", deep);
         for (let x = 12; x < 83; x += 8) r(x, 28, 1, 7, "#34525c");
         paved(44, 59, 13, 5);
-        return { signs: [...trees(12, 61, 30), ...trees(65, 61, 26)] };
+        return { signs: [...trees(12, 56, 30), ...trees(65, 56, 26)] };
     });
 
     illustrate(
@@ -652,7 +660,7 @@
     });
 
     illustrate("overmap_special/oil_platform", ({ w, h }) => {
-        lot(0, 0, w, h, "#24566b");
+        lot(0, 0, w, h, openWater);
         // Four supports and machinery at waterline. The deck remains above.
         for (const y of [29, 99]) {
             for (const x of [26, 70]) {
@@ -699,7 +707,7 @@
         for (const x of [10, 80]) for (const y of [27, 51, 72]) panel(x, y, 7, 11, deep, teal, ink);
         panel(38, 73, 20, 14, "#8eadac", silver, deep);
         for (const x of [42, 49, 56]) r(x, 75, 1, 10, "#40606b");
-        return { signs: [...trees(15, 93, 21), ...trees(66, 93, 20)] };
+        return { signs: [...trees(15, 88, 21), ...trees(66, 88, 20)] };
     });
 
     illustrate("city_building/public_works", () => {
@@ -758,7 +766,7 @@
         hall(5, 47, 28, 13, "smoke");
         fence(2, 2, 93, 2);
         fence(93, 2, 93, 60);
-        return { signs: trees(9, 62, 25) };
+        return { signs: trees(9, 56, 25) };
     });
 
     illustrate("overmap_special/Sewage Treatment Plant", ({ cells }) => {

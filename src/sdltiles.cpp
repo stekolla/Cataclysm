@@ -940,21 +940,39 @@ static auto known_overmap_special_height(
 namespace {
 // Only plain terrain participates. A site with a similar name or a hidden
 // location's real identity must never replace its public map artwork.
+auto is_river_barge(std::string_view id) -> bool {
+    return id == "Cargoshipu_0_0" || id == "Cargoshipu_1_0";
+}
+
 auto landscape_group(std::string_view id) -> std::string_view {
-    if (id == "field" || id == "special_field" || id == "island_field") { return "field"; }
-    if (id == "forest" || id == "special_forest" || id == "island_forest" || id == "forest_trail") {
+    if (id == "field" || id == "special_field" || id == "island_field" || id == "refctr_field") {
+        return "field";
+    }
+    if (id == "forest" || id == "special_forest" || id == "island_forest" || id == "forest_trail"
+        || id == "central_lab_entrance" || id == "lab_subway_vent_shaft_surface"
+        || id == "lumbermill_dforest" || id == "forest_aban1") {
         return "wood";
     }
     if (id == "forest_thick" || id == "special_forest_thick" || id == "island_forest_thick") {
         return "dense";
     }
     if (id == "forest_water" || id == "island_forest_water") { return "bog"; }
-    if (id == "lake_surface" || id == "lake_shore" || id == "river" || id == "river_center"
-        || id == "river_shore" || id == "river_ne" || id == "river_nw" || id == "river_se"
-        || id == "river_sw" || id.starts_with("river_c_not_")) {
+    if (is_river_barge(id) || id == "lake_surface" || id == "lake_shore" || id == "river"
+        || id == "river_center" || id == "river_shore" || id == "river_ne" || id == "river_nw"
+        || id == "river_se" || id == "river_sw" || id.starts_with("river_c_not_")) {
         return "water";
     }
-    if (id == "bridge" || id == "bridge_under" || id == "bridge_road" || id == "railroad_bridge") {
+    // A water-backed site keeps its own art but must not grow a ring of dry
+    // shoreline on neighboring water. The first two marina rows are afloat.
+    if (id == "bridge" || id == "bridge_under" || id == "bridge_road" || id == "railroad_bridge"
+        || id == "bridgehead_ground" || id == "bridgehead_ramp" || id == "dam" || id == "dam_road"
+        || id == "lake_dock_small" || id == "lake_shore_dock_small" || id == "sealab_small_surface"
+        || id == "island_sand" || id == "lighthouse_ground" || id == "lake_cabin_boathouse"
+        || id == "kraken_lair" || id == "cove_shoal" || id == "Cargoshipu_0_0"
+        || id == "Cargoshipu_1_0" || id.starts_with("aircraft_carrier_")
+        || id.starts_with("oil_platform_") || id.starts_with("prison_alcatraz_")
+        || (id.starts_with("marina_")
+            && (id.size() == std::string_view("marina_1").size() || id == "marina_10"))) {
         return "span";
     }
     if (id == "fungal_bloom" || id == "fungal_flowers" || id == "fungal_buds"
@@ -975,12 +993,29 @@ auto landscape_group(std::string_view id) -> std::string_view {
     return {};
 }
 
-auto landscape_sprite(std::string_view id, const tripoint_abs_omt& pos, const auto& neighbor)
+auto landscape_sprite(
+    std::string_view id, const tripoint_abs_omt& pos, std::string& overlay, const auto& neighbor)
     -> std::string {
     if (pos.z() < 0 && (id == "rock" || id == "empty_rock")) { return "om_strata"; }
     const auto group = landscape_group(id);
     if (pos.z() < 0 && group != "slime") { return {}; }
-    if (group.empty() || group == "span" || group == "migo") { return {}; }
+    if (group.empty() || group == "span") { return {}; }
+    const auto vegetation = [](std::string_view terrain) {
+        return terrain == "field" || terrain == "wood" || terrain == "dense";
+    };
+    const auto blocked_edges = [&](std::string_view colony) {
+        unsigned blocked = 0;
+        for (unsigned i = 0; i < 4; ++i) {
+            const auto other = neighbor(four_adjacent_offsets[i]);
+            if (other != colony && !vegetation(other)) { blocked |= 1U << i; }
+        }
+        return blocked;
+    };
+    if (group == "migo" || group == "fungal" || (pos.z() == 0 && group == "slime")) {
+        const auto blocked = blocked_edges(group);
+        if (blocked) { overlay = "om_colony_edge_" + std::to_string(blocked); }
+        return {};
+    }
     const bool woods = group == "wood" || group == "dense";
     const auto joins = [&](point offset) {
         const auto other = neighbor(offset);
@@ -993,17 +1028,49 @@ auto landscape_sprite(std::string_view id, const tripoint_abs_omt& pos, const au
     for (unsigned i = 0; i < 4; ++i) {
         if (joins(four_adjacent_offsets[i])) { mask |= 1U << i; }
     }
-    if (group == "field") {
-        // A known colony can tint nearby grass. Prefer an edge over a
-        // diagonal, and never paint over a road, structure or other landmark.
+    if (is_river_barge(id)) { overlay = "om_hull_" + std::string(id); }
+    if (woods || group == "field") {
+        const auto fringe = [&](std::string_view colony, int slice) {
+            return "om_fringe_" + std::string(colony) + "_" + std::to_string(slice) + "_"
+                 + std::to_string(blocked_edges(colony));
+        };
+        // Draw growth over the actual canopy or meadow, under trails and markers.
+        // A nearer landmark takes priority over a diagonal or distant one.
         for (unsigned i = 0; i < 8; ++i) {
             const auto other = neighbor(
                 i < 4 ? four_adjacent_offsets[i] : four_diagonal_offsets[i - 4]);
-            if (other == "fungal" || other == "triffid" || other == "migo" || other == "slime") {
+            if (other == "fungal" || other == "migo" || other == "slime") {
+                // A diagonal must have a visible path around the corner.
+                if (i >= 4 && !vegetation(neighbor(four_adjacent_offsets[i - 4]))
+                    && !vegetation(neighbor(four_adjacent_offsets[(i - 3) % 4]))) {
+                    continue;
+                }
+                overlay = fringe(other, i);
+                break;
+            }
+            if (!woods && other == "triffid") {
                 return "om_fringe_" + std::string(other) + "_" + std::to_string(i);
             }
         }
-        if (!mask) { return {}; }
+        // The outer lobes reach one cell farther east and west. Require
+        // visible vegetation between the site and the outer column.
+        for (const int side : {-1, 1}) {
+            if (!overlay.empty()) { break; }
+            if (!vegetation(neighbor(point(side, 0)))) { continue; }
+            for (const int dy : {0, -1, 1}) {
+                const auto other = neighbor(point(2 * side, dy));
+                if (other == "fungal" || other == "migo") {
+                    if (dy && !vegetation(neighbor(point(side, dy)))
+                        && !vegetation(neighbor(point(2 * side, 0)))) {
+                        continue;
+                    }
+                    const int slice = (side < 0 ? 9 : 12) - dy;
+                    overlay = fringe(other, slice);
+                    break;
+                }
+            }
+        }
+        if (!woods && !mask) { return {}; }
     }
     if (woods || group == "water" || group == "bog") {
         for (unsigned i = 0; i < 4; ++i) {
@@ -1023,8 +1090,11 @@ auto landscape_sprite(std::string_view id, const tripoint_abs_omt& pos, const au
             if (((hash ^ (hash >> 16)) * 0x7feb352dU) >> 31) { mask |= 256U << i; }
         }
     }
-    if (pos.z() < 0) { return "om_pool_" + std::to_string(mask); }
-    const auto key = group == "fungal" || group == "slime" || group == "triffid" ? id : group;
+    if (pos.z() < 0) {
+        if (id == "slimepit_down") { overlay = "om_blob_sink"; }
+        return "om_pool_" + std::to_string(mask);
+    }
+    const auto key = group == "triffid" ? id : group;
     return "om_" + std::string(key) + "_" + std::to_string(mask);
 }
 } // namespace
@@ -1138,52 +1208,70 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
         const uint8_t opacity = std::min(198, 116 + (depth - 1) * 22);
         draw_color_at({9, 26, 46, opacity}, point_bub_ms(pixel), SDL_BLENDMODE_BLEND);
     };
-    // Cache only for this view, including a one-cell rim so panning never
+    // Cache only for this view, including two extra columns on each side so panning never
     // changes a shoreline. Don't look up terrain behind fog of war.
-    const int stride = max_col + 2;
+    const int stride = max_col + 4;
     std::vector<std::optional<std::string_view>> groups;
-    const auto terrain_sprite = [&](const tripoint_abs_omt& pos, int& rotation, int& subtile) {
-        if (pos.z() <= 0) {
-            const auto& id = ACTIVE_OVERMAP_BUFFER.ter_for_display(pos)->get_type_id().str();
-            auto sprite = landscape_sprite(id, pos, [&](point offset) {
-                const auto near = pos + offset;
-                const auto visible_group = [&]() -> std::string_view {
-                    if (!has_debug_vision && !ACTIVE_OVERMAP_BUFFER.seen(near)) { return {}; }
-                    return landscape_group(
-                        ACTIVE_OVERMAP_BUFFER.ter_for_display(near)->get_type_id().str());
-                };
-                // An open column can show a different depth from the next one.
-                // Only the surface shares a single two-dimensional cache.
-                if (near.z() != 0) { return visible_group(); }
-                if (groups.empty()) { groups.resize(stride * (max_row + 2)); }
-                const auto delta = near - corner_NW;
-                auto& cached = groups[(delta.y() + 1) * stride + delta.x() + 1];
-                if (!cached) { cached = visible_group(); }
-                return *cached;
-            });
-            if (!sprite.empty() && tileset_ptr->find_tile_type(sprite)) {
-                rotation = 0;
-                subtile = -1;
-                return sprite;
+    const auto terrain_sprite =
+        [&](const tripoint_abs_omt& pos, int& rotation, int& subtile, std::string& overlay) {
+            overlay.clear();
+            if (pos.z() <= 0) {
+                const auto& id = ACTIVE_OVERMAP_BUFFER.ter_for_display(pos)->get_type_id().str();
+                auto sprite = landscape_sprite(id, pos, overlay, [&](point offset) {
+                    const auto near = pos + offset;
+                    const auto visible_group = [&]() -> std::string_view {
+                        if (!has_debug_vision && !ACTIVE_OVERMAP_BUFFER.seen(near)) { return {}; }
+                        return landscape_group(
+                            ACTIVE_OVERMAP_BUFFER.ter_for_display(near)->get_type_id().str());
+                    };
+                    // An open column can show a different depth from the next one.
+                    // Only the surface shares a single two-dimensional cache.
+                    if (near.z() != 0) { return visible_group(); }
+                    if (groups.empty()) { groups.resize(stride * (max_row + 2)); }
+                    const auto delta = near - corner_NW;
+                    auto& cached = groups[(delta.y() + 1) * stride + delta.x() + 2];
+                    if (!cached) { cached = visible_group(); }
+                    return *cached;
+                });
+                if (!overlay.empty() && !tileset_ptr->find_tile_type(overlay)) {
+                    overlay.clear();
+                    if (is_river_barge(id)) {
+                        return get_omt_id_rotation_and_subtile(pos, rotation, subtile);
+                    }
+                }
+                if (!sprite.empty() && tileset_ptr->find_tile_type(sprite)) {
+                    rotation = 0;
+                    subtile = -1;
+                    return sprite;
+                }
             }
-        }
-        return get_omt_id_rotation_and_subtile(pos, rotation, subtile);
-    };
-    // Trails use the same canopy with or without the trail overlay enabled.
-    const auto draw_trail = [&](const tripoint_abs_omt& pos, const std::string& id) {
-        if (!uistate.overmap_show_forest_trails || !id.starts_with("om_wood_")) { return; }
-        const auto& terrain = *ACTIVE_OVERMAP_BUFFER.ter_for_display(pos);
-        if (terrain.get_type_id().str() != "forest_trail") { return; }
-        int rotation = 0;
-        int subtile = -1;
-        terrain.get_rotation_and_subtile(rotation, subtile);
-        static const std::string trail = "om_trail";
-        const tile_search_params tile{trail, C_OVERMAP_TERRAIN, empty_string, subtile, rotation};
-        const auto light = ACTIVE_OVERMAP_BUFFER.is_explored(pos) ? lit_level::LOW : lit_level::LIT;
-        draw_from_id_string(
-            tile, global_omt_to_draw_position(pos), std::nullopt, std::nullopt, light, false, 0,
-            false);
-    };
+            return get_omt_id_rotation_and_subtile(pos, rotation, subtile);
+        };
+    const auto draw_details =
+        [&](const tripoint_abs_omt& pos, const std::string& id, const std::string& overlay) {
+            const auto draw = [&](const std::string& key, bool rotate) {
+                int rotation = 0;
+                int subtile = -1;
+                if (rotate) {
+                    ACTIVE_OVERMAP_BUFFER.ter_for_display(pos)
+                        ->get_rotation_and_subtile(rotation, subtile);
+                }
+                const tile_search_params
+                    tile{key, C_OVERMAP_TERRAIN, empty_string, subtile, rotation};
+                const auto light =
+                    ACTIVE_OVERMAP_BUFFER.is_explored(pos) ? lit_level::LOW : lit_level::LIT;
+                draw_from_id_string(
+                    tile, global_omt_to_draw_position(pos), std::nullopt, std::nullopt, light,
+                    false, 0, false);
+            };
+            if (!overlay.empty()) { draw(overlay, overlay.starts_with("om_hull_")); }
+            if (uistate.overmap_show_forest_trails && id.starts_with("om_wood_")
+                && ACTIVE_OVERMAP_BUFFER.ter_for_display(pos)->get_type_id().str()
+                       == "forest_trail") {
+                static const std::string trail = "om_trail";
+                draw(trail, true);
+            }
+        };
     const auto draw_surface =
         [&](const tripoint_abs_omt& pos, const std::string& upper_id) -> bool {
         const tripoint_abs_omt ground(pos.xy(), 0);
@@ -1198,7 +1286,8 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
         }();
         int rotation = 0;
         int subtile = -1;
-        const std::string id = terrain_sprite(ground, rotation, subtile);
+        std::string ground_detail;
+        const std::string id = terrain_sprite(ground, rotation, subtile, ground_detail);
         const std::string structure = id + "_overmap_height_structure";
         const bool has_structure = tileset_ptr->find_tile_type(structure);
         const bool ground_only = tileset_ptr->find_tile_type(id + "_overmap_height_ground");
@@ -1232,7 +1321,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
         const tile_search_params
             surface{id, C_OVERMAP_TERRAIN, "overmap_terrain", subtile, rotation};
         draw_from_id_string(surface, draw_pos, bg_tint, fg_tint, light, false, 0, false);
-        draw_trail(ground, id);
+        draw_details(ground, id, ground_detail);
         if (level > top || has_structure) {
             const int depth = level > top ? level - top : level;
             dim_below(pixel, depth);
@@ -1286,6 +1375,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
             // the full string from the ter_id including _north etc.
             TILE_CATEGORY category = TILE_CATEGORY::C_OVERMAP_TERRAIN;
             std::string id;
+            std::string overlay;
             int rotation = 0;
             int subtile = -1;
 
@@ -1301,7 +1391,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                     if (has_debug_vision && !ACTIVE_OVERMAP_BUFFER.seen(omp)) {
                         ACTIVE_OVERMAP_BUFFER.ter(omp);
                     }
-                    id = terrain_sprite(omp, rotation, subtile);
+                    id = terrain_sprite(omp, rotation, subtile, overlay);
                 } else {
                     id = "unknown_terrain";
                 }
@@ -1325,12 +1415,12 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                         z_offset--;
                         break;
                     }
-                    id = terrain_sprite(lower_omp, rotation, subtile);
+                    id = terrain_sprite(lower_omp, rotation, subtile, overlay);
                 }
                 draw_om_tile_recursively(
                     omp + tripoint(0, 0, -z_offset), id, rotation, subtile,
                     show_surface_heights ? 0 : z_offset);
-                draw_trail(omp + tripoint(0, 0, -z_offset), id);
+                draw_details(omp + tripoint(0, 0, -z_offset), id, overlay);
                 if (show_surface_heights && z_offset > 0) {
                     dim_below(player_to_screen(global_omt_to_draw_position(omp).xy()), z_offset);
                 }
@@ -1346,7 +1436,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                 draw_from_id_string(
                     tile, omp.reinterpret_as<tripoint_bub_ms>(), bgCol, fgCol, ll, false, 0, false,
                     height_3d);
-                draw_trail(omp, id);
+                draw_details(omp, id, overlay);
             }
 
             if (blink && uistate.overmap_highlighted_omts.contains(omp)) {

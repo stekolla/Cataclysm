@@ -536,8 +536,14 @@
         return { signs };
     });
 
-    illustrate("overmap_special/ranch_camp", () => {
+    illustrate("overmap_special/ranch_camp", ({ w, h }) => {
         const signs = [];
+        // Leave a gate on the offset driveway, including room for its shoulders.
+        fence(3, 3, w - 4, 3);
+        fence(3, 3, 3, h - 4);
+        fence(w - 4, 3, w - 4, h - 4);
+        fence(3, h - 4, 105, h - 4);
+        fence(121, h - 4, w - 4, h - 4);
         featurePond(240, 48, 11, 9);
         routePath(gravel, 8, 113, 288, 113, 254, 111, 235, 143, 235);
         routePath(gravel, 6, 111, 235, 80, 235, 79, 208);
@@ -580,14 +586,15 @@
 
     illustrate("overmap_special/nature trail", () => {
         // The north entrance forks into a loop. Both branches cross the cell boundary.
-        lot(0, 0, 64, 32, "#385445");
+        weatheredGround(22, 16, 21, 15, ["#475e4f", "#405b4b", "#385445"]);
+        weatheredGround(45, 17, 18, 14, ["#475e4f", "#405b4b", "#385445"]);
         routePath(trailSand, 4, 16, 0, 16, 7, 20, 12, 38, 12, 46, 18);
         routePath(trailSand, 4, 16, 7, 9, 17, 9, 24, 20, 27, 28, 22, 38, 22, 46, 18);
         routePath(trailSand, 3, 46, 18, 52, 8, 57, 9, 59, 15);
         routePath(trailSand, 3, 46, 18, 48, 26, 55, 26);
         const signs = [
-            [6, 8], [6, 26], [18, 19], [26, 7], [34, 17], [39, 7],
-            [43, 27], [46, 8], [56, 19], [59, 27],
+            [7, 8], [7, 24], [18, 19], [26, 7], [34, 17], [39, 7],
+            [43, 24], [46, 8], [56, 19], [56, 24],
         ].map(([x, y], i) => ({ x, y, radius: 7, draw: (a, b) => tree(a, b, i % 2) }));
         return { signs };
     });
@@ -819,7 +826,7 @@
     });
 
     function lagoon(x, y, w, h) {
-        lot(x, y, w, h, water);
+        lot(x, y, w, h, openWater);
         for (let i = 0; i < (w * h) / 110; i++) dash(x + rnd(w - 3), y + rnd(h), 2 + rnd(4), "#417a8a");
     }
 
@@ -875,7 +882,17 @@
     }
 
     illustrate("overmap_special/marina", () => {
-        lagoon(32, 32, 160, 74);
+        // The piers turn with the lot, but ripples stay parallel to open water.
+        lot(32, 32, 160, 74, openWater);
+        const ripples = [];
+        for (let i = 0; i < 90; i++) {
+            const x = 36 + rnd(152), y = 34 + rnd(68);
+            ripples.push({ x, y, radius: 3, draw(a, b) {
+                for (let dx = -2; dx <= 2; dx++) {
+                    if (grid[b]?.[a + dx] === openWater) dash(a + dx, b, 1, "#376c86");
+                }
+            } });
+        }
         r(32, 104, 160, 4, "#699397");
         lot(32, 107, 160, 21, "#817b5e");
         for (const x of [34, 142, 186]) {
@@ -901,9 +918,12 @@
         ])
             dinghy(x, y, c);
         stalls(35, 129, 154, 28);
+        r(104, 143, 16, 17, pave);
+        for (const x of [104, 119]) r(x, 149, 1, 11, chalk);
         gable(78, 111, 21, 16, "clay");
         gable(110, 112, 18, 14, "sand");
         for (const x of [43, 63, 151, 176]) trees(x, 119);
+        return { signs: ripples };
     });
 
     function miniatureTracks(x, y, w, h) {

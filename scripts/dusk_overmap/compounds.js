@@ -31,7 +31,7 @@
         r(x + 6, y + 7, 4, 3, ink);
     }
     illustrate("overmap_special/Alcatraz Prison", () => {
-        lot(0, 0, 224, 160, lake);
+        lot(0, 0, 224, 160, openWater);
         poly("#708985", 33, 89, 50, 47, 73, 35, 153, 38, 183, 49, 189, 83, 176, 114, 105, 126, 56, 116);
         poly("#646951", 37, 87, 54, 49, 74, 38, 153, 41, 180, 52, 185, 83, 173, 112, 105, 123, 58, 113);
         r(146, 50, 45, 7, "#ae9772");
@@ -132,14 +132,16 @@
     );
     illustrate(["overmap_special/FEMA_camp", "overmap_special/Military Camp"], ({ id }) => {
         const fema = id.endsWith("FEMA_camp");
-        lot(0, 0, 96, 96, fema ? "#776d54" : "#495640");
-        r(42, 7, 12, 89, tar);
+        lot(6, 6, 84, 85, fema ? "#776d54" : "#495640");
+        r(42, fema ? 7 : 0, 12, 89, tar);
         r(7, 40, 82, 9, tar);
-        for (let y = 12; y < 91; y += 8) r(47, y, 2, 4, chalk);
+        for (let y = fema ? 12 : 4; y < 89; y += 8) r(47, y, 2, 4, chalk);
         for (const x of [6, 89]) fence(x, 6, x, 90);
-        fence(6, 6, 89, 6);
-        fence(6, 90, 39, 90);
-        fence(57, 90, 89, 90);
+        const gateY = fema ? 90 : 6;
+        const rearY = fema ? 6 : 90;
+        fence(6, rearY, 89, rearY);
+        fence(6, gateY, 39, gateY);
+        fence(57, gateY, 89, gateY);
         if (fema) {
             for (let x of [11, 28, 52, 69])
                 for (let y of [10, 26, 53, 69]) {
@@ -207,12 +209,14 @@
         }
         r(2, 58, 29, 4, "#4e4134");
     });
-    illustrate("overmap_special/Mi-Go Encampment", () => {
-        miGoGround(0, 0, 64, 32);
+    illustrate("overmap_special/Mi-Go Encampment", ({ cells }) => {
+        grid = blank(64, 32);
+        const floor = miGoPatch(0, 0);
         miGoVein([16, 16, 25, 16, 33, 13, 43, 17, 49, 10, 55, 8], 2);
         miGoVein([43, 17, 48, 24, 55, 24], 2);
         miGoVein([6, 29, 9, 23, 16, 16, 20, 25, 17, 30]);
         return {
+            backgrounds: new Map(cells.map(({ key }) => [key, Array(4).fill(floor)])),
             signs: [
                 { x: 16, y: 15, radius: 12, draw: (x, y) => miGoPod(x, y, 11, 11) },
                 { x: 43, y: 17, radius: 11, draw: (x, y) => miGoSpire(x, y, 8, 11) },

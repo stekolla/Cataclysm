@@ -7,6 +7,7 @@ const meadow = "#485e50",
     lawn = meadow,
     fir = "#213f3e",
     lake = "#24526b",
+    openWater = "#214865",
     tar = "#253543",
     pave = "#465462",
     chalk = "#adb69f";
@@ -135,7 +136,7 @@ add(
 // on one axis across a plot, with a spacing that divides the 32-pixel cell.
 add(mutableCropFields, () => cropRows(0, 0, 32, 32));
 function water() {
-    base(lake, 5);
+    base(openWater, 5);
     for (let i = 0; i < 6; i++) {
         let x = rnd(28),
             y = rnd(32);
@@ -400,8 +401,8 @@ add("park", () => {
     base();
     r(14, 0, 4, 32, "#b7a477");
     r(0, 14, 32, 4, "#b7a477");
-    for (let y of [8, 25]) for (let x of [6, 25]) tree(x, y, 1);
-});
+    return pineFrames([7, 8, 1], [24, 7, 1], [8, 24, 1], [24, 23, 1]);
+}, { rotates: true, directional: true });
 // Keep healthcare crosses warm white, including when a site uses a red roof palette.
 const medicalGreen = "#237353";
 function medicalSign(x, y, size, span, stroke) {
