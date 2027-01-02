@@ -700,6 +700,7 @@ void set_ter_ids() {
     t_grass = ter_id("t_grass");
     t_grass_long = ter_id("t_grass_long");
     t_grass_tall = ter_id("t_grass_tall");
+    t_grass_dead = ter_id("t_grass_dead");
     t_moss = ter_id("t_moss");
     t_moss_underground = ter_id("t_moss_underground");
     t_metal_floor = ter_id("t_metal_floor");
