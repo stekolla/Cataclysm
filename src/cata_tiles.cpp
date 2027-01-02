@@ -64,6 +64,7 @@
 #    include "scent_map.h"
 #    include "sdl/ground_surface.h"
 #    include "sdl/item_surface.h"
+#    include "sdl/sprite_layers.h"
 #    include "sdl_utils.h"
 #    include "sdl_wrappers.h"
 #    include "sdltiles.h"
@@ -2159,8 +2160,7 @@ auto take_image(const std::string& path) -> SDL_Surface_Ptr {
 
 } // namespace
 
-void tileset_loader::load_tileset(const std::string& img_path, const bool pump_events) {
-    const SDL_Surface_Ptr tile_atlas = take_image(img_path);
+void tileset_loader::load_tileset(const SDL_Surface_Ptr& tile_atlas, const bool pump_events) {
     assert(tile_atlas);
 
     if (R >= 0 && R <= 255 && G >= 0 && G <= 255 && B >= 0 && B <= 255) {
@@ -2487,6 +2487,7 @@ void tileset_loader::load_internal(
     }
     if (config.has_array("tiles-new")) {
         decode_images_ahead(image_paths);
+        sprite_layers layers;
         // new system, several entries
         // When loading multiple tileset images this defines where
         // the tiles from the most recently loaded image start from.
@@ -2532,7 +2533,13 @@ void tileset_loader::load_internal(
                     ts.ground->masks.emplace(index, nullptr);
                 }
             }
-            load_tileset(tileset_image_path, pump_events);
+            auto sheet = take_image(tileset_image_path);
+            if (tile_part_def.has_object("sprite_layers")) {
+                const auto timing = lifecycle_timing::scope("tileset.compose");
+                layers.apply(*sheet, tile_part_def.get_object("sprite_layers"), offset,
+                             sprite_width, sprite_height);
+            }
+            load_tileset(sheet, pump_events);
             load_tilejson_from_file(tile_part_def);
             if (tile_part_def.has_member("ascii")) { load_ascii(tile_part_def); }
             // Load state-based UV modifiers (opt-in feature for character rendering)
@@ -2566,7 +2573,7 @@ void tileset_loader::load_internal(
         G = -1;
         B = -1;
         dbg(DL::Info) << "Attempting to Load Tileset file " << img_path;
-        load_tileset(img_path, pump_events);
+        load_tileset(take_image(img_path), pump_events);
         load_tilejson_from_file(config);
         offset = size;
     }

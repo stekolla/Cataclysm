@@ -560,7 +560,7 @@ private:
      *        executing if you set it to true.
      * @throw std::exception If the image can not be loaded.
      */
-    void load_tileset(const std::string& path, bool pump_events);
+    void load_tileset(const SDL_Surface_Ptr& tile_atlas, bool pump_events);
     void upload_tilesheet(const SDL_Surface_Ptr& tile_atlas, bool pump_events);
     /**
      * Load tiles from json data.This expects a "tiles" array in

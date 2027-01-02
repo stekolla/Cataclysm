@@ -298,6 +298,27 @@ class MigratedToolsTests(unittest.TestCase):
                 rules.PROFILES = invalid
                 rules.resolve()
 
+    def test_sprite_layers(self):
+        """Imported bases retain alpha, palette changes and explicit cutouts."""
+        from sprite_layers import CLEAR, CUT, restore
+
+        red = (255, 0, 0, 255)
+        translucent = (30, 50, 80, 127)
+        source = Image.new("RGBA", (4, 1), red)
+        source.putpixel((1, 0), translucent)
+        shared = {}
+        restore(source, source.size, 6, {"exports": [6], "variants": []}, shared)
+        sheet = Image.new("RGBA", (8, 1), red)
+        sheet.paste(CLEAR, (4, 0, 8, 1))
+        sheet.putpixel((6, 0), CUT)
+        sheet.putpixel((7, 0), translucent)
+        layers = {"palettes": [[0xff0000, 0x112233]], "variants": [[6, 8, 0]], "exports": []}
+        restore(sheet, source.size, 7, layers, shared)
+        self.assertEqual(
+            list(sheet.get_flattened_data()),
+            [red] * 4 + [(17, 34, 51, 255), translucent, CLEAR, translucent],
+        )
+
     def test_tileset_pixels(self):
         """Round-trip transparent and opaque sprites and their tint masks."""
         with TemporaryDirectory() as temp:

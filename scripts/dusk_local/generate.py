@@ -14,6 +14,7 @@ ROOT = HERE.parents[1]
 PACK = ROOT / "gfx/cataclysm_dusk"
 sys.path.insert(0, str(HERE.parent))
 from cata_json import read_json, write_json
+import composition
 import nature
 import structures
 import camps
@@ -106,6 +107,7 @@ def main():
     config["ground_materials"] = materials
     config["furniture_surfaces"] = item_surfaces.resolve()
     transitions.add_packed_masks(config)
+    composition.pack(packed, config)
     write_json(config_path, config)
     run("build-scripts/fmt.sh", "json", config_path)
     if args.install:

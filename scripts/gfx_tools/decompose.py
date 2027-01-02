@@ -9,8 +9,13 @@ import json
 import math
 import os
 import subprocess
+import sys
+from pathlib import Path
 
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from sprite_layers import restore
 
 
 # stupid stinking Python 2 versus Python 3 syntax
@@ -64,6 +69,9 @@ class TileSheetData(object):
         self.ts_height = self.ts_image.height
         self.ts_rows = int(math.floor(self.ts_height / self.sprite_height))
         self.pngnum_min = refs.last_pngnum
+        if "sprite_layers" in tilesheet_data:
+            restore(self.ts_image, (self.sprite_width, self.sprite_height),
+                    self.pngnum_min, tilesheet_data["sprite_layers"], refs.shared)
         self.pngnum_max = refs.last_pngnum + self.ts_tiles_per_row * self.ts_rows - 1
         #print("\t{}x{}; {} rows; spans {} to {}".format(self.ts_width, self.ts_height,
         #                                                self.ts_rows, self.pngnum_min,
@@ -308,6 +316,7 @@ class PngRefs(object):
         self.default_height = 16
         self.last_pngnum = 0
         self.ts_data = {}
+        self.shared = {}
 
     def get_all_data(self, tileset_dirname, delete_pathname):
         self.tileset_pathname = tileset_dirname

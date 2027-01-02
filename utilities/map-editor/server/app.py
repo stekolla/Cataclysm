@@ -174,7 +174,10 @@ def create_app(root=None, *, render_port=None):
 
     @app.get("/api/atlas")
     def atlas(view: Literal["local", "overmap"], file: str):
-        return FileResponse(atlases.atlas(view, file), media_type="image/png")
+        content = atlases.atlas_content(view, file)
+        if isinstance(content, bytes):
+            return Response(content, media_type="image/png")
+        return FileResponse(content, media_type="image/png")
 
     @app.post("/api/validate")
     def validate(edit: MapEdit):

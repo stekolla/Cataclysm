@@ -155,6 +155,37 @@ drawing cardinal connections. The bits for south, east, west and north are 1, 2,
 The six canvas wall and flap definitions share the furniture WALL group so open and
 closed flaps join neighboring fabric. Terrain walls are evaluated separately.
 
+### Share artwork across runtime states
+
+The [local packer](../../scripts/dusk_local/composition.py) matches related views from
+[structures and furniture](../../scripts/dusk_local/built_variants.py) and
+[vegetation, vehicle parts and equipment](../../scripts/dusk_local/visual_variants.py).
+Group frames only when they share a form. Match each connection, facing and equipment
+layer separately. Keep an independent frame when the detail layer would replace more
+pixels than the base supplies. The generator writes `composition.csv` beside the
+candidate `packed/` directory. It lists the rendering path and base of each registered
+foreground. Inspect the independent variants when adding a new family.
+
+A sheet's `sprite_layers` lists triples of base index, destination index and local
+palette number. Indices use the ordinary global sprite numbering. A base can come
+from that sheet or an earlier sheet's exports. Bases must be independent. An empty
+palette preserves the base colors. Other palettes pair source and replacement RGB
+values for opaque pixels. Transparent detail pixels inherit the painted base, opaque
+magenta cuts a hole and other detail pixels replace the base including alpha. The
+packer keeps a standalone sprite if this representation cannot preserve the pixels.
+
+The [SDL compositor](../../src/sdl/sprite_layers.h) assembles each stable variant
+once while loading the tileset, before atlas deduplication, effects and lighting.
+The atlas caches the result in the normal sprite slot. Changing state selects a
+different cached frame. Keep visible contents, vehicle tint and other live overlays
+on their existing draw paths. Keep world position out of shared recipes.
+
+Use the [offline resolver](../../scripts/sprite_layers.py) before reading packed
+pixels for previews or exports. The generator checks every reconstructed sheet
+against the original RGBA data. Run the [Dusk checks](dusk-validation.md) and
+compare identical browser fixtures at two zooms. Measure startup and warm input
+latency separately. The lifecycle trace records loader work under `tileset.compose`.
+
 ### Natural surfaces and remembered edges
 
 The [ground material definitions](../../scripts/dusk_local/ground_materials.py)

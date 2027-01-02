@@ -1,7 +1,8 @@
 # Dusk appliance components
 
-The glass refrigerator and glass freezer share cabinet geometry. The artwork generator
-composes each view and power state at pack time. The game loads the resulting 32 × 32 frames.
+The glass refrigerator and glass freezer share cabinet geometry. The generator uses the authored views
+as pixel references. The [packer](composition.py) extracts shared bases, palette changes
+and detail layers. The game composes those variants into 32 × 32 frames during atlas loading.
 
 - The [front view generator](finish/interiors/generate.mjs) draws a shared housing and layers
   the chamber and shelves, glass reflections, handle, and indicator. Power changes the

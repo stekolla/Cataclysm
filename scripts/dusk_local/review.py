@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent))
 from cata_json import read_json
+from sprite_layers import restore
 from fixtures import EXERCISES
 
 
@@ -32,11 +33,15 @@ class Atlas:
         self.frames = {}
         self.loaded = {}
         offset = 0
+        shared = {}
         for sheet in read_json(path / "tile_config.json")["tiles-new"]:
             name = sheet["file"]
             w, h = sheet.get("sprite_width", 32), sheet.get("sprite_height", 32)
             with Image.open(path / name) as image:
                 cols, rows = image.width // w, image.height // h
+                if "sprite_layers" in sheet:
+                    self.loaded[name] = image.convert("RGBA")
+                    restore(self.loaded[name], (w, h), offset, sheet["sprite_layers"], shared)
             for i in range(cols * rows):
                 x, y = i % cols * w, i // cols * h
                 self.frames[offset + i] = name, (x, y, x + w, y + h)

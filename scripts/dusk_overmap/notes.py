@@ -5,6 +5,7 @@ from PIL import Image
 
 from inventory import ROOT, definitions, many
 from cata_json import read_json
+from sprite_layers import restore
 from tileset_missing_items import load_items, lookup, resolve_items
 
 
@@ -13,11 +14,14 @@ def note_sprites(work, folder, reserved):
     config = read_json(local / "tile_config.json")
     direct = {}
     sheets = {}
+    shared = {}
     start = 0
     for sheet in config["tiles-new"]:
         image = Image.open(local / sheet["file"]).convert("RGBA")
         width = sheet.get("sprite_width", 32)
         height = sheet.get("sprite_height", 32)
+        if "sprite_layers" in sheet:
+            restore(image, (width, height), start, sheet["sprite_layers"], shared)
         columns = image.width // width
         sheets[start] = image, columns, width, height
         for tile in sheet["tiles"]:

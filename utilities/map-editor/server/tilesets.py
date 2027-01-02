@@ -2,13 +2,20 @@
 
 import json
 import struct
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlencode
 
+from PIL import Image
+
+from .repository import ROOT  # makes the repository scripts importable
+from sprite_layers import restore
+
 
 class Tilesets:
-    def __init__(self, root):
+    def __init__(self, root=ROOT):
         self.configs = {}
+        self.composed_pngs = {}
         self.warnings = []
         gfx = root / "gfx"
         if not gfx.is_dir():
@@ -30,6 +37,10 @@ class Tilesets:
                 if not parts:
                     raise ValueError("Dusk has no atlas definitions.")
                 atlases = {}
+                composed = {}
+                shared = {}
+                offset = 0
+                tile_info = config["tile_info"][0]
                 for part in parts:
                     key = part["file"]
                     path = self._file(folder, key)
@@ -42,12 +53,28 @@ class Tilesets:
                     if len(header) != 24 or header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
                         raise ValueError(f"Invalid PNG header: {key}.")
                     width, height = struct.unpack(">II", header[16:])
+                    size = (
+                        part.get("sprite_width", tile_info["width"]),
+                        part.get("sprite_height", tile_info["height"]),
+                    )
+                    if min(size) <= 0:
+                        raise ValueError(f"Invalid sprite dimensions: {key}.")
+                    if layers := part.get("sprite_layers"):
+                        with Image.open(path) as packed:
+                            resolved = packed.convert("RGBA")
+                        restore(resolved, size, offset, layers, shared)
+                        if layers["variants"]:
+                            buffer = BytesIO()
+                            resolved.save(buffer, format="PNG")
+                            composed[key] = buffer.getvalue()
+                    offset += (width // size[0]) * (height // size[1])
                     atlases[key] = (path, {
                         "url": "/api/atlas?" + urlencode({"view": view, "file": key}),
                         "width": width, "height": height,
                     })
                 self.configs[view] = config, atlases
-            except (OSError, ValueError, KeyError, TypeError) as error:
+                self.composed_pngs[view] = composed
+            except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
                 self.warnings.append(f"Could not load Dusk {view} art: {error}")
 
     @staticmethod
@@ -73,3 +100,8 @@ class Tilesets:
         if path.resolve() != path:
             raise ValueError("The configured atlas changed; refresh the index.")
         return path
+
+    def atlas_content(self, view, file):
+        """Return display-ready PNG bytes or a directly usable atlas path."""
+        path = self.atlas(view, file)
+        return self.composed_pngs[view].get(file, path)
