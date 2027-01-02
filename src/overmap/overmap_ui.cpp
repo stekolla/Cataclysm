@@ -1521,13 +1521,6 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
                 } else {
                     confirm_msg = _("Travel to this point?");
                 }
-                const auto& local_weather = get_weather().weather_id;
-                if (local_weather->precip >= precip_class::medium
-                    && local_weather->sight_penalty > 1.0f
-                    && weather::can_observe_sky(player_character)) {
-                    confirm_msg = string_format(
-                        _("Visibility is poor here.  You may spot trouble late.\n%s"), confirm_msg);
-                }
                 if (query_yn(confirm_msg)) {
                     if (driving) {
                         player_character.assign_activity(std::make_unique<player_activity>(

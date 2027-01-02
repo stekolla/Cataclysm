@@ -64,7 +64,6 @@
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_part.h"
 #include "vehicle/vpart_position.h"
-#include "weather/weather_assessment.h"
 
 #include <algorithm>
 #include <array>
@@ -401,7 +400,6 @@ static auto construction_details(
                 && first.post_furniture == con->post_furniture;
         });
 
-    bool show_exposure = !blueprint && enough_light;
     for (size_t i = 0; i < options.size(); ++i) {
         const construction& con = *options[i];
         const auto* tile = construction_result(con);
@@ -448,12 +446,6 @@ static auto construction_details(
         const int adjusted_time = con.adjusted_time();
         const int base_time = to_moves<int>(con.time);
         add(string_format(_("Time: %s"), to_string(time_duration::from_turns(adjusted_time / 100))));
-        if (show_exposure && adjusted_time >= to_moves<int>(5_minutes) && materials_met
-            && who.meets_skill_requirements(con)) {
-            const auto exposure = weather::rain_exposure(who);
-            if (!exposure.empty()) { add(exposure); }
-            show_exposure = false;
-        }
         if (base_time > 0 && adjusted_time > 0) {
             const auto speed = static_cast<int>(std::round(100.0 * base_time / adjusted_time));
             if (speed != 100) { add(string_format(_("Construction speed: %d%%"), speed)); }

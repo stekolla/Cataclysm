@@ -15,6 +15,5 @@ struct assessment {
 };
 
 auto can_observe_sky(const avatar& observer) -> bool;
-auto rain_exposure(const avatar& observer) -> std::string;
 auto assess_local_weather(const avatar& observer) -> assessment;
 } // namespace weather

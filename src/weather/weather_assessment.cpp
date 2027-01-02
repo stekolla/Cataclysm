@@ -81,11 +81,7 @@ auto can_observe_sky(const avatar& observer) -> bool {
         && !is_sheltered(get_map(), observer.bub_pos());
 }
 
-auto rain_exposure(const avatar& observer) -> std::string {
-    if (!get_weather().weather_id->rains || observer.is_underwater()
-        || is_sheltered(get_map(), observer.bub_pos())) {
-        return {};
-    }
+static auto rain_exposure(const avatar& observer) -> std::string {
     if (observer.has_trait(trait_id("FEATHERS"))) { return _("Your feathers shed the rain."); }
     if (observer.primary_weapon().has_flag(flag_RAIN_PROTECT)) {
         return _("What you're holding keeps the rain off you.");

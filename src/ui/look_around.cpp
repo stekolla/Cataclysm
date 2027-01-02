@@ -54,7 +54,6 @@
 #include "units_probability.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vpart_position.h"
-#include "weather/weather.h"
 
 #include <algorithm>
 #include <iterator>
@@ -229,51 +228,23 @@ auto look_around::show(game& session, look_around_mode mode) -> std::optional<tr
     return result.position;
 }
 
-static auto tile_weather_hint(game& session, const tripoint_bub_ms& pos, const Creature* creature)
-    -> std::string {
+static auto rain_collector_problem(game& session, const tripoint_bub_ms& pos) -> std::string {
     auto& m = session.m;
     const auto& you = session.u;
     if (you.is_blind()) { return {}; }
     const auto& furniture = m.furn(pos).obj();
-    if (furniture.fluid_grid && furniture.fluid_grid->role == fluid_grid_role::rain_collector) {
-        return m.is_outside(pos)
-                 ? _("Rain needs room in a connected tank.")
-                 : _("The roof keeps rain off the collector.");
+    if (furniture.fluid_grid && furniture.fluid_grid->role == fluid_grid_role::rain_collector
+        && !m.is_outside(pos)) {
+        return _("The roof keeps rain off the collector.");
     }
     const trap& tr = m.tr_at(pos);
-    if (tr.is_funnel() && tr.can_see(pos, you)) {
-        if (!m.could_see_items(pos, you)) { return _("Rain needs a container here."); }
+    if (tr.is_funnel() && tr.can_see(pos, you) && m.could_see_items(pos, you)) {
         units::volume capacity = 0_ml;
         for (const auto& obj : m.i_at(pos)) {
-            if (obj->is_funnel_container(capacity)) { return _("Ready to catch rain."); }
+            if (obj->is_funnel_container(capacity)) { return {}; }
         }
         return _("Place an empty bucket here to catch rain.");
     }
-    if (pos.z() < 0 || !m.passable(pos)) { return {}; }
-    const auto& current = get_weather();
-    const auto& id = current.weather_id;
-    if (weather::is_sheltered(m, pos)) {
-        if (!weather::is_sheltered(m, you.bub_pos()) && (id->rains || current.windspeed > 0)) {
-            return _("Sheltered from rain and wind.");
-        }
-        return {};
-    }
-    if (creature && creature != &you && you.sees(*creature) && id->sound_attn > 0) {
-        return _("The weather masks quiet sounds on both sides.");
-    }
-    if (current.windspeed > 0) {
-        const auto abs = bub_to_abs(pos);
-        const auto& terrain =
-            get_overmapbuffer(you.get_dimension()).ter(project_to<coords::omt>(abs));
-        const auto wind =
-            get_local_windpower(current.windspeed, terrain, abs, current.winddirection);
-        if (wind < current.windspeed) {
-            return id->rains ? _("Less wind here, but rain still reaches you.")
-                             : _("Less wind here.");
-        }
-        if (wind > current.windspeed) { return _("The wind is stronger up here."); }
-    }
-    if (id->rains) { return _("Rain washes away scent here."); }
     return {};
 }
 
@@ -343,7 +314,7 @@ auto game::look_around_state::print_all_tile_info(
         }
     }
     if (visibility == VIS_CLEAR && line < last_line) {
-        const auto hint = tile_weather_hint(session, lp, creature);
+        const auto hint = rain_collector_problem(session, lp);
         if (hint.empty()) { return; }
         const auto rows = foldstring(hint, w_look.width() - column - 1);
         if (line + static_cast<int>(rows.size()) <= last_line) {
