@@ -30,7 +30,13 @@
       { "direction": "sw", "symbol": "b" },
       { "direction": "vertical", "symbol": "j" },
       { "direction": "vertical_left", "symbol": "j" },
-      { "direction": "vertical_right", "symbol": "j" }
+      { "direction": "vertical_right", "symbol": "j" },
+      { "direction": "medical_emblem_left", "symbol": "j" },
+      { "direction": "medical_emblem_right", "symbol": "j" },
+      { "direction": "striped_shutter_left", "symbol": "j" },
+      { "direction": "striped_shutter_right", "symbol": "j" },
+      { "direction": "ribbed_right", "symbol": "j" },
+      { "direction": "ribbed_left", "symbol": "j" }
     ]
   },
   {
@@ -112,7 +118,30 @@
       { "direction": "vertical_2_left", "symbol": "H" },
       { "direction": "vertical_2_right", "symbol": "H" },
       { "direction": "vertical_T_right", "symbol": "[" },
-      { "direction": "vertical_T_left", "symbol": "]" }
+      { "direction": "vertical_T_left", "symbol": "]" },
+      { "direction": "bar_grille", "symbol": "T" },
+      { "direction": "slat_grille", "symbol": "T" },
+      { "direction": "low_profile", "symbol": "T" },
+      { "direction": "low_profile_nw", "symbol": "y" },
+      { "direction": "low_profile_ne", "symbol": "u" },
+      { "direction": "smooth_front", "symbol": "T" },
+      { "direction": "rear_pillar_left", "symbol": "j" },
+      { "direction": "rear_pillar_right", "symbol": "j" },
+      { "direction": "rear_fender_left", "symbol": "j" },
+      { "direction": "rear_fender_right", "symbol": "j" },
+      { "direction": "low_profile_cover", "symbol": "^" },
+      { "direction": "bar_grille_cover", "symbol": "^" },
+      { "direction": "bar_grille_wide", "symbol": "=" },
+      { "direction": "jet_nacelle", "symbol": "h" },
+      { "direction": "tail_boom", "symbol": "j" },
+      { "direction": "vented_nacelle", "symbol": "^" },
+      { "direction": "tail_fin_left", "symbol": "^" },
+      { "direction": "tail_fin_right", "symbol": "^" },
+      { "direction": "tail_hub", "symbol": "j" },
+      { "direction": "vented_hood", "symbol": "^" },
+      { "direction": "radiator_grille", "symbol": "T" },
+      { "direction": "boiler", "symbol": "^" },
+      { "direction": "grille_with_axle", "symbol": "T" }
     ]
   },
   {
@@ -169,7 +198,13 @@
       { "direction": "vertical_2_left", "symbol": "H" },
       { "direction": "vertical_2_right", "symbol": "H" },
       { "direction": "vertical_T_right", "symbol": "[" },
-      { "direction": "vertical_T_left", "symbol": "]" }
+      { "direction": "vertical_T_left", "symbol": "]" },
+      { "direction": "low_profile_nw", "symbol": "t" },
+      { "direction": "low_profile_ne", "symbol": "u" },
+      { "direction": "tail_boom", "symbol": "j" },
+      { "direction": "tail_fin_left", "symbol": "^" },
+      { "direction": "tail_fin_right", "symbol": "^" },
+      { "direction": "tail_hub", "symbol": "j" }
     ]
   },
   {
@@ -258,7 +293,9 @@
       { "direction": "vertical_2_left", "symbol": "H" },
       { "direction": "vertical_2_right", "symbol": "H" },
       { "direction": "vertical_T_right", "symbol": "[" },
-      { "direction": "vertical_T_left", "symbol": "]" }
+      { "direction": "vertical_T_left", "symbol": "]" },
+      { "direction": "low_profile", "symbol": "T" },
+      { "direction": "pointed_nose", "symbol": "^" }
     ]
   },
   {
@@ -317,7 +354,9 @@
       { "direction": "nw", "symbol": "y" },
       { "direction": "se", "symbol": "n" },
       { "direction": "sw", "symbol": "b" },
-      { "direction": "vertical", "symbol": "j" }
+      { "direction": "vertical", "symbol": "j" },
+      { "direction": "striped_shutter_left", "symbol": "j" },
+      { "direction": "striped_shutter_right", "symbol": "j" }
     ]
   },
   {
@@ -387,7 +426,14 @@
       { "direction": "se", "symbol": "n" },
       { "direction": "sw", "symbol": "b" },
       { "direction": "vertical", "symbol": "j" },
-      { "direction": "vertical_2", "symbol": "H" }
+      { "direction": "vertical_2", "symbol": "H" },
+      { "direction": "glacis", "symbol": "=" },
+      { "direction": "gun_mantlet", "symbol": "j" },
+      { "direction": "gun_tube", "symbol": "j" },
+      { "direction": "gun_muzzle", "symbol": "H" },
+      { "direction": "engine_deck", "symbol": "=" },
+      { "direction": "gun_muzzle_overhang", "symbol": "H" },
+      { "direction": "gun_brake", "symbol": "H" }
     ]
   },
   {
@@ -554,7 +600,10 @@
       { "direction": "vertical", "symbol": "j" },
       { "direction": "vertical_left", "symbol": "j" },
       { "direction": "vertical_right", "symbol": "j" },
-      { "direction": "vertical_2", "symbol": "H" }
+      { "direction": "vertical_2", "symbol": "H" },
+      { "direction": "low_profile", "symbol": "T" },
+      { "direction": "low_profile_nw", "symbol": "y" },
+      { "direction": "low_profile_ne", "symbol": "u" }
     ]
   }
 ]

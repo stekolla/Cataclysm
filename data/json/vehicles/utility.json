@@ -77,8 +77,8 @@
       { "x": 1, "y": 2, "parts": [ "hdframe_ne", "halfboard_vertical_right", "tread1" ] },
       { "x": 0, "y": 1, "parts": [ "hdframe_cross", "board_horizontal_front" ] },
       { "x": 0, "y": 2, "parts": [ "hdframe_vertical", "halfboard_vertical_right", "tread1" ] },
-      { "x": 1, "y": 1, "part": "hdframe_vertical" },
-      { "x": 2, "y": 1, "part": "hdframe_vertical" },
+      { "x": 1, "y": 1, "part": "hdframe_boom" },
+      { "x": 2, "y": 1, "part": "hdframe_boom_tip" },
       { "x": 3, "y": 1, "part": "rockwheel" },
       { "x": 0, "y": -1, "parts": [ "hdframe_vertical", "door_front_left", "tread1" ] },
       { "x": -1, "y": -1, "parts": [ "hdframe_vertical", "halfboard_vertical_left", "tread1" ] },
@@ -308,8 +308,8 @@
       { "x": 2, "y": 1, "parts": [ "hdframe_ne", "tread2", "directed_floodlight" ] },
       { "x": 3, "y": 1, "part": "ram_hardsteel" },
       { "x": 3, "y": -1, "part": "ram_hardsteel" },
-      { "x": 3, "y": 0, "part": "hdframe_vertical" },
-      { "x": 4, "y": 0, "part": "hdframe_vertical" },
+      { "x": 3, "y": 0, "part": "hdframe_boom" },
+      { "x": 4, "y": 0, "part": "hdframe_boom_tip" },
       { "x": 5, "y": 0, "part": "roadheader" }
     ],
     "items": [ { "x": 0, "y": 0, "chance": 80, "items": [ "hat_hard" ] } ]

@@ -7,10 +7,14 @@
     "blueprint": [ [ "<OO>" ] ],
     "color_palette": "wooden_standard",
     "parts": [
-      { "x": 0, "y": 0, "parts": [ "frame_wood_horizontal", "seat_wood_light", "hand_paddles", "boat_board" ] },
-      { "x": 1, "y": 0, "parts": [ "frame_wood_horizontal", "seat_wood_light", "hand_paddles", "boat_board" ] },
-      { "x": 2, "y": 0, "parts": [ "frame_wood_horizontal", "boat_board" ] },
-      { "x": -1, "y": 0, "parts": [ "frame_wood_horizontal", "boat_board" ] }
+      { "x": 0, "y": 0, "parts": [ "frame_wood_horizontal", "seat_wood_light_planked_bench", "hand_paddles", "boat_board" ] },
+      {
+        "x": 1,
+        "y": 0,
+        "parts": [ "frame_wood_horizontal", "seat_wood_light_planked_bench", "hand_paddles", "boat_board" ]
+      },
+      { "x": 2, "y": 0, "parts": [ "frame_wood_horizontal", "boat_board_planked_bow" ] },
+      { "x": -1, "y": 0, "parts": [ "frame_wood_horizontal", "boat_board_planked_stern" ] }
     ],
     "items": [  ]
   },
@@ -111,9 +115,9 @@
     "//design": { "description": "A small paddle craft with a low hull for exploring rivers and sheltered water." },
     "blueprint": [ [ "<O>" ] ],
     "parts": [
-      { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "seat", "hand_paddles", "plastic_boat_hull" ] },
-      { "x": 1, "y": 0, "parts": [ "xlframe_horizontal", "plastic_boat_hull" ] },
-      { "x": -1, "y": 0, "parts": [ "xlframe_horizontal", "plastic_boat_hull" ] }
+      { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "seat_recessed_cockpit", "hand_paddles", "plastic_boat_hull" ] },
+      { "x": 1, "y": 0, "parts": [ "xlframe_horizontal", "plastic_boat_hull_narrow_bow" ] },
+      { "x": -1, "y": 0, "parts": [ "xlframe_horizontal", "plastic_boat_hull_narrow_stern" ] }
     ],
     "items": [  ]
   },
@@ -124,9 +128,9 @@
     "//design": { "description": "A slender racing boat for competitive paddling on flat water." },
     "blueprint": [ [ "<O>" ] ],
     "parts": [
-      { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "seat", "hand_paddles", "carbonfiber_boat_hull" ] },
-      { "x": 1, "y": 0, "parts": [ "xlframe_horizontal", "carbonfiber_boat_hull" ] },
-      { "x": -1, "y": 0, "parts": [ "xlframe_horizontal", "carbonfiber_boat_hull" ] }
+      { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "seat_recessed_cockpit", "hand_paddles", "carbonfiber_boat_hull" ] },
+      { "x": 1, "y": 0, "parts": [ "xlframe_horizontal", "carbonfiber_boat_hull_narrow_bow" ] },
+      { "x": -1, "y": 0, "parts": [ "xlframe_horizontal", "carbonfiber_boat_hull_narrow_stern" ] }
     ],
     "items": [  ]
   },
@@ -137,14 +141,14 @@
     "//design": { "description": "A small kayak with a motor for cruising waterways without constant paddling." },
     "blueprint": [ [ "<O>" ] ],
     "parts": [
-      { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "seat", "hand_paddles", "carbonfiber_boat_hull" ] },
-      { "x": 1, "y": 0, "parts": [ "xlframe_horizontal", "carbonfiber_boat_hull" ] },
+      { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "seat_recessed_cockpit", "hand_paddles", "carbonfiber_boat_hull" ] },
+      { "x": 1, "y": 0, "parts": [ "xlframe_horizontal", "carbonfiber_boat_hull_narrow_bow" ] },
       {
         "x": -1,
         "y": 0,
         "parts": [
           "xlframe_horizontal",
-          "carbonfiber_boat_hull",
+          "carbonfiber_boat_hull_narrow_stern",
           "battery_motorbike",
           "engine_1cyl",
           "alternator_motorbike",
@@ -161,20 +165,20 @@
     "//design": { "description": "A personal watercraft ridden astride for fast recreation on lakes and coastal waters." },
     "blueprint": [ [ "<O#" ] ],
     "parts": [
-      { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "controls", "seat", "plastic_boat_hull" ] },
+      { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "controls", "seat_straddle", "plastic_boat_hull" ] },
       {
         "x": 1,
         "y": 0,
         "parts": [
           "xlframe_horizontal",
-          "plastic_boat_hull",
+          "plastic_boat_hull_raised_bow",
           "battery_motorbike",
           "engine_1cyl_large",
           "alternator_motorbike",
           { "part": "tank_small", "fuel": "gasoline" }
         ]
       },
-      { "x": -1, "y": 0, "parts": [ "xlframe_horizontal", "plastic_boat_hull", "trunk" ] }
+      { "x": -1, "y": 0, "parts": [ "xlframe_horizontal", "plastic_boat_hull", "trunk_tapered_stern" ] }
     ],
     "items": [ { "x": -1, "y": 0, "chance": 50, "items": [ "flotation_vest" ] } ]
   },
@@ -256,7 +260,7 @@
         "parts": [ "frame_cross", "aluminium_boat_hull", "seat", "seatbelt", "controls", "dashboard" ]
       },
       { "x": 1, "y": 0, "parts": [ "frame_cross", "aluminium_boat_hull", "windshield_horizontal_front" ] },
-      { "x": 2, "y": 0, "parts": [ "frame_vertical", "aluminium_boat_hull" ] },
+      { "x": 2, "y": 0, "parts": [ "frame_vertical", "aluminium_boat_hull_ribbed_bow" ] },
       { "x": -2, "y": 1, "parts": [ "frame_se", "aluminium_boat_hull" ] },
       { "x": -1, "y": 1, "parts": [ "frame_vertical", "aluminium_boat_hull" ] },
       { "x": 0, "y": 1, "parts": [ "frame_vertical", "aluminium_boat_hull" ] },

@@ -234,7 +234,8 @@
     "copy-from": "box_abstract",
     "id": "box",
     "symbol": "o",
-    "type": "vehicle_part"
+    "type": "vehicle_part",
+    "shapes": [ { "direction": "panniers", "symbol": "o", "looks_like": "f_crate_o" } ]
   },
   {
     "copy-from": "box_abstract",
@@ -324,7 +325,12 @@
     "id": "trunk",
     "name": { "str": "trunk" },
     "description": "A large, enclosed cargo space that you can walk over.",
-    "flags": [ "CARGO", "LOCKABLE_CARGO", "COVERED", "BOARDABLE" ]
+    "flags": [ "CARGO", "LOCKABLE_CARGO", "COVERED", "BOARDABLE" ],
+    "shapes": [
+      { "direction": "ribbed_floor", "looks_like": "trunk" },
+      { "direction": "tailgate", "looks_like": "trunk" },
+      { "direction": "tapered_stern", "symbol": "H", "looks_like": "f_locker" }
+    ]
   },
   {
     "copy-from": "trunk",
@@ -429,7 +435,8 @@
       { "item": "steel_lump", "count": [ 6, 8 ] },
       { "item": "steel_chunk", "count": [ 6, 8 ] },
       { "item": "scrap", "count": [ 6, 8 ] }
-    ]
+    ],
+    "shapes": [ { "direction": "ribbed_floor", "looks_like": "cargo_space" } ]
   },
   {
     "copy-from": "cargo_space",

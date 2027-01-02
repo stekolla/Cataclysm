@@ -193,7 +193,8 @@
     },
     "delete": { "flags": [ "BELTABLE" ] },
     "breaks_into": [ { "item": "splinter", "count": [ 3, 5 ] }, { "item": "string_36", "count": [ 10, 15 ] } ],
-    "damage_reduction": { "all": 6 }
+    "damage_reduction": { "all": 6 },
+    "shapes": [ { "direction": "planked_bench", "symbol": "#", "looks_like": "seat_wood" } ]
   },
   {
     "type": "vehicle_part",
@@ -253,7 +254,11 @@
     "copy-from": "seat_abstract",
     "id": "seat",
     "symbol": "#",
-    "type": "vehicle_part"
+    "type": "vehicle_part",
+    "shapes": [
+      { "direction": "recessed_cockpit", "symbol": "#", "looks_like": "reclining_seat" },
+      { "direction": "straddle", "symbol": "#", "looks_like": "reclining_seat" }
+    ]
   },
   {
     "copy-from": "seat_leather_abstract",
@@ -289,7 +294,11 @@
     "copy-from": "saddle_abstract",
     "id": "saddle_motor",
     "symbol": "#",
-    "type": "vehicle_part"
+    "type": "vehicle_part",
+    "shapes": [
+      { "direction": "with_tank", "symbol": "#", "looks_like": "seat" },
+      { "direction": "step_through", "symbol": "#", "looks_like": "seat" }
+    ]
   },
   {
     "copy-from": "folding_seat_abstract",

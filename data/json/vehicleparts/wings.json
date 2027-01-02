@@ -61,7 +61,9 @@
     "shapes": [
       { "direction": "left", "symbol": "y" },
       { "direction": "right", "symbol": "u" },
-      { "direction": "horizontal", "symbol": "h" }
+      { "direction": "horizontal", "symbol": "h" },
+      { "direction": "swept_left", "symbol": "y" },
+      { "direction": "swept_right", "symbol": "u" }
     ]
   },
   {
@@ -74,7 +76,9 @@
     "shapes": [
       { "direction": "left", "symbol": "y" },
       { "direction": "right", "symbol": "u" },
-      { "direction": "horizontal", "symbol": "h" }
+      { "direction": "horizontal", "symbol": "h" },
+      { "direction": "swept_left", "symbol": "y" },
+      { "direction": "swept_right", "symbol": "u" }
     ]
   },
   {
@@ -168,7 +172,8 @@
     "shapes": [
       { "direction": "left", "symbol": "y" },
       { "direction": "right", "symbol": "u" },
-      { "direction": "horizontal", "symbol": "h" }
+      { "direction": "horizontal", "symbol": "h" },
+      { "direction": "swept_left", "symbol": "y" }
     ]
   },
   {
@@ -200,7 +205,9 @@
     "shapes": [
       { "direction": "left", "symbol": "y" },
       { "direction": "right", "symbol": "u" },
-      { "direction": "horizontal", "symbol": "h" }
+      { "direction": "horizontal", "symbol": "h" },
+      { "direction": "swept_left", "symbol": "y" },
+      { "direction": "swept_right", "symbol": "u" }
     ]
   },
   {
@@ -214,7 +221,9 @@
     "shapes": [
       { "direction": "left", "symbol": "y" },
       { "direction": "right", "symbol": "u" },
-      { "direction": "horizontal", "symbol": "h" }
+      { "direction": "horizontal", "symbol": "h" },
+      { "direction": "swept_left", "symbol": "y" },
+      { "direction": "swept_right", "symbol": "u" }
     ]
   },
   {

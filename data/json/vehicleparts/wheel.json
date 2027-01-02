@@ -645,7 +645,13 @@
     "item": "wheel_wide_or",
     "wheel_type": "off-road",
     "contact_area": 320,
-    "damage_reduction": { "bash": 20, "cut": 15, "stab": 10 }
+    "damage_reduction": { "bash": 20, "cut": 15, "stab": 10 },
+    "shapes": [
+      { "direction": "small_front_left", "symbol": "O", "looks_like": "wheel" },
+      { "direction": "small_front_right", "symbol": "O", "looks_like": "wheel" },
+      { "direction": "large_rear_left", "symbol": "O", "looks_like": "wheel" },
+      { "direction": "large_rear_right", "symbol": "O", "looks_like": "wheel" }
+    ]
   },
   {
     "id": "wheel_wood",

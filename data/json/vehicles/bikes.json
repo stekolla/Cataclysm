@@ -62,7 +62,7 @@
         "parts": [
           "frame_vertical",
           { "part": "tank_small", "fuel": "gasoline" },
-          "saddle_motor",
+          "saddle_motor_with_tank",
           "controls",
           "battery_motorbike_small",
           "engine_1cyl_large",
@@ -92,7 +92,7 @@
           { "part": "tank_small", "fuel": "gasoline" },
           "horn_car",
           "controls",
-          "saddle_motor",
+          "saddle_motor_with_tank",
           "controls_electronic",
           "battery_motorbike_small",
           "engine_1cyl_large",
@@ -109,14 +109,14 @@
     "//design": { "description": "A road motorbike with a saddle and handlebars for a rider." },
     "blueprint": [ "o#>o" ],
     "parts": [
-      { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "saddle_motor", "motorcycle_kickstand" ] },
+      { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "saddle_motor_with_tank", "motorcycle_kickstand" ] },
       { "x": 1, "y": 0, "parts": [ "frame_handle", { "part": "tank_small", "fuel": "gasoline" } ] },
       { "x": -1, "y": 0, "parts": [ "frame_vertical", "wheel_mount_light", "wheel_motorbike_rear" ] },
       { "x": 2, "y": 0, "parts": [ "frame_vertical", "wheel_mount_light_steerable", "wheel_motorbike" ] },
       { "x": 0, "y": 0, "parts": [ "controls", "controls_electronic", "vehicle_alarm" ] },
       { "x": 0, "y": 0, "parts": [ "horn_car", "engine_vtwin", "alternator_motorbike" ] },
       { "x": 1, "y": 0, "parts": [ "headlight", "battery_motorbike" ] },
-      { "x": -1, "y": 0, "parts": [ "muffler", "box" ] }
+      { "x": -1, "y": 0, "parts": [ "muffler", "box_panniers" ] }
     ]
   },
   {
@@ -126,7 +126,7 @@
     "//design": { "description": "An unfinished motorbike with wheels, a fuel tank and a saddle but no engine." },
     "blueprint": [ "o#>o" ],
     "parts": [
-      { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "saddle_motor" ] },
+      { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "saddle_motor_with_tank" ] },
       { "x": 1, "y": 0, "parts": [ "frame_handle", { "part": "tank_small", "fuel": "gasoline" } ] },
       { "x": -1, "y": 0, "parts": [ "frame_vertical", "wheel_mount_light", "wheel_motorbike_rear" ] },
       { "x": 2, "y": 0, "parts": [ "frame_vertical", "wheel_mount_light_steerable", "wheel_motorbike" ] }
@@ -142,14 +142,14 @@
       [ " #> " ]
     ],
     "parts": [
-      { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "saddle_motor" ] },
+      { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "saddle_motor_with_tank" ] },
       { "x": 1, "y": 0, "parts": [ "frame_handle", { "part": "tank_small", "fuel": "gasoline" } ] },
       { "x": -1, "y": 0, "parts": [ "frame_vertical", "wheel_mount_light", "wheel_motorbike_rear" ] },
       { "x": 2, "y": 0, "parts": [ "frame_vertical", "wheel_mount_light_steerable", "wheel_motorbike" ] },
       { "x": 0, "y": 0, "parts": [ "controls", "controls_electronic", "vehicle_alarm" ] },
       { "x": 0, "y": 0, "parts": [ "horn_car", "engine_vtwin", "alternator_motorbike" ] },
       { "x": 1, "y": 0, "parts": [ "headlight", "battery_motorbike" ] },
-      { "x": -1, "y": 0, "parts": [ "muffler", "box" ] },
+      { "x": -1, "y": 0, "parts": [ "muffler", "box_panniers" ] },
       { "x": 0, "y": 1, "parts": [ "frame_cross", "wheel_mount_light", "wheel_motorbike", "seat" ] },
       { "x": 1, "y": 1, "parts": [ "frame_handle", "box" ] }
     ],
@@ -208,7 +208,11 @@
     "//design": { "description": "A small gasoline motor scooter for short trips in city traffic." },
     "blueprint": [ "o>o" ],
     "parts": [
-      { "x": 0, "y": 0, "parts": [ "frame_handle", "headlight", "saddle_motor", "controls", "controls_electronic" ] },
+      {
+        "x": 0,
+        "y": 0,
+        "parts": [ "frame_handle", "headlight", "saddle_motor_step_through", "controls", "controls_electronic" ]
+      },
       { "x": 0, "y": 0, "parts": [ "horn_car", "motorcycle_kickstand", "engine_1cyl", "alternator_motorbike" ] },
       { "x": 0, "y": 0, "parts": [ "battery_motorbike", { "part": "tank_small", "fuel": "gasoline" } ] },
       { "x": 1, "y": 0, "parts": [ "xlframe_vertical", "wheel_mount_light_steerable", "wheel_small" ] },
@@ -229,7 +233,7 @@
         "parts": [
           "frame_handle",
           "headlight",
-          "saddle_motor",
+          "saddle_motor_step_through",
           "controls",
           "controls_electronic",
           "horn_car",
@@ -249,7 +253,7 @@
     "//design": { "description": "A high-performance sport motorcycle built for speed on paved roads and racing circuits." },
     "blueprint": [ "o#>o" ],
     "parts": [
-      { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "saddle_motor", "motorcycle_kickstand" ] },
+      { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "saddle_motor_with_tank", "motorcycle_kickstand" ] },
       { "x": 1, "y": 0, "parts": [ "frame_handle", { "part": "tank_small", "fuel": "gasoline" } ] },
       { "x": -1, "y": 0, "parts": [ "frame_vertical", "wheel_mount_light", "wheel_motorbike_rear" ] },
       { "x": 2, "y": 0, "parts": [ "frame_vertical", "wheel_mount_light_steerable", "wheel_motorbike" ] },

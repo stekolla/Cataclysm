@@ -1041,18 +1041,18 @@
     "//design": { "description": "A modern stealth fighter jet for strike missions from a military airbase." },
     "blueprint": [
       "  |&       ",
-      "! {|!      ",
+      "! {|c      ",
       "{a=G=BB147 ",
       " TEFF--2S8>",
       "{b=G=BB369 ",
-      "# {|#      ",
+      "# {|d      ",
       "  |(       "
     ],
     "color_palette": "military_fighter",
     "blueprint_origin": { "x": 8, "y": 3 },
     "palette": {
       "-": [ "xlframe_vertical", "carbon_halfboard_vertical" ],
-      ">": [ "xlframe_vertical", "carbon_halfboard_cover" ],
+      ">": [ "xlframe_vertical", "carbon_halfboard_pointed_nose" ],
       "=": [ "xlframe_vertical", "carbon_halfboard_horizontal", "wing_carbon_horizontal" ],
       "B": [ "xlframe_vertical", "trunk_carbon", "bomber controls" ],
       "F": [
@@ -1106,11 +1106,13 @@
       "|": [ "wing_carbon_external_horizontal" ],
       "{": [ "lit_wing_carbon_external_horizontal" ],
       "!": [ "wing_carbon_external_left" ],
-      "&": [ "lit_wing_carbon_external_left" ],
+      "&": [ "lit_wing_carbon_external_swept_left" ],
       "#": [ "wing_carbon_external_right" ],
-      "(": [ "lit_wing_carbon_external_right" ],
+      "(": [ "lit_wing_carbon_external_swept_right" ],
       "a": [ "xlframe_vertical", "carbon_halfboard_vertical_left" ],
-      "b": [ "xlframe_vertical", "carbon_halfboard_vertical_right" ]
+      "b": [ "xlframe_vertical", "carbon_halfboard_vertical_right" ],
+      "c": [ "wing_carbon_external_swept_left" ],
+      "d": [ "wing_carbon_external_swept_right" ]
     },
     "items": [
       { "x": 0, "y": 0, "chance": 100, "item_groups": [ "pilot_bail_kit" ] },
@@ -1128,18 +1130,18 @@
     "//design": { "description": "A military jump jet designed for short takeoffs and vertical landings." },
     "blueprint": [
       "  |&       ",
-      "  |b!      ",
+      "  |bd      ",
       "! |B=aa147 ",
       "|-=FGET2S8>",
       "# |B=cc369 ",
-      "  |b#      ",
+      "  |be      ",
       "  |(       "
     ],
     "color_palette": "military_fighter",
     "blueprint_origin": { "x": 8, "y": 3 },
     "palette": {
       "-": [ "xlframe_vertical", "carbon_halfboard_vertical" ],
-      ">": [ "xlframe_vertical", "carbon_halfboard_cover" ],
+      ">": [ "xlframe_vertical", "carbon_halfboard_pointed_nose" ],
       "=": [ "xlframe_vertical", "carbon_halfboard_horizontal", "wing_carbon_horizontal" ],
       "B": [ "xlframe_vertical", "trunk_carbon", "bomber controls", "wing_carbon_horizontal" ],
       "b": [ "xlframe_vertical", "trunk_carbon", "bomber controls", "wheel_mount_light", "wheel_small", "wing_carbon_horizontal" ],
@@ -1192,11 +1194,13 @@
       "9": [ "xlframe_ne", "windshield_ne" ],
       "|": [ "wing_carbon_external_horizontal" ],
       "!": [ "wing_carbon_external_left" ],
-      "&": [ "lit_wing_carbon_external_left" ],
+      "&": [ "lit_wing_carbon_external_swept_left" ],
       "#": [ "wing_carbon_external_right" ],
-      "(": [ "lit_wing_carbon_external_right" ],
+      "(": [ "lit_wing_carbon_external_swept_right" ],
       "a": [ "xlframe_vertical", "carbon_halfboard_vertical_left" ],
-      "c": [ "xlframe_vertical", "carbon_halfboard_vertical_right" ]
+      "c": [ "xlframe_vertical", "carbon_halfboard_vertical_right" ],
+      "d": [ "wing_carbon_external_swept_left" ],
+      "e": [ "wing_carbon_external_swept_right" ]
     },
     "items": [
       { "x": 0, "y": 0, "chance": 100, "item_groups": [ "pilot_bail_kit" ] },
@@ -1296,7 +1300,7 @@
         ]
       },
       { "x": 1, "y": 0, "parts": [ "xlframe_vertical", "windshield_horizontal_front" ] },
-      { "x": 2, "y": 0, "parts": [ "xlframe_vertical", "carbon_halfboard_cover" ] },
+      { "x": 2, "y": 0, "parts": [ "xlframe_vertical", "carbon_halfboard_pointed_nose" ] },
       { "x": -6, "y": 1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical", "wing_carbon_horizontal" ] },
       {
         "x": -5,
@@ -1386,12 +1390,12 @@
       { "x": -7, "y": -5, "part": "wing_carbon_external_horizontal" },
       { "x": -7, "y": -4, "part": "wing_carbon_external_horizontal" },
       { "x": -6, "y": -3, "part": "wing_carbon_external_horizontal" },
-      { "x": -5, "y": -4, "part": "wing_carbon_external_left" },
-      { "x": -6, "y": -5, "part": "lit_wing_carbon_external_left" },
+      { "x": -5, "y": -4, "part": "wing_carbon_external_swept_left" },
+      { "x": -6, "y": -5, "part": "lit_wing_carbon_external_swept_left" },
       { "x": -7, "y": -3, "part": "lit_wing_carbon_external_horizontal" },
-      { "x": -5, "y": 4, "part": "wing_carbon_external_right" },
+      { "x": -5, "y": 4, "part": "wing_carbon_external_swept_right" },
       { "x": -7, "y": 3, "part": "lit_wing_carbon_external_horizontal" },
-      { "x": -6, "y": 5, "part": "lit_wing_carbon_external_right" },
+      { "x": -6, "y": 5, "part": "lit_wing_carbon_external_swept_right" },
       { "x": -6, "y": 3, "part": "wing_carbon_external_horizontal" },
       { "x": -8, "y": 0, "parts": [ "xlframe_cover", "carbon_halfboard_horizontal_rear" ] },
       { "x": -7, "y": 0, "parts": [ "xlframe_vertical", "wing_carbon_horizontal", "carbon_halfboard_vertical" ] }
@@ -1416,11 +1420,11 @@
     "//design": { "description": "The wreckage of a crashed stealth fighter, with remnants of its military airframe." },
     "parts": [
       { "x": -6, "y": -3, "part": "wing_carbon_external_horizontal" },
-      { "x": -5, "y": -3, "part": "lit_wing_carbon_external_left" },
+      { "x": -5, "y": -3, "part": "lit_wing_carbon_external_swept_left" },
       { "x": -8, "y": -2, "part": "wing_carbon_external_left" },
       { "x": -6, "y": -2, "part": "lit_wing_carbon_external_horizontal" },
       { "x": -5, "y": -2, "part": "wing_carbon_external_horizontal" },
-      { "x": -4, "y": -2, "part": "wing_carbon_external_left" },
+      { "x": -4, "y": -2, "part": "wing_carbon_external_swept_left" },
       { "x": -8, "y": -1, "part": "lit_wing_carbon_external_horizontal" },
       { "x": -7, "y": -1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical_left" ] },
       { "x": -6, "y": -1, "parts": [ "xlframe_vertical", "carbon_halfboard_horizontal", "wing_carbon_horizontal" ] },
@@ -1513,7 +1517,7 @@
       { "x": 0, "y": 1, "part": "xlframe_vertical" },
       { "x": -8, "y": 2, "part": "wing_carbon_external_right" },
       { "x": -6, "y": 2, "part": "lit_wing_carbon_external_horizontal" },
-      { "x": -5, "y": 2, "part": "wing_carbon_external_horizontal" }
+      { "x": -5, "y": 2, "part": "wing_carbon_external_swept_right" }
     ],
     "items": [
       { "x": 0, "y": 0, "chance": 100, "item_groups": [ "pilot_bail_kit" ] },
@@ -1598,7 +1602,7 @@
         ]
       },
       { "x": 1, "y": 0, "parts": [ "xlframe_vertical", "windshield_horizontal_front" ] },
-      { "x": 2, "y": 0, "parts": [ "xlframe_vertical", "carbon_halfboard_cover" ] },
+      { "x": 2, "y": 0, "parts": [ "xlframe_vertical", "carbon_halfboard_pointed_nose" ] },
       { "x": -8, "y": 1, "part": "wing_carbon_external_right" },
       { "x": -6, "y": 1, "part": "wing_carbon_external_horizontal" },
       {
@@ -1618,9 +1622,9 @@
         "y": 2,
         "parts": [ "xlframe_vertical", "trunk_carbon", "bomber controls", "wheel_mount_light", "wheel_small", "wing_carbon_horizontal" ]
       },
-      { "x": -4, "y": 2, "part": "wing_carbon_external_right" },
+      { "x": -4, "y": 2, "part": "wing_carbon_external_swept_right" },
       { "x": -6, "y": 3, "part": "wing_carbon_external_horizontal" },
-      { "x": -5, "y": 3, "part": "lit_wing_carbon_external_right" }
+      { "x": -5, "y": 3, "part": "lit_wing_carbon_external_swept_right" }
     ],
     "items": [
       { "x": 0, "y": 0, "chance": 100, "item_groups": [ "pilot_bail_kit" ] },
@@ -1754,7 +1758,7 @@
       {
         "x": -4,
         "y": -2,
-        "parts": [ "xlframe_vertical_2", "wing_carbon_horizontal", "carbon_halfboard_vertical_2_left" ]
+        "parts": [ "xlframe_vertical_2", "wing_carbon_swept_left", "carbon_halfboard_vertical_2_left" ]
       },
       {
         "x": -5,
@@ -1810,27 +1814,27 @@
     "name": "Passenger Jet",
     "//design": { "description": "A compact private passenger jet for business flights from a regional airport." },
     "blueprint": [
-      "      Bf               ",
-      "      BBf              ",
-      "      BBBf             ",
-      "       BBBf            ",
+      "      Br               ",
+      "      BBr              ",
+      "      BBBr             ",
+      "       BBBr            ",
       "        BBBf           ",
       "         BBEi          ",
-      "          BBBf         ",
+      "          BBBr         ",
       "          BBBBf        ",
-      " Bf    eojojojoohgjka  ",
+      " Br    eojojojoohgjka  ",
       "BBBBfeRMdNNNNNPcTMbGkKa",
       "IIIZZYXWTVTVTVTTTUTSlKK",
       "BBBBAJRMQNNNNNPONMLGmKF",
-      " BA    JpnpnpnpppHnmF  ",
+      " Bq    JpnpnpnpppHnmF  ",
       "          BBBBA        ",
-      "          BBBA         ",
+      "          BBBq         ",
       "         BBEC          ",
       "        BBBA           ",
-      "       BBBA            ",
-      "      BBBA             ",
-      "      BBA              ",
-      "      BA               "
+      "       BBBq            ",
+      "      BBBq             ",
+      "      BBq              ",
+      "      Bq               "
     ],
     "color_palette": "aircraft_commercial",
     "blueprint_origin": { "x": 17, "y": 10 },
@@ -1838,7 +1842,7 @@
       "A": [ "wing_metal_external_right" ],
       "B": [ "wing_metal_external_horizontal" ],
       "C": [ "xlframe_horizontal", "halfboard_vertical", "wheel_small" ],
-      "E": [ "xlframe_vertical", "propeller_metal", "halfboard_horizontal", "battery_car", "engine_turbine_small" ],
+      "E": [ "xlframe_vertical", "propeller_metal", "halfboard_jet_nacelle", "battery_car", "engine_turbine_small" ],
       "F": [ "xlframe_vertical", "halfboard_ne", "roof" ],
       "G": [ "xlframe_vertical", "windshield", "roof" ],
       "H": [ "xlframe_vertical", "board_ne", "roof" ],
@@ -1875,7 +1879,9 @@
       "m": [ "xlframe_vertical", "windshield_ne", "roof" ],
       "n": [ "xlframe_vertical", "windshield_vertical_right", "roof" ],
       "o": [ "xlframe_vertical", "board_vertical_left", "roof" ],
-      "p": [ "xlframe_vertical", "board_vertical_right", "roof" ]
+      "p": [ "xlframe_vertical", "board_vertical_right", "roof" ],
+      "q": [ "wing_metal_external_swept_right" ],
+      "r": [ "wing_metal_external_swept_left" ]
     }
   },
   {
@@ -1896,7 +1902,7 @@
       "                   AAAAAAu               ",
       "                   AAAAAAA               ",
       "wAu                 AAADrDD              ",
-      "AAAu                AAAAAAA              ",
+      "AAAu                AAAAAAx              ",
       "AAAA                AAAAAAAu             ",
       " AAAu                AAAAAAA             ",
       " AAAA                AAAAAAAu            ",
@@ -1912,7 +1918,7 @@
       " AAAA                AAAAAAAv            ",
       " AAAv                AAAAAAA             ",
       "AAAA                AAAAAAAv             ",
-      "AAAv                AAAAAAA              ",
+      "AAAv                AAAAAA#              ",
       "wAv                 AAADrDD              ",
       "                   AAAAAAA               ",
       "                   AAAAAAv               ",
@@ -1985,7 +1991,7 @@
       "q": [ "xlframe_vertical", "hatch", "roof" ],
       "r": [
         "xlframe_vertical",
-        "halfboard_horizontal",
+        "halfboard_jet_nacelle",
         "engine_turbine_medium",
         "propeller_metal",
         "muffler",
@@ -1993,8 +1999,8 @@
       ],
       "s": [ "xlframe_vertical", "halfboard_horizontal" ],
       "t": [ "xlframe_vertical", "halfboard_vertical", "engine_turbine_medium", "propeller_metal", "muffler", "alternator_truck" ],
-      "u": [ "lit_wing_metal_external_left" ],
-      "v": [ "lit_wing_metal_external_right" ],
+      "u": [ "lit_wing_metal_external_swept_left" ],
+      "v": [ "lit_wing_metal_external_swept_right" ],
       "w": [ "lit_wing_metal_external_horizontal" ],
       "!": [ "xlframe_vertical", "halfboard_vertical_left", "roof" ],
       "y": [ "xlframe_vertical", "board_vertical_right", "roof" ],
@@ -2003,7 +2009,9 @@
       "5": [ "xlframe_vertical", "windshield_ne", "roof" ],
       "6": [ "xlframe_vertical", "windshield_vertical_right", "roof" ],
       "7": [ "xlframe_vertical", "board_vertical_right", "hatch", "roof" ],
-      "8": [ "xlframe_vertical", "halfboard_vertical_right", "roof" ]
+      "8": [ "xlframe_vertical", "halfboard_vertical_right", "roof" ],
+      "x": [ "wing_metal_external_swept_left" ],
+      "#": [ "wing_metal_external_swept_right" ]
     },
     "color_palette": "aircraft_commercial",
     "items": [
@@ -2088,7 +2096,7 @@
       "                   AAAAAAu               ",
       "                   AAAAAAA               ",
       "wAu                 AAADrDD              ",
-      "AAAu                AAAAAAA              ",
+      "AAAu                AAAAAAx              ",
       "AAAA                AAAAAAAu             ",
       " AAAu                AAAAAAA             ",
       " AAAA                AAAAAAAu            ",
@@ -2104,7 +2112,7 @@
       " AAAA                AAAAAAAv            ",
       " AAAv                AAAAAAA             ",
       "AAAA                AAAAAAAv             ",
-      "AAAv                AAAAAAA              ",
+      "AAAv                AAAAAA8              ",
       "wAv                 AAADrDD              ",
       "                   AAAAAAA               ",
       "                   AAAAAAv               ",
@@ -2177,7 +2185,7 @@
       "q": [ "xlframe_vertical", "hatch", "roof" ],
       "r": [
         "xlframe_vertical",
-        "halfboard_horizontal",
+        "halfboard_jet_nacelle",
         "engine_turbine_medium",
         "propeller_metal",
         "muffler",
@@ -2185,8 +2193,8 @@
       ],
       "s": [ "xlframe_vertical", "halfboard_horizontal" ],
       "t": [ "xlframe_vertical", "halfboard_vertical", "engine_turbine_medium", "propeller_metal", "muffler", "alternator_truck" ],
-      "u": [ "lit_wing_metal_external_left" ],
-      "v": [ "lit_wing_metal_external_right" ],
+      "u": [ "lit_wing_metal_external_swept_left" ],
+      "v": [ "lit_wing_metal_external_swept_right" ],
       "w": [ "lit_wing_metal_external_horizontal" ],
       "!": [ "xlframe_vertical", "halfboard_vertical_left", "roof" ],
       "y": [ "xlframe_vertical", "board_vertical_right", "roof" ],
@@ -2194,7 +2202,9 @@
       "0": [ "xlframe_vertical", "windshield_nw", "roof" ],
       "5": [ "xlframe_vertical", "windshield_ne", "roof" ],
       "6": [ "xlframe_vertical", "windshield_vertical_right", "roof" ],
-      "7": [ "xlframe_vertical", "halfboard_vertical_right", "roof" ]
+      "7": [ "xlframe_vertical", "halfboard_vertical_right", "roof" ],
+      "x": [ "wing_metal_external_swept_left" ],
+      "8": [ "wing_metal_external_swept_right" ]
     },
     "color_palette": "aircraft_commercial"
   },
@@ -2320,7 +2330,7 @@
           "laser_designator_part"
         ]
       },
-      { "x": 3, "y": 0, "parts": [ "xlframe_vertical", "carbon_halfboard_cover" ] },
+      { "x": 3, "y": 0, "parts": [ "xlframe_vertical", "carbon_halfboard_pointed_nose" ] },
       { "x": -3, "y": -2, "part": "wing_carbon_external_left" },
       { "x": -3, "y": 2, "part": "wing_carbon_external_right" },
       { "x": -4, "y": 2, "part": "wing_carbon_external_horizontal" },

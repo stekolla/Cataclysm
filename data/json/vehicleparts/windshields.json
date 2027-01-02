@@ -93,7 +93,10 @@
       { "direction": "vertical_right", "symbol": "H" },
       { "direction": "horizontal_front", "symbol": "T" },
       { "direction": "horizontal_front_edge", "symbol": "^" },
-      { "direction": "horizontal_rear", "symbol": "B" }
+      { "direction": "horizontal_rear", "symbol": "B" },
+      { "direction": "split_pane_right", "symbol": "H", "looks_like": "windshield" },
+      { "direction": "split_pane_left", "symbol": "j", "looks_like": "windshield" },
+      { "direction": "framed_front", "symbol": "T", "looks_like": "windshield" }
     ]
   },
   {
@@ -131,7 +134,9 @@
       { "direction": "vertical_left", "symbol": "[" },
       { "direction": "vertical_right", "symbol": "]" },
       { "direction": "horizontal_front", "symbol": "h" },
-      { "direction": "horizontal_rear_edge", "symbol": "B" }
+      { "direction": "horizontal_rear_edge", "symbol": "B" },
+      { "direction": "barred_right", "symbol": "]", "looks_like": "reinforced_windshield" },
+      { "direction": "barred_left", "symbol": "[", "looks_like": "reinforced_windshield" }
     ]
   }
 ]

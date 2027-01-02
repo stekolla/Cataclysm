@@ -166,7 +166,9 @@
       { "direction": "se", "symbol": "n" },
       { "direction": "sw", "symbol": "b" },
       { "direction": "vertical", "symbol": "j" },
-      { "direction": "vertical_2", "symbol": "H" }
+      { "direction": "vertical_2", "symbol": "H" },
+      { "direction": "boom", "symbol": "j" },
+      { "direction": "boom_tip", "symbol": "j" }
     ]
   },
   {

@@ -579,7 +579,9 @@
       { "direction": "rear_left", "symbol": "b" },
       { "direction": "rear_right", "symbol": "n" },
       { "direction": "door_front", "symbol": "T" },
-      { "direction": "door_rear", "symbol": "B" }
+      { "direction": "door_rear", "symbol": "B" },
+      { "direction": "shield_stripe_left", "symbol": "y", "looks_like": "door" },
+      { "direction": "shield_stripe_right", "symbol": "u", "looks_like": "door" }
     ]
   },
   {

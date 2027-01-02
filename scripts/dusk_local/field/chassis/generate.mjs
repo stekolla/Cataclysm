@@ -1766,11 +1766,580 @@ for(const id of ["jet_thruster","jet_thruster_external"]){
     })
 }
 
+// Road vehicle bodywork joins along mount edges. The paint masks follow the
+// painted panels and window frames, leaving rubber, glass and bed liners clear.
+{
+    function ribbedFloor(broken) {
+        r(0, 0, 32, 32, ink);
+        for (let y = 1; y < 32; y += 4) {
+            dash(0, y, 32, "#223540");
+            dash(0, y + 1, 32, "#304852");
+        }
+        if (broken) cut(17, 19);
+    }
 
+    part(["trunk_ribbed_floor", "cargo_space_ribbed_floor"], b => ribbedFloor(b));
+    part("trunk_tailgate", b => {
+        ribbedFloor(b);
+        r(0, 0, 7, 32, deep);
+        r(2, 0, 3, 32, "#536b74");
+        dash(2, 13, 3, silver);
+        r(5, 0, 2, 32, ink);
+        if (b) line(2, 10, 6, 21, rust, 2);
+    });
 
+    function fenderOpening() {
+        poly(ink, 4, 0, 7, 5, 11, 8, 22, 8, 26, 5, 29, 0);
+        trail("#293c46", 7, 0, 10, 5, 23, 5, 26, 0);
+        trail(lit, 4, 1, 7, 6, 11, 9, 22, 9, 26, 6, 29, 1);
+    }
 
+    for (const [side, right] of [["left", false], ["right", true]]) {
+        for (const [kind, fender] of [["pillar", false], ["fender", true]]) {
+            part("halfboard_rear_" + kind + "_" + side, b => {
+                r(0, 0, 32, 32, rim);
+                r(0, 1, 32, 27, body);
+                r(0, 15, 32, 10, "#2a5565");
+                dash(0, 15, 32, lit);
+                dash(0, 27, 32, "#47838e");
+                if (fender) fenderOpening();
+                else {
+                    poly(rim, 11, 15, 16, 15, 21, 28, 15, 28);
+                    trail("#47838e", 17, 15, 21, 24);
+                }
+                if (b) tear();
+                if (right) flipY();
+            }, true);
+        }
 
+        part("windshield_split_pane_" + side, b => {
+            r(0, 0, 32, 32, rim);
+            r(0, 1, 32, 10, body);
+            dash(0, 2, 32, lit);
+            dash(0, 9, 32, "#47838e");
+            r(0, 27, 32, 5, body);
+            pane(2, 11, 28, 16);
+            dash(4, 14, 24, slate);
+            r(14, 11, 4, 16, deep);
+            if (b) crack();
+            if (right) flipY();
+        }, true);
+        part("reinforced_windshield_barred_" + side, b => {
+            r(0, 0, 32, 32, rim);
+            r(0, 1, 32, 10, body);
+            dash(0, 2, 32, lit);
+            r(0, 27, 32, 5, body);
+            pane(2, 11, 28, 16);
+            for (const x of [7, 12, 18, 23]) {
+                r(x, 12, 2, 14, ink);
+                r(x + 1, 13, 1, 12, steel);
+            }
+            if (b) crack();
+            if (right) flipY();
+        }, true);
+    }
 
+    function frontPanel(style, broken) {
+        r(0, 0, 27, 32, body);
+        r(0, 0, 6, 32, rim);
+        r(6, 0, 2, 32, lit);
+        r(22, 0, 8, 32, rim);
+        if (style === "low") {
+            poly("#3b7480", 8, 0, 14, 0, 20, 12, 20, 32, 16, 32, 16, 14);
+            r(23, 0, 5, 32, ink);
+            r(24, 0, 1, 32, slate);
+            dash(25, 16, 3, steel);
+        } else if (style === "smooth") {
+            r(9, 0, 16, 32, "#3b7480");
+            r(24, 0, 3, 32, lit);
+            r(27, 0, 3, 32, "#2a5565");
+            r(29, 0, 1, 32, ink);
+        } else if (style === "bar") {
+            r(17, 0, 13, 32, ink);
+            r(17, 0, 2, 32, steel);
+            r(27, 0, 2, 32, steel);
+            for (let y = 1; y < 32; y += 4) dash(20, y, 7, slate);
+        } else {
+            r(20, 0, 9, 32, ink);
+            r(20, 0, 1, 32, steel);
+            r(25, 0, 1, 32, slate);
+            for (let y = 1; y < 32; y += 4) dash(21, y, 6, "#304852");
+        }
+        if (broken) cut(21, 18);
+    }
+
+    part("halfboard_slat_grille", b => frontPanel("slat", b), true);
+    part("halfboard_smooth_front", b => frontPanel("smooth", b), true);
+    part(["halfboard_bar_grille", "halfboard_bar_grille_wide", "halfboard_bar_grille_cover"], b => frontPanel("bar", b), true);
+    part(["halfboard_low_profile", "halfboard_low_profile_cover", "carbon_halfboard_low_profile", "xlhalfboard_low_profile"], b => frontPanel("low", b), true);
+
+    for (const [corner, right] of [["nw", false], ["ne", true]]) {
+        part(["halfboard_low_profile_" + corner, "aluminum_halfboard_low_profile_" + corner, "xlhalfboard_low_profile_" + corner], b => {
+            poly(ink, 0, 3, 14, 3, 28, 15, 30, 32, 0, 32);
+            poly(body, 0, 6, 13, 6, 25, 17, 26, 32, 0, 32);
+            trail(lit, 0, 6, 13, 6, 25, 17, 26, 31);
+            trail(deep, 8, 8, 17, 16, 23, 25, 24, 32);
+            if (!b) {
+                trail(ink, 17, 12, 23, 17, 26, 24);
+                trail(silver, 18, 12, 24, 17, 26, 22);
+                line(19, 12, 24, 16, cold);
+            } else {
+                cut(18, 19);
+            }
+            if (right) flipY();
+        }, true);
+    }
+
+    for (const [side, right] of [["left", false], ["right", true]]) {
+        part("board_ribbed_" + side, b => {
+            r(0, 0, 32, 32, rim);
+            r(0, 1, 32, 28, body);
+            dash(0, 2, 32, lit);
+            dash(0, 27, 32, "#47838e");
+            for (const x of [1, 9, 17, 25]) {
+                r(x, 4, 2, 22, "#2a5565");
+                r(x + 2, 4, 1, 22, "#47838e");
+            }
+            dash(0, 30, 32, "#536b74");
+            dash(4, 30, 4, red);
+            dash(20, 30, 4, silver);
+            if (b) tear();
+            if (right) flipY();
+        }, true);
+    }
+
+}
+
+// Armored vehicles. Keep the gun tube continuous across the existing line of
+// halfboards. Only the projecting end of a barrel has ground beneath it.
+for (const section of ["mantlet", "tube", "muzzle", "muzzle_overhang", "brake"]) {
+    const brake = section === "brake";
+    part("hdhalfboard_gun_" + section, broken => {
+        const end = brake || section.startsWith("muzzle");
+        if (section !== "muzzle_overhang" && !brake) {
+            r(0, 0, 32, 32, chassis);
+            for (const y of [0, 25]) {
+                r(0, y, 32, 7, body);
+                dash(0, y, 32, lit);
+                bolt(5, y + 3);
+            }
+        }
+        const length = end ? 28 : 32;
+        r(0, 10, length, 14, ink);
+        r(0, 11, length, 10, slip);
+        r(0, 12, length, 5, steel);
+        dash(0, 13, length, silver);
+        dash(0, 20, length, deep);
+        if (section === "mantlet") {
+            poly(ink, 0, 1, 12, 1, 24, 9, 24, 23, 12, 31, 0, 31);
+            poly(body, 0, 3, 12, 3, 22, 10, 22, 22, 12, 29, 0, 29);
+            trail(lit, 0, 3, 12, 3, 21, 10);
+            for (const y of [6, 23]) bolt(6, y);
+            panel(0, 9, 23, 14, rim, lit, deep);
+            for (const x of [4, 9, 14, 19]) r(x, 11, 2, 9, steel);
+        } else if (end) {
+            const x = brake ? 5 : 17;
+            panel(x, 7, 30 - x, 18, slip, silver, deep);
+            if (brake) for (const i of [9, 14, 19]) r(i, 10, 3, 11, ink);
+            panel(24, 8, 7, 16, ink, steel, deep);
+        } else {
+            panel(4, 9, 5, 14, steel, edge, deep);
+        }
+        if (broken) cut(end ? 18 : 12, 16);
+    }, section !== "muzzle_overhang" && !brake);
+}
+
+// Cooling louvers on the engine deck and sloping plates on the glacis.
+part("hdhalfboard_engine_deck", broken => {
+    panel(0, 0, 32, 32, body, lit, rim);
+    panel(3, 4, 26, 24, rim, steel, deep);
+    for (let x = 6; x <= 24; x += 4) {
+        r(x, 6, 3, 19, ink);
+        r(x, 6, 1, 19, steel);
+    }
+    dash(5, 15, 22, chassis);
+    four(3, 3);
+    if (broken) tear();
+}, true);
+part("hdhalfboard_glacis", broken => {
+    r(0, 0, 32, 32, body);
+    r(0, 0, 3, 32, rim);
+    r(4, 0, 1, 32, lit);
+    r(24, 0, 8, 32, chassis);
+    r(24, 0, 2, 32, lit);
+    r(30, 0, 2, 32, ink);
+    for (const y of [4, 26]) {
+        bolt(9, y);
+        bolt(21, y);
+    }
+    panel(12, 9, 9, 13, rim, steel, deep);
+    r(15, 12, 3, 7, edge);
+    if (broken) tear();
+}, true);
+
+// Exposed hydraulic ram and articulated knuckle, aligned to the cutter head.
+for (const tip of [false, true]) {
+    part(tip ? "hdframe_boom_tip" : "hdframe_boom", broken => {
+        for (const y of [6, 20]) {
+            r(0, y, 32, 7, ink);
+            r(0, y + 1, 32, 4, body);
+            dash(0, y + 1, 32, lit);
+        }
+        conduit(0, 15, 29, 15);
+        if (tip) {
+            drum(21, 16, 12, body, lit, rim);
+            drum(21, 16, 7);
+            bolt(21, 16);
+        } else {
+            panel(2, 10, 25, 12, steel, silver, deep);
+            for (const x of [5, 22]) r(x, 9, 3, 14, rim);
+            trail(ink, 0, 4, 17, 4, 24, 8, 31, 8);
+        }
+        if (broken) cut();
+    }, true);
+}
+
+// Emergency markings remain legible independently of the body's paint.
+for (const side of ["left", "right"]) {
+    part("door_shield_stripe_" + side, (broken, open) => {
+        door("door_front_left", broken, open);
+        if (!open) {
+            r(0, 22, 32, 6, cold);
+            dash(0, 25, 32, slate);
+            poly(ink, 9, 17, 22, 17, 21, 25, 16, 30, 10, 25);
+            poly(gold, 11, 18, 20, 18, 19, 24, 16, 28, 12, 24);
+            r(14, 20, 3, 4, deep);
+            if (broken) cut(19, 20);
+        }
+        if (side === "right") flipY();
+    }, true, true);
+    part("board_medical_emblem_" + side, broken => {
+        bodyPanel("board", "vertical", "metal", false);
+        r(0, 10, 32, 12, rust);
+        dash(0, 10, 32, red);
+        oval(16, 16, 12, 12, ink);
+        oval(16, 16, 11, 11, cold);
+        for (const [x,y] of [[0,9],[8,5],[8,-5]])
+            line(15-x, 15-y, 15+x, 15+y, "#30527c", 3);
+        r(16, 10, 1, 13, bone);
+        if (broken) tear();
+        if (side === "right") flipY();
+    }, true);
+    part(["board_striped_shutter_" + side, "stowboard_striped_shutter_" + side], broken => {
+        panel(0, 1, 32, 30, body, lit, rim);
+        tile(3, 4, 26, 19, deep);
+        for (let y = 5; y < 22; y += 4) {
+            dash(4, y, 24, edge);
+            r(4, y+1, 24, 2, steel);
+        }
+        panel(10, 15, 12, 6, deep, silver, ink);
+        for (let x = -4; x < 32; x += 8) {
+            line(x, 28, x+4, 24, gold, 2);
+            line(x+3, 28, x+7, 24, red, 2);
+        }
+        if (broken) tear();
+        if (side === "right") flipY();
+    }, true);
+}
+
+// Swept sections end at the existing mount boundary and join the inboard wing.
+const sweptWingFamilies = [
+    ["wing_metal_external", ["left", "right"], trim.alloy, false],
+    ["lit_wing_metal_external", ["left", "right"], trim.alloy, true],
+    ["wing_carbon_external", ["left", "right"], trim.carbon, false],
+    ["lit_wing_carbon_external", ["left", "right"], trim.carbon, true],
+    ["wing_carbon", ["left"], trim.carbon, false],
+];
+for (const [family, sides, material, illuminated] of sweptWingFamilies) {
+    const [seam, highlight, shade] = material;
+    for (const side of sides) {
+        part(`${family}_swept_${side}`, (broken) => {
+            poly(ink, 0, 0, 7, 0, 32, 31, 32, 32, 0, 32);
+            poly(body, 0, 1, 5, 1, 30, 32, 0, 32);
+            poly(chassis, 0, 0, 3, 0, 20, 32, 0, 32);
+            trail(shade, 4, 0, 13, 13, 21, 25, 26, 31);
+            trail(lit, 6, 1, 17, 15, 29, 30);
+            line(0, 24, 12, 24, seam);
+            line(11, 22, 17, 29, highlight);
+            if (broken) {
+                poly(ink, 13, 13, 21, 17, 15, 24, 11, 19);
+                trail(rust, 13, 13, 11, 19, 15, 23);
+            }
+            if (illuminated) {
+                pip(3, 5, broken ? rust : side === "left" ? red : lichen);
+            }
+            if (side === "right") flipY();
+        }, true);
+    }
+}
+
+part("carbon_halfboard_pointed_nose", (broken) => {
+    poly(ink, 0, 0, 12, 4, 29, 12, 32, 16, 29, 20, 12, 28, 0, 32);
+    poly(body, 0, 2, 12, 6, 29, 14, 31, 16, 28, 18, 12, 26, 0, 30);
+    poly(chassis, 0, 17, 30, 16, 12, 26, 0, 30);
+    trail(lit, 0, 4, 12, 8, 24, 13);
+    dash(15, 15, 13, steel);
+    if (broken) cut(13, 16);
+}, true);
+
+part("windshield_framed_front", (broken) => {
+    r(0, 0, 32, 32, rim);
+    r(3, 0, 25, 32, body);
+    pane(0, 0, 25, 32);
+    r(23, 0, 5, 32, body);
+    r(27, 0, 3, 32, chassis);
+    r(24, 0, 1, 32, lit);
+    line(3, 25, 21, 9, "#3e7782");
+    if (broken) crack();
+}, true);
+
+for (const [family, material] of [["halfboard", trim.metal], ["aluminum_halfboard", trim.alloy]]) {
+    part(`${family}_tail_boom`, (broken) => {
+        const [seam, highlight, shade] = material;
+        r(0, 7, 32, 18, rim);
+        r(0, 8, 32, 15, body);
+        dash(0, 9, 32, lit);
+        dash(0, 21, 32, shade);
+        dash(0, 16, 32, seam);
+        r(2, 8, 2, 15, shade);
+        r(4, 9, 1, 12, highlight);
+        bolt(10, 13);
+        bolt(24, 19);
+        if (broken) cut(15, 16);
+    }, true);
+}
+
+for (const [shape, vented] of [["jet_nacelle", false], ["vented_nacelle", true]]) {
+    part(`halfboard_${shape}`, (broken) => {
+        poly(ink, 0, 8, 6, 4, 25, 4, 31, 9, 31, 23, 25, 28, 6, 28, 0, 24);
+        poly(body, 2, 9, 7, 6, 24, 6, 29, 10, 29, 22, 24, 26, 7, 26, 2, 23);
+        r(0, 11, 8, 10, deep);
+        r(1, 12, 3, 8, steel);
+        trail(lit, 6, 8, 11, 7, 23, 7, 28, 11);
+        r(22, 9, 3, 14, steel);
+        if (vented) {
+            panel(10, 11, 11, 10, chassis, slate, deep);
+            for (const y of [13, 16, 19]) dash(13, y, 6, steel);
+        } else {
+            oval(27, 16, 4, 9, edge);
+            oval(28, 16, 3, 7, deep);
+            dash(26, 16, 5, steel);
+        }
+        if (broken) cut(16, 16);
+    }, true);
+}
+
+// The stabilizers meet the gearbox on the tail centerline.
+for (const side of ["left", "right"]) {
+    part(["halfboard_tail_fin_" + side, "aluminum_halfboard_tail_fin_" + side], broken => {
+        poly(ink, 2, 2, 13, 2, 29, 32, 3, 32);
+        poly(body, 4, 4, 12, 4, 26, 32, 5, 32);
+        trail(lit, 5, 30, 4, 4, 11, 4, 25, 31);
+        line(9, 13, 11, 31, rim);
+        dash(4, 8, 10, cold);
+        r(4, 5, 9, 3, broken ? slip : side === "left" ? red : lichen);
+        if (broken) cut(13, 23);
+        if (side === "right") flipY();
+    }, true);
+}
+part(["halfboard_tail_hub", "aluminum_halfboard_tail_hub"], broken => {
+    r(3, 0, 26, 32, ink);
+    r(5, 0, 22, 32, body);
+    r(16, 7, 16, 18, rim);
+    r(16, 8, 16, 15, body);
+    dash(17, 9, 15, lit);
+    drum(14, 16, 12, chassis, lit, rim);
+    for (const d of [-1, 1]) {
+        line(13, 15, 13 + d * 6, 15 + d * 13, ink, 3);
+        line(13, 15, 13 - d * 12, 15 + d * 5, ink, 3);
+        line(14, 16, 14 + d * 6, 16 + d * 13, silver);
+        line(14, 16, 14 - d * 12, 16 + d * 5, silver);
+    }
+    drum(14, 16, 4);
+    if (broken) cut();
+}, true);
+
+// The tapered hull ends meet at the same beam as the occupied sections.
+function smallBoatOutline(material, tapered) {
+    const [surface, highlight, shade] = material;
+    if (tapered) {
+        poly(ink, 0, 2, 9, 3, 20, 6, 29, 11, 32, 16, 29, 21, 20, 26, 9, 29, 0, 30);
+        poly(surface, 0, 4, 9, 5, 19, 8, 27, 12, 30, 16, 27, 20, 19, 24, 9, 27, 0, 28);
+        trail(highlight, 0, 4, 10, 5, 20, 8, 28, 13);
+        trail(shade, 0, 27, 10, 26, 20, 23, 27, 19);
+    } else {
+        r(0, 2, 32, 28, ink);
+        r(0, 4, 32, 24, surface);
+        dash(0, 4, 32, highlight);
+        dash(0, 27, 32, shade);
+    }
+}
+function plankedFloor(width) {
+    for (const y of [10, 15, 20]) {
+        dash(0, y, width, walnut);
+        dash(0, y + 1, width, cedar);
+    }
+}
+for (const direction of ["bow", "stern"]) {
+    part("boat_board_planked_" + direction, broken => {
+        smallBoatOutline(trim.timber, true);
+        plankedFloor(21);
+        trail(honey, 21, 11, 28, 15, 27, 18);
+        if (direction === "stern") flipX();
+        if (broken) cut(12, 16);
+    });
+}
+part("seat_wood_light_planked_bench", broken => {
+    smallBoatOutline(trim.timber, false);
+    plankedFloor(32);
+    panel(12, 5, 9, 23, cedar, honey, walnut);
+    r(13, 9, 1, 13, honey);
+    bolt(16, 8);
+    bolt(16, 24);
+    if (broken) cut();
+});
+
+for (const hull of ["plastic_boat_hull", "carbonfiber_boat_hull"]) {
+    for (const direction of ["bow", "stern"]) {
+        part(hull + "_narrow_" + direction, broken => {
+            smallBoatOutline([body, lit, rim], true);
+            trail(ink, 0, 13, 11, 13, 26, 16, 11, 19, 0, 19);
+            trail(cold, 0, 14, 11, 14, 24, 16, 11, 18, 0, 18);
+            panel(6, 9, 8, 14, deep, silver, ink);
+            dash(7, 14, 6, slate);
+            if (hull.startsWith("carbon")) {
+                for (const y of [9, 21]) dash(0, y, 4, slate);
+            }
+            if (direction === "stern") flipX();
+            if (broken) cut(12, 16);
+        }, true);
+    }
+}
+part("seat_recessed_cockpit", broken => {
+    smallBoatOutline([body, lit, rim], false);
+    dash(0, 14, 32, cold);
+    dash(0, 18, 32, cold);
+    oval(15, 16, 13, 10, ink);
+    oval(15, 16, 11, 8, silver);
+    oval(15, 16, 10, 7, deep);
+    panel(7, 11, 8, 10, slate, edge, ink);
+    dash(17, 13, 6, slip);
+    dash(17, 19, 6, slip);
+    if (broken) cut();
+}, true);
+part("plastic_boat_hull_raised_bow", broken => {
+    smallBoatOutline([body, lit, rim], true);
+    poly(rim, 0, 6, 13, 9, 27, 16, 13, 23, 0, 26);
+    poly(body, 0, 8, 12, 10, 25, 16, 12, 22, 0, 24);
+    trail(lit, 0, 8, 12, 11, 22, 15);
+    panel(1, 12, 9, 8, deep, silver, ink);
+    if (broken) cut(12, 16);
+}, true);
+part("seat_straddle", broken => {
+    smallBoatOutline([body, lit, rim], false);
+    for (const y of [6, 22]) panel(4, y, 20, 4, deep, edge, ink);
+    trail(ink, 24, 7, 27, 16, 24, 25);
+    panel(4, 10, 18, 12, slip, steel, ink);
+    dash(7, 12, 12, slate);
+    dash(22, 16, 4, amber);
+    if (broken) cut();
+}, true);
+part("trunk_tapered_stern", broken => {
+    smallBoatOutline([body, lit, rim], true);
+    panel(0, 8, 16, 16, body, lit, rim);
+    panel(5, 10, 7, 12, deep, silver, ink);
+    bolt(7, 16);
+    flipX();
+    if (broken) cut(20, 16);
+}, true);
+part("aluminium_boat_hull_ribbed_bow", broken => {
+    smallBoatOutline([body, lit, rim], true);
+    trail(silver, 0, 6, 12, 7, 22, 11, 29, 16);
+    trail(slip, 0, 25, 12, 24, 22, 20, 29, 16);
+    for (const y of [11, 16, 21]) dash(0, y, 16, steel);
+    bolt(20, 16);
+    if (broken) cut(12, 16);
+}, true);
+
+// Two-wheeler luggage and fuel tanks replace the generic cargo and seat profiles.
+part("box_panniers", broken => {
+    conduit(2, 16, 32, 16, steel, silver);
+    for (const y of [3, 20]) {
+        panel(7, y, 18, 9, body, lit, rim);
+        dash(9, y + 2, 11, slip);
+        bolt(19, y + 4);
+    }
+    panel(4, 12, 10, 8, rim, steel, ink);
+    r(4, 14, 2, 4, broken ? rust : red);
+    if (broken) cut(17, 21);
+}, true);
+part("saddle_motor_with_tank", broken => {
+    conduit(0, 16, 32, 16, steel, edge);
+    poly(ink, 0, 10, 10, 9, 19, 6, 28, 9, 32, 13, 32, 19, 28, 23, 19, 26, 10, 23, 0, 22);
+    panel(0, 11, 15, 10, slip, slate, ink);
+    poly(body, 14, 11, 20, 8, 27, 10, 31, 13, 31, 19, 27, 22, 20, 24, 14, 21);
+    trail(lit, 15, 11, 20, 9, 26, 11, 30, 14);
+    drum(23, 16, 3, deep, silver);
+    if (broken) cut(22, 17);
+}, true);
+part("saddle_motor_step_through", broken => {
+    panel(0, 5, 23, 22, body, lit, rim);
+    panel(2, 9, 11, 14, slip, steel, ink);
+    for (const y of [10, 15, 20]) dash(14, y, 8, deep);
+    poly(body, 22, 3, 27, 5, 29, 11, 32, 13, 32, 19, 29, 21, 27, 27, 22, 29);
+    trail(lit, 22, 4, 26, 6, 29, 12, 31, 14);
+    r(29, 13, 3, 6, broken ? slate : silver);
+    if (broken) cut(20, 16);
+}, true);
+
+for (const [direction, length, width] of [
+    ["small_front_left", 22, 14], ["small_front_right", 22, 14],
+    ["large_rear_left", 32, 25], ["large_rear_right", 32, 25],
+]) {
+    part("wheel_wide_or_" + direction, broken => {
+        const x = (32 - length) >> 1;
+        const y = (32 - width) >> 1;
+        r(12, 16, 8, 16, ink);
+        r(14, 16, 4, 16, steel);
+        r(14, 16, 1, 16, silver);
+        panel(x, y, length, width, deep, slate, ink);
+        for (let step = x + 3; step < x + length - 3; step += 6) {
+            trail(steel, step, y + 1, step + 3, 16, step, y + width - 2);
+            trail(slip, step + 1, y + 1, step + 4, 16, step + 1, y + width - 2);
+        }
+        dash(x + 1, 16, length - 2, ink);
+        bolt(15, 16);
+        if (broken) cut(16, 15);
+        if (direction.endsWith("right")) flipY();
+    });
+}
+for (const direction of ["vented_hood", "radiator_grille", "grille_with_axle", "boiler"]) {
+    part("halfboard_" + direction, broken => {
+        const boiler = direction === "boiler";
+        const grille = direction === "radiator_grille" || direction === "grille_with_axle";
+        if (direction === "grille_with_axle") {
+            r(12, 0, 8, 32, ink);
+            r(14, 0, 4, 32, steel);
+            r(14, 0, 1, 32, silver);
+        }
+        panel(grille ? 0 : -1, 7, grille ? 29 : 34, 18, body, lit, rim);
+        if (boiler) {
+            for (const x of [4, 22]) r(x, 8, 3, 16, steel);
+            dash(1, 13, 31, lit);
+            drum(15, 9, 4, deep, edge);
+        } else if (grille) {
+            panel(19, 8, 9, 16, deep, silver, ink);
+            for (const y of [11, 14, 17, 20]) dash(21, y, 5, steel);
+            r(26, 9, 2, 3, broken ? slate : amber);
+            r(26, 21, 2, 3, broken ? slate : amber);
+        } else {
+            dash(0, 11, 32, lit);
+            for (const y of [18, 20, 22]) dash(8, y, 16, rim);
+            drum(23, 9, 4, deep, edge);
+        }
+        if (broken) cut(14, 17);
+    }, true);
+}
 
 writeFileSync(new URL("entries.json",out),JSON.stringify(entries,null,2)+"\n");
 const cols=30;

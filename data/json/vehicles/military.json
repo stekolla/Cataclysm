@@ -381,7 +381,7 @@
         "y": -1,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 2, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -7, "y": 0, "parts": [ "hdframe_vertical_2", "hdstowboard_horizontal", "plating_military" ] },
       { "x": -6, "y": 0, "parts": [ "hdframe_vertical_2", "seat", "seatbelt_heavyduty", "hdroof", "NBC_seal" ] },
       { "x": -5, "y": 0, "parts": [ "hdframe_vertical_2", "seat", "seatbelt_heavyduty", "hdroof", "NBC_seal" ] },
@@ -419,7 +419,7 @@
         ]
       },
       { "x": 1, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       {
         "x": -7,
         "y": 1,
@@ -453,21 +453,21 @@
           "NBC_seal"
         ]
       },
-      { "x": -1, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 0, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
+      { "x": -1, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_mantlet", "plating_military" ] },
+      { "x": 0, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
       {
         "x": 1,
         "y": 1,
         "parts": [
           "hdframe_vertical_2",
-          "hdhalfboard_vertical_2",
+          "hdhalfboard_gun_muzzle",
           "plating_military",
           "diesel_engine_v8",
           "alternator_truck",
           "storage_battery"
         ]
       },
-      { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -7, "y": 2, "parts": [ "hdframe_vertical_2", "hdstowboard_horizontal", "plating_military" ] },
       { "x": -6, "y": 2, "parts": [ "hdframe_vertical_2", "seat", "seatbelt_heavyduty", "hdroof", "NBC_seal" ] },
       { "x": -5, "y": 2, "parts": [ "hdframe_vertical_2", "seat", "seatbelt_heavyduty", "hdroof", "NBC_seal" ] },
@@ -477,7 +477,7 @@
       { "x": -1, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": 0, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
       { "x": 1, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 2, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -7, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_sw", "omnicam", "plating_military" ] },
       { "x": -6, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_vertical", "plating_military" ] },
       { "x": -5, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_vertical", "plating_military" ] },
@@ -499,7 +499,7 @@
         "y": 3,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 2, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -7, "y": 4, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": -6, "y": 4, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": -5, "y": 4, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
@@ -1444,13 +1444,13 @@
       { "x": 2, "y": -3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": 3, "y": -3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": 4, "y": -3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
-      { "x": -5, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -5, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       {
         "x": -4,
         "y": -2,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "omnicam", "plating_military" ]
       },
-      { "x": -3, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -3, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -2, "y": -2, "parts": [ "hdframe_vertical_2", "hdboard_sw", "plating_military" ] },
       {
         "x": -1,
@@ -1465,9 +1465,9 @@
         "y": -2,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 4, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -5, "y": -1, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
-      { "x": -4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -3, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_sw", "plating_military" ] },
       { "x": -2, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": -1, "y": -1, "parts": [ "hdframe_vertical_2", "seat", "seatbelt_heavyduty", "hdroof", "NBC_seal" ] },
@@ -1489,7 +1489,7 @@
         ]
       },
       { "x": 3, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -5, "y": 0, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
       {
         "x": -4,
@@ -1523,13 +1523,13 @@
           "NBC_seal"
         ]
       },
-      { "x": 1, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 3, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 4, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "plating_military" ] },
+      { "x": 1, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_mantlet", "plating_military" ] },
+      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 3, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 4, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_muzzle_overhang", "plating_military" ] },
       { "x": -5, "y": 1, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
-      { "x": -4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -3, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
       { "x": -2, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_nw", "plating_military" ] },
       {
@@ -1550,14 +1550,10 @@
       { "x": 1, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
       { "x": 3, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": -5, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      {
-        "x": -4,
-        "y": 2,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "plating_military" ]
-      },
-      { "x": -3, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
+      { "x": -5, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
+      { "x": -4, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "omnicam", "plating_military" ] },
+      { "x": -3, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -2, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
       {
         "x": -1,
@@ -1572,7 +1568,7 @@
         "y": 2,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 4, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -5, "y": 3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": -4, "y": 3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": -3, "y": 3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
@@ -1632,13 +1628,13 @@
       { "x": 2, "y": -3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": 3, "y": -3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": 4, "y": -3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
-      { "x": -5, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -5, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       {
         "x": -4,
         "y": -2,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "omnicam", "plating_military" ]
       },
-      { "x": -3, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -3, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -2, "y": -2, "parts": [ "hdframe_vertical_2", "hdboard_sw", "plating_military" ] },
       {
         "x": -1,
@@ -1653,9 +1649,9 @@
         "y": -2,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 4, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -5, "y": -1, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
-      { "x": -4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -3, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_sw", "plating_military" ] },
       { "x": -2, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": -1, "y": -1, "parts": [ "hdframe_vertical_2", "seat", "seatbelt_heavyduty", "hdroof", "NBC_seal" ] },
@@ -1677,7 +1673,7 @@
         ]
       },
       { "x": 3, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -5, "y": 0, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
       {
         "x": -4,
@@ -1711,13 +1707,13 @@
           "NBC_seal"
         ]
       },
-      { "x": 1, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 3, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 4, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "plating_military" ] },
+      { "x": 1, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_mantlet", "plating_military" ] },
+      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 3, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 4, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_muzzle_overhang", "plating_military" ] },
       { "x": -5, "y": 1, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
-      { "x": -4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -3, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
       { "x": -2, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_nw", "plating_military" ] },
       {
@@ -1729,14 +1725,10 @@
       { "x": 1, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
       { "x": 3, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": -5, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      {
-        "x": -4,
-        "y": 2,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "plating_military" ]
-      },
-      { "x": -3, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
+      { "x": -5, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
+      { "x": -4, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "omnicam", "plating_military" ] },
+      { "x": -3, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -2, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
       {
         "x": -1,
@@ -1751,7 +1743,7 @@
         "y": 2,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 4, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -5, "y": 3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": -4, "y": 3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": -3, "y": 3, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
@@ -1793,13 +1785,13 @@
       { "x": 2, "y": -3, "parts": [ "hdframe_vertical_2", "plating_military" ] },
       { "x": 3, "y": -3, "parts": [ "hdframe_vertical_2", "plating_military" ] },
       { "x": 4, "y": -3, "parts": [ "hdframe_vertical_2", "plating_military" ] },
-      { "x": -5, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -5, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       {
         "x": -4,
         "y": -2,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "omnicam", "plating_military" ]
       },
-      { "x": -3, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -3, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -2, "y": -2, "parts": [ "hdframe_vertical_2", "hdboard_sw", "plating_military" ] },
       {
         "x": -1,
@@ -1814,9 +1806,9 @@
         "y": -2,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 4, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -5, "y": -1, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
-      { "x": -4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -3, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_sw", "plating_military" ] },
       { "x": -2, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": -1, "y": -1, "parts": [ "hdframe_vertical_2", "seat", "seatbelt_heavyduty", "hdroof", "NBC_seal" ] },
@@ -1828,7 +1820,7 @@
         "parts": [ "hdframe_vertical_2", "seat", "seatbelt_heavyduty", "dashboard", "vehicle_clock", "horn_big", "hdroof", "NBC_seal" ]
       },
       { "x": 3, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -5, "y": 0, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
       {
         "x": -4,
@@ -1850,13 +1842,13 @@
         "y": 0,
         "parts": [ "hdframe_vertical_2", "seat", "seatbelt_heavyduty", "cam_control", "turret_mount_manual_steel", "hdroof", "NBC_seal" ]
       },
-      { "x": 1, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 3, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 4, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "plating_military" ] },
+      { "x": 1, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_mantlet", "plating_military" ] },
+      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 3, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 4, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_muzzle_overhang", "plating_military" ] },
       { "x": -5, "y": 1, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
-      { "x": -4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -3, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
       { "x": -2, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_nw", "plating_military" ] },
       {
@@ -1868,14 +1860,10 @@
       { "x": 1, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
       { "x": 3, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": -5, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      {
-        "x": -4,
-        "y": 2,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "plating_military" ]
-      },
-      { "x": -3, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
+      { "x": -5, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
+      { "x": -4, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "omnicam", "plating_military" ] },
+      { "x": -3, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -2, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
       {
         "x": -1,
@@ -1890,7 +1878,7 @@
         "y": 2,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 4, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 4, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -5, "y": 3, "parts": [ "hdframe_vertical_2", "plating_military" ] },
       { "x": -4, "y": 3, "parts": [ "hdframe_vertical_2", "plating_military" ] },
       { "x": -3, "y": 3, "parts": [ "hdframe_vertical_2", "plating_military" ] },
@@ -1931,13 +1919,13 @@
       { "x": 0, "y": -2, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": 1, "y": -2, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": 2, "y": -2, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
-      { "x": -8, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -8, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       {
         "x": -7,
         "y": -1,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "omnicam", "plating_military" ]
       },
-      { "x": -6, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -6, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -5, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_sw", "plating_military" ] },
       { "x": -4, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_vertical", "plating_military" ] },
       {
@@ -1953,9 +1941,9 @@
         "y": -1,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 2, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -8, "y": 0, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
-      { "x": -7, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -7, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -6, "y": 0, "parts": [ "hdframe_vertical_2", "hdboard_sw", "plating_military" ] },
       { "x": -5, "y": 0, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": -4, "y": 0, "parts": [ "hdframe_vertical_2", "trunk", "hdroof", "NBC_seal" ] },
@@ -1995,7 +1983,7 @@
         ]
       },
       { "x": 1, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -8, "y": 1, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
       {
         "x": -7,
@@ -2032,13 +2020,13 @@
       {
         "x": -1,
         "y": 1,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_mantlet", "hdroof", "NBC_seal", "plating_military" ]
       },
-      { "x": 0, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 1, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "plating_military" ] },
+      { "x": 0, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 1, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_muzzle", "plating_military" ] },
       { "x": -8, "y": 2, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
-      { "x": -7, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": -7, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -6, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
       { "x": -5, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_nw", "plating_military" ] },
       { "x": -4, "y": 2, "parts": [ "hdframe_vertical_2", "aisle_vertical", "hdroof", "NBC_seal" ] },
@@ -2061,14 +2049,10 @@
       { "x": -1, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": 0, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "hdroof", "NBC_seal" ] },
       { "x": 1, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 2, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": -8, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      {
-        "x": -7,
-        "y": 3,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "plating_military" ]
-      },
-      { "x": -6, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
+      { "x": -8, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
+      { "x": -7, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "omnicam", "plating_military" ] },
+      { "x": -6, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_engine_deck", "plating_military" ] },
       { "x": -5, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
       { "x": -4, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_vertical", "plating_military" ] },
       {
@@ -2084,7 +2068,7 @@
         "y": 3,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 2, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -8, "y": 4, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": -7, "y": 4, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": -6, "y": 4, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
@@ -2159,7 +2143,7 @@
         "y": -1,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 2, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -6, "y": 0, "parts": [ "hdframe_vertical_2", "hdboard_sw", "plating_military" ] },
       { "x": -5, "y": 0, "parts": [ "hdframe_vertical_2", "hdboard_ne", "hdroof", "NBC_seal" ] },
       { "x": -4, "y": 0, "parts": [ "hdframe_vertical_2", "trunk", "hdroof", "NBC_seal" ] },
@@ -2186,7 +2170,7 @@
         ]
       },
       { "x": 1, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -6, "y": 1, "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "plating_military" ] },
       { "x": -5, "y": 1, "parts": [ "hdframe_vertical_2", "trunk", "hdroof", "NBC_seal" ] },
       { "x": -4, "y": 1, "parts": [ "hdframe_vertical_2", "aisle_vertical", "hdroof", "NBC_seal" ] },
@@ -2205,23 +2189,23 @@
           "NBC_seal"
         ]
       },
-      { "x": -1, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 0, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
+      { "x": -1, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_mantlet", "plating_military" ] },
+      { "x": 0, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
       {
         "x": 1,
         "y": 1,
         "parts": [
           "hdframe_vertical_2",
-          "hdhalfboard_vertical",
+          "hdhalfboard_gun_tube",
           "diesel_engine_v8",
           "alternator_truck",
           "storage_battery",
           "plating_military"
         ]
       },
-      { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 3, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "plating_military" ] },
+      { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 3, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "plating_military" ] },
+      { "x": 4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_brake", "plating_military" ] },
       { "x": -6, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_se", "plating_military" ] },
       { "x": -5, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_nw", "hdroof", "NBC_seal" ] },
       { "x": -4, "y": 2, "parts": [ "hdframe_vertical_2", "aisle_vertical", "hdroof", "NBC_seal" ] },
@@ -2244,7 +2228,7 @@
       { "x": -1, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": 0, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
       { "x": 1, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 2, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -6, "y": 3, "parts": [ "hdframe_vertical_2", "hdstowboard_horizontal", "omnicam", "plating_military" ] },
       { "x": -5, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_se", "hdroof", "NBC_seal" ] },
       { "x": -4, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_vertical", "hdroof", "NBC_seal" ] },
@@ -2261,7 +2245,7 @@
         "y": 3,
         "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
       },
-      { "x": 2, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
+      { "x": 2, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "plating_military" ] },
       { "x": -6, "y": 4, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": -5, "y": 4, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": -4, "y": 4, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
@@ -2331,7 +2315,7 @@
       {
         "x": 2,
         "y": -1,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "omnicam", "headlight_reinforced", "plating_military" ]
       },
       { "x": -3, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
       {
@@ -2362,17 +2346,17 @@
       {
         "x": 1,
         "y": 0,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_mantlet", "hdroof", "NBC_seal", "plating_military" ]
       },
       {
         "x": 2,
         "y": 0,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_tube", "hdroof", "NBC_seal", "plating_military" ]
       },
       {
         "x": 3,
         "y": 0,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhalfboard_gun_muzzle_overhang", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": -3, "y": 1, "parts": [ "hdframe_vertical_2", "trunk", "omnicam", "plating_military" ] },
       { "x": -2, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_se", "storage_battery", "plating_military" ] },
@@ -2401,7 +2385,7 @@
       {
         "x": 2,
         "y": 1,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhalfboard_glacis", "omnicam", "headlight_reinforced", "plating_military" ]
       },
       { "x": -3, "y": 2, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
       { "x": -2, "y": 2, "parts": [ "hdframe_vertical_2", "tread3", "plating_military" ] },
@@ -2468,7 +2452,7 @@
       {
         "x": 2,
         "y": -1,
-        "parts": [ "frame_carbon_cover", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
+        "parts": [ "frame_carbon_cover", "hdhalfboard_glacis", "omnicam", "headlight_reinforced", "plating_military" ]
       },
       { "x": -3, "y": 0, "parts": [ "frame_carbon_cover", "plating_military", "hover_repulsor" ] },
       {
@@ -2499,17 +2483,17 @@
       {
         "x": 1,
         "y": 0,
-        "parts": [ "frame_carbon_cover", "hdhalfboard_vertical", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "frame_carbon_cover", "hdhalfboard_gun_mantlet", "hdroof", "NBC_seal", "plating_military" ]
       },
       {
         "x": 2,
         "y": 0,
-        "parts": [ "frame_carbon_cover", "hdhalfboard_vertical", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "frame_carbon_cover", "hdhalfboard_gun_tube", "hdroof", "NBC_seal", "plating_military" ]
       },
       {
         "x": 3,
         "y": 0,
-        "parts": [ "frame_carbon_cover", "hdhalfboard_vertical_2", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "frame_carbon_cover", "hdhalfboard_gun_muzzle_overhang", "hdroof", "NBC_seal", "plating_military" ]
       },
       {
         "x": -3,
@@ -2546,7 +2530,7 @@
       {
         "x": 2,
         "y": 1,
-        "parts": [ "frame_carbon_cover", "hdhalfboard_horizontal_2", "omnicam", "headlight_reinforced", "plating_military" ]
+        "parts": [ "frame_carbon_cover", "hdhalfboard_glacis", "omnicam", "headlight_reinforced", "plating_military" ]
       },
       { "x": -3, "y": 2, "parts": [ "frame_carbon_cover", "plating_military", "hdhalfboard_se" ] },
       { "x": -2, "y": 2, "parts": [ "frame_carbon_cover", "plating_military", "hdhalfboard_vertical" ] },
