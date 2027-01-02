@@ -45,6 +45,9 @@ class dynamic_atlas;
 class field;
 class item;
 class optional_vpart_position;
+class text_grid;
+struct vehicle_preview;
+struct vehicle_part;
 class effect;
 struct bionic;
 
@@ -675,6 +678,8 @@ struct tile_search_params {
     int rota;
     // Optional screen rectangle for a visible item on furniture.
     const SDL_Rect* item_rect = nullptr;
+    // Independent vehicle previews use pixels for position and mount coordinates for variation.
+    const tripoint_mnt_veh* vehicle_mount = nullptr;
 };
 
 class cata_tiles {
@@ -703,6 +708,8 @@ public:
 
     /** Simply displays character on a screen with given X,Y position **/
     void display_character(const Character& ch, point origin, point size);
+
+    void display_vehicle(const vehicle_preview& preview, const text_grid& pane, int zoom);
 
     /** Minimap functionality */
     void draw_minimap(point dest, const tripoint_bub_ms& center, int width, int height);
@@ -887,6 +894,8 @@ protected:
         -> color_tint_pair;
     auto get_item_color(const item& i, const map& m, const tripoint_bub_ms& p) const
         -> color_tint_pair;
+    auto get_vpart_color(const vpart_info& info) const -> color_tint_pair;
+    auto get_vpart_color(const vehicle_part& part) const -> color_tint_pair;
     auto get_vpart_color(
         const optional_vpart_position& vp, const map& m, const tripoint_bub_ms& p,
         bool use_roof = false) const -> color_tint_pair;

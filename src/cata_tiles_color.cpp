@@ -43,9 +43,9 @@ template <> struct tint_helper<furn_t> {
     static auto& get_typestr(const furn_t& t) { return t.id.str(); }
 };
 
-template <> struct tint_helper<vehicle_part> {
-    static auto& get_flags(const vehicle_part& t) { return t.info().get_flags(); }
-    static auto& get_typestr(const vehicle_part& t) { return t.info().get_id().str(); }
+template <> struct tint_helper<vpart_info> {
+    static auto& get_flags(const vpart_info& t) { return t.get_flags(); }
+    static auto& get_typestr(const vpart_info& t) { return t.get_id().str(); }
 };
 
 template <> struct tint_helper<monster> {
@@ -220,8 +220,19 @@ auto cata_tiles::get_vpart_color(
 
     if (vpp == nullptr) { return tint; }
 
-    tint = tint_from_tileset(tileset_ptr, *vpp);
-    auto [bg, fg] = vpp->get_color();
+    return get_vpart_color(*vpp);
+}
+
+auto cata_tiles::get_vpart_color(const vpart_info& info) const -> color_tint_pair {
+    auto tint = tint_from_tileset(tileset_ptr, info);
+    tint.first.color = info.default_color.bg;
+    tint.second.color = info.default_color.fg;
+    return tint;
+}
+
+auto cata_tiles::get_vpart_color(const vehicle_part& part) const -> color_tint_pair {
+    auto tint = get_vpart_color(part.info());
+    auto [bg, fg] = part.get_color();
     std::tie(tint.first.color, tint.second.color) = std::make_pair(bg, fg);
     return tint;
 }

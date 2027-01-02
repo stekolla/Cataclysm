@@ -60,7 +60,8 @@
 #include "veh_type.h"
 #include "vehicle_functions.h"
 #include "vehicle_palette.h"
-#include "vehicle_part.h"   // IWYU pragma: associated
+#include "vehicle_part.h" // IWYU pragma: associated
+#include "vehicle_work.h"
 #include "vpart_position.h" // IWYU pragma: associated
 #include "vpart_range.h"    // IWYU pragma: associated
 #include "weather/weather.h"
@@ -2309,6 +2310,22 @@ auto vehicle::remove_part(const int p) -> bool {
     return remove_part(p, handler);
 }
 
+auto vehicle_work::dependent_part(const vehicle& veh, int index, attachment type) -> int {
+    if (veh.magic) { return -1; }
+    const auto attached = [&](const std::string& parent, const std::string& child) {
+        return veh.part_flag(index, parent) ? veh.part_with_feature(index, child, false) : -1;
+    };
+    switch (type) {
+        case attachment::curtain:
+            return attached("WINDOW", "CURTAIN");
+        case attachment::belt:
+            return attached("SEAT", "SEATBELT");
+        case attachment::battery:
+            return attached("BATTERY_MOUNT", "NEEDS_BATTERY_MOUNT");
+    }
+    return -1;
+}
+
 auto vehicle::remove_part(const int p, RemovePartHandler& handler) -> bool {
     // NOTE: Don't access g or g->m or anything from it directly here.
     // Forward all access to the handler.
@@ -2334,24 +2351,18 @@ auto vehicle::remove_part(const int p, RemovePartHandler& handler) -> bool {
         handler.unboard(part_loc);
     }
 
-    // If `p` has flag `parent_flag`, remove child with flag `child_flag`
-    // Returns true if removal occurs
-    const auto remove_dependent_part =
-        [&](const std::string& parent_flag, const std::string& child_flag) {
-            if (part_flag(p, parent_flag)) {
-                int dep = part_with_feature(p, child_flag, false);
-                if (dep >= 0 && !magic) {
-                    handler.add_item_or_charges(part_loc, parts[dep].properties_to_item(), false);
-                    remove_part(dep, handler);
-                    return true;
-                }
-            }
-            return false;
-        };
+    using vehicle_work::attachment;
+    const auto remove_dependent_part = [&](attachment type) {
+        const int dep = vehicle_work::dependent_part(*this, p, type);
+        if (dep < 0) { return false; }
+        handler.add_item_or_charges(part_loc, parts[dep].properties_to_item(), false);
+        remove_part(dep, handler);
+        return true;
+    };
 
     // if a windshield is removed (usually destroyed) also remove curtains
     // attached to it.
-    if (remove_dependent_part("WINDOW", "CURTAIN") || part_flag(p, VPFLAG_OPAQUE)) {
+    if (remove_dependent_part(attachment::curtain) || part_flag(p, VPFLAG_OPAQUE)) {
         handler.set_transparency_cache_dirty(abs_sm_pos.z());
     }
 
@@ -2359,8 +2370,8 @@ auto vehicle::remove_part(const int p, RemovePartHandler& handler) -> bool {
         handler.set_floor_cache_dirty(abs_sm_pos.z() + 1);
     }
 
-    remove_dependent_part("SEAT", "SEATBELT");
-    remove_dependent_part("BATTERY_MOUNT", "NEEDS_BATTERY_MOUNT");
+    remove_dependent_part(attachment::belt);
+    remove_dependent_part(attachment::battery);
 
     // Release any animal held by the part
     if (parts[p].has_flag(vehicle_part::animal_flag)) {
@@ -7448,6 +7459,28 @@ void vehicle::invalidate_mass() {
 
 void vehicle::refresh_mass() const { calc_mass_center(true); }
 
+static auto modified_mass(units::mass mass, int percent) -> units::mass {
+    if (percent != 100) { mass *= static_cast<float>(percent) / 100.0f; }
+    return mass;
+}
+
+auto vehicle_work::base_mass(const vpart_info& info, const item& base) -> units::mass {
+    return modified_mass(base.weight(), info.weight_modifier);
+}
+
+auto vehicle_work::part_mass(const vehicle& veh, int index) -> units::mass {
+    const auto& part = veh.cpart(index);
+    units::mass cargo = 0_gram;
+    for (const item* it : part.get_items()) { cargo += it->weight(); }
+    auto mass =
+        base_mass(part.info(), part.get_base())
+        + modified_mass(cargo, part.info().cargo_weight_modifier);
+    if (part.info().has_flag(VPFLAG_BOARDABLE) && part.has_flag(vehicle_part::passenger_flag)) {
+        if (const auto* passenger = veh.get_passenger(index)) { mass += passenger->get_weight(); }
+    }
+    return mass;
+}
+
 void vehicle::calc_mass_center(bool use_precalc) const {
     units::quantity<float, units::mass::unit_type> xf;
     units::quantity<float, units::mass::unit_type> yf;
@@ -7456,23 +7489,7 @@ void vehicle::calc_mass_center(bool use_precalc) const {
         const size_t i = vp.part_index();
         if (vp.part().removed) { continue; }
 
-        units::mass m_part = 0_gram;
-        units::mass m_part_items = 0_gram;
-        m_part += vp.part().base->weight();
-        const int weight_modifier = vp.part().info().weight_modifier;
-        const int cargo_weight_modifier = vp.part().info().cargo_weight_modifier;
-        if (weight_modifier != 100) { m_part *= static_cast<float>(weight_modifier) / 100.0f; }
-        for (const auto& j : vp.part().items) { m_part_items += j->weight(); }
-        if (cargo_weight_modifier != 100) {
-            m_part_items *= static_cast<float>(cargo_weight_modifier) / 100.0f;
-        }
-        m_part += m_part_items;
-
-        if (vp.has_feature(VPFLAG_BOARDABLE) && vp.part().has_flag(vehicle_part::passenger_flag)) {
-            const player* p = get_passenger(i);
-            // Sometimes flag is wrongly set, don't crash!
-            m_part += p != nullptr ? p->get_weight() : 0_gram;
-        }
+        const units::mass m_part = vehicle_work::part_mass(*this, i);
 
         if (use_precalc) {
             xf += vp.part().precalc[0].x() * m_part;

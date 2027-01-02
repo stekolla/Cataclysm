@@ -26,6 +26,7 @@
 #include "vehicle/veh_type.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_wait.h"
+#include "vehicle/vehicle_work.h"
 
 #include <algorithm>
 #include <memory>
@@ -227,6 +228,21 @@ TEST_CASE("vehicle_cargo_uses_full_part_volume", "[integration][vehicle][cargo][
 
     CHECK(veh_ptr->max_volume(cargo_index) == 3000000_liter);
     CHECK(veh_ptr->free_volume(cargo_index) == 3000000_liter);
+
+    const auto capacity = veh_ptr->max_volume(cargo_index);
+    const auto install = vehicle_work::installation(veh_ptr->part_info(cargo_index), nullptr);
+    CHECK(install.cargo == capacity);
+    CHECK_FALSE(install.mass);
+    REQUIRE(!veh_ptr->add_item(cargo_index, item::spawn("jeans")));
+    const auto loaded = veh_ptr->total_mass();
+    const auto removal = vehicle_work::removal(*veh_ptr, cargo_index);
+    REQUIRE(removal.mass);
+    CHECK(removal.cargo == -capacity);
+    CHECK(veh_ptr->total_mass() == loaded);
+    REQUIRE(veh_ptr->get_items(cargo_index).size() == 1);
+    veh_ptr->remove_part(cargo_index);
+    veh_ptr->part_removal_cleanup();
+    CHECK(veh_ptr->total_mass() == loaded + *removal.mass);
 }
 
 TEST_CASE("vehicle deserialize accepts legacy two coordinate pivot", "[data][vehicle][save]") {

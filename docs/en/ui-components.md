@@ -213,6 +213,11 @@ A compact report without a preview or populated right column uses the full text 
 When columns differ in length, each stops at its last visible row.
 [Morale](../../src/morale.cpp) keeps totals in the subtitle while the sources scroll.
 
+A host with its own tabs and input loop can call `sectioned_summary::fold_sections` with
+its one- or two-pane menu layout. Draw the returned columns with `text_viewport` and use
+the longer column to size the scrollbar. [Vehicle Statistics](../../src/vehicle/veh_interact.cpp)
+uses this approach to keep vehicle gauges and action shortcuts visible while scrolling.
+
 For standalone text, [`show_scrolling_text`](../../src/ui/scrolling_text.h) hosts
 `scrolling_text_view` in a shared frame with live keyboard hints. Supply an input context
 with compact paging bindings, as in [martial arts](../../src/martialarts.cpp). The view owns

@@ -1,86 +1,29 @@
 #pragma once
 
-#include "cata_tiles.h"
-#include "point.h"
-#include "sdl_wrappers.h"
-#include "type_id.h"
-#include "ui/text_grid.h"
-#include "units_angle.h"
+#include "coordinates.h"
 
-#include <optional>
+#include <string>
+#include <vector>
 
 class vehicle;
+class vpart_info;
 
-#if defined(TILES)
+enum class vehicle_view { inspect, exterior, interior, structure, damage };
 
-/**
- * A window that displays a vehicle using graphical tiles.
- * Used by the vehicle interaction screen as an alternative to ASCII display.
- */
-struct vehicle_preview_window {
-public:
-    vehicle_preview_window() = default;
-    ~vehicle_preview_window();
-
-    /**
-     * Prepare the preview window for display.
-     * @param win The text grid that defines the display area
-     */
-    void prepare(const text_grid& win);
-
-    /**
-     * Display the vehicle with tiles.
-     * @param veh The vehicle to display
-     * @param cursor Vehicle-local mount cursor position
-     * @param highlight_part Index of the part to highlight, or -1 for none
-     */
-    void display(const vehicle& veh, tripoint_mnt_veh cursor, int highlight_part);
-
-    /** Clean up after display (restore zoom level) */
-    void clear();
-
-    /** Zoom in (larger tiles) */
-    void zoom_in();
-
-    /** Zoom out (smaller tiles) */
-    void zoom_out();
-
-    /** Get current zoom level */
-    auto get_zoom() const -> int { return zoom; }
-
-private:
-    // The window we're rendering into (for bounds calculation)
-    text_grid w_preview;
-
-    // Zoom settings
-    static constexpr int MIN_ZOOM = 8;
-    static constexpr int MAX_ZOOM = 64;
-    static constexpr int DEFAULT_ZOOM = 16;
-    int zoom = DEFAULT_ZOOM;
-    bool saved_original_zoom = false;
-    float original_zoom = DEFAULT_ZOOM;
-
-    /**
-     * Draw a single vehicle part at the given pixel position.
-     * @param vp_id The vehicle part type to draw
-     * @param pixel_pos Position in pixels (SDL coordinates)
-     * @param part_mod 0=normal, 1=open, 2=broken
-     * @param veh_facing Vehicle facing direction
-     * @param bg_color Background color tint (for painting)
-     * @param fg_color Foreground color tint (for painting)
-     */
-    void draw_vpart_at_pixel(
-        const vpart_id& vp_id, point pixel_pos, int part_mod, units::angle veh_facing,
-        const tint_config& bg_color = {}, const tint_config& fg_color = {});
-
-    /** Draw a highlight overlay at the given pixel position */
-    void draw_highlight_at_pixel(point pixel_pos);
-
-    /** Draw a cursor at the given pixel position */
-    void draw_cursor_at_pixel(point pixel_pos);
-
-    /** Calculate the center of the window in pixels */
-    auto calc_window_center_pixels() const -> point;
+struct vehicle_preview_cell {
+    tripoint_mnt_veh mount;
+    int index;
+    const vpart_info* candidate = nullptr;
 };
 
-#endif // TILES
+// The editor supplies a live selection. Neither presentation edits the vehicle.
+struct vehicle_preview {
+    const vehicle& veh;
+    tripoint_mnt_veh center;
+    int selected = -1;
+    const vpart_info* candidate = nullptr;
+    vehicle_view view = vehicle_view::inspect;
+
+    auto cells() const -> std::vector<vehicle_preview_cell>;
+    auto title() const -> std::string;
+};

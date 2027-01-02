@@ -17,6 +17,7 @@
 #include "type_id.h"
 #include "vehicle/veh_type.h"
 #include "vehicle/vehicle.h"
+#include "vehicle/vehicle_work.h"
 #include "vehicle/vpart_range.h"
 
 #include <algorithm>
@@ -125,6 +126,21 @@ TEST_CASE(
     REQUIRE(veh_ptr != nullptr);
 
     const auto install_part_id = vpart_id("storage_battery");
+    const itype_id battery("battery");
+    const auto mass = veh_ptr->total_mass();
+    const int capacity = veh_ptr->fuel_capacity(battery);
+    const int charge = veh_ptr->fuel_left(battery);
+    const int count = veh_ptr->part_count();
+    auto component = item::spawn(install_part_id->item);
+    component->ammo_set(component->ammo_default(), -1);
+    const auto preview = vehicle_work::installation(*install_part_id, &*component);
+    REQUIRE(preview.mass);
+    REQUIRE(preview.charge);
+    REQUIRE(preview.condition);
+    CHECK(veh_ptr->part_count() == count);
+    CHECK(veh_ptr->total_mass() == mass);
+    CHECK(veh_ptr->fuel_left(battery) == charge);
+
     const auto reference_part_index = 0;
     const auto reference_part = &veh_ptr->part(reference_part_index);
     const auto reference_pos = map_local_to_abs(here, veh_ptr->bub_part_location(*reference_part));
@@ -146,6 +162,11 @@ TEST_CASE(
         });
 
     REQUIRE(installed_battery != all_parts.end());
+    CHECK(veh_ptr->part_count() == count + 1);
+    CHECK(veh_ptr->total_mass() == mass + *preview.mass);
+    CHECK(veh_ptr->fuel_capacity(battery) == capacity + preview.capacity);
+    CHECK(veh_ptr->fuel_left(battery) == charge + *preview.charge);
+    CHECK(installed_battery->part().hp() == *preview.condition);
     CHECK(installed_battery->part().ammo_remaining() == installed_battery->part().ammo_capacity());
 }
 
@@ -179,4 +200,52 @@ TEST_CASE(
 
     CHECK(dmsg.empty());
     CHECK(you.in_vehicle);
+}
+
+TEST_CASE(
+    "vehicle_work_tracks_the_selected_part_after_reindexing",
+    "[integration][vehicle][veh_interact]") {
+    clear_all_state();
+    clear_avatar();
+    avatar& you = get_avatar();
+    you.toggle_trait(trait_DEBUG_HS);
+    you.set_body();
+    map& here = get_map();
+    const tripoint_bub_ms origin(60, 60, 0);
+    you.setpos(origin + point_south);
+    vehicle* veh = here.add_vehicle(vproto_id("bicycle"), origin, 0_degrees, 0, 0);
+    REQUIRE(veh);
+    const vpart_id battery("storage_battery");
+    const auto mount = tripoint_mnt_veh::zero();
+    const int first = veh->install_part(mount, battery, true);
+    const int second = veh->install_part(mount, battery, true);
+    const int third = veh->install_part(mount, battery, true);
+    REQUIRE(first >= 0);
+    REQUIRE(second > first);
+    REQUIRE(third > second);
+    const auto pos = map_local_to_abs(here, veh->bub_part_location(second));
+    const safe_reference<item> selected(veh->part_base(second));
+    const safe_reference<item> other(veh->part_base(third));
+
+    const bool lost = GENERATE(false, true);
+    veh->remove_part(lost ? second : first);
+    veh->part_removal_cleanup();
+    REQUIRE(veh->find_part(*other) == second);
+
+    you.assign_activity(ACT_VEHICLE, 1, static_cast<int>('o'));
+    you.activity->values = {pos.x(), pos.y(), pos.z(), 0, 0, 0, second};
+    you.activity->str_values.push_back(battery.str());
+    you.activity->targets.push_back(selected);
+    const int before = veh->part_count();
+    const auto mass = veh->total_mass();
+    const int capacity = veh->fuel_capacity(itype_id("battery"));
+    const auto preview = vehicle_work::removal(*veh, second);
+    REQUIRE(preview.mass);
+    CHECK(veh->total_mass() == mass);
+    veh_interact::complete_vehicle(you);
+    CHECK(veh->part_count() == before - (lost ? 0 : 1));
+    CHECK(veh->total_mass() == (lost ? mass : mass + *preview.mass));
+    CHECK(veh->fuel_capacity(itype_id("battery")) == capacity + (lost ? 0 : preview.capacity));
+    REQUIRE(other);
+    CHECK(veh->find_part(*other) >= 0);
 }

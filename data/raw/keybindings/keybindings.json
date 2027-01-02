@@ -2298,6 +2298,13 @@
   },
   {
     "type": "keybinding",
+    "id": "VEHICLE_PREVIEW",
+    "category": "VEH_INTERACT",
+    "name": "Cycle vehicle preview",
+    "bindings": [ { "input_method": "keyboard", "key": "v" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "ZOOM_IN",
     "category": "VEH_INTERACT",
     "name": "Zoom in (tiles mode)",

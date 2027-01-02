@@ -7,13 +7,22 @@
 #include "memory_fast.h"
 #include "player_activity_ptr.h"
 #include "type_id.h"
+#include "ui/tab_navigation.h"
 #include "ui/text_grid.h"
+#include "vehicle_preview.h"
 
 #include <functional>
 #include <map>
 #include <string>
 #include <vector>
 
+namespace menu_style {
+struct menu_pane;
+struct menu_layout;
+} // namespace menu_style
+namespace sectioned_summary {
+struct section;
+}
 class player;
 class vpart_info;
 struct requirement_data;
@@ -35,9 +44,6 @@ enum task_reason {
 class ui_adaptor;
 class vehicle;
 struct vehicle_part;
-#if defined(TILES)
-struct vehicle_preview_window;
-#endif
 
 // For marking 'leaking' tanks/reactors/batteries
 const std::string leak_marker = "<color_red>*</color>";
@@ -54,12 +60,23 @@ public:
         -> vehicle_part&;
 
     static void complete_vehicle(Character& who);
+    static void resume(const player_activity& act, vehicle& veh, tripoint_mnt_veh cursor);
+    static void clear_work_context();
+    static void track_work(const player_activity& act);
 
 private:
     veh_interact(vehicle& veh, tripoint_mnt_veh p = tripoint_mnt_veh::zero());
     ~veh_interact();
 
     item* target = nullptr;
+    std::string install_filter;
+    std::string install_focus;
+    std::string search_focus;
+    int preview_zoom = 16;
+    vehicle_view preview_view = vehicle_view::inspect;
+    auto preview_action(const std::string& action) -> bool;
+    auto preview_at(tripoint_mnt_veh center) const -> vehicle_preview;
+    bool work_ready = false;
 
     tripoint_mnt_veh vehicle_cursor = tripoint_mnt_veh::zero();
     tripoint_rel_ms stored_view_offset;
@@ -76,9 +93,12 @@ private:
     // Command currently being run by the player
     char sel_cmd = ' ';
 
+    // Set only on confirmation, never when browsing the stack.
     const vehicle_part* sel_vehicle_part = nullptr;
 
-    int cpart = -1;
+    // Mount state is resolved by move_cursor, independent of the display mode.
+    int displayed_part = -1;
+    bool mount_obstructed = false;
     int page_size;
     int fuel_index = 0; /** Starting index of where to start printing fuels from */
     // height of the stats window
@@ -93,9 +113,6 @@ private:
     text_grid w_details;
     text_grid w_name;
 
-#if defined(TILES)
-    std::unique_ptr<vehicle_preview_window> tile_preview;
-#endif
 
     bool ui_hidden = false;
     weak_ptr_fast<ui_adaptor> ui;
@@ -104,6 +121,8 @@ private:
     std::optional<std::string> msg;
 
     int highlight_part = -1;
+    enum class part_work { browse, repair, remove };
+    part_work work = part_work::browse;
 
     struct install_info_t;
     std::unique_ptr<install_info_t> install_info;
@@ -128,18 +147,10 @@ private:
         int moves) const -> bool;
 
     auto part_at(tripoint_bub_ms d) -> int;
-    void move_cursor(tripoint_rel_veh d, int dstart_at = 0);
+    void move_cursor(tripoint_rel_veh d);
     auto cant_do(char mode) -> task_reason;
     auto can_potentially_install(const vpart_info& vpart) -> bool;
-    /** Move index (parameter pos) according to input action:
-     * (up or down, single step or whole page).
-     * @param pos index to change.
-     * @param action input action (taken from input_context::handle_input)
-     * @param size size of the list to scroll, used to wrap the cursor around.
-     * @param header number of lines reserved for list header.
-     * @return false if the action is not a move action, the index is not changed in this case.
-     */
-    auto move_in_list(int& pos, const std::string& action, int size, int header = 0) const -> bool;
+    void navigate_work(int& pos, const std::string& action, int size);
     void move_fuel_cursor(int delta);
 
     /**
@@ -165,57 +176,67 @@ private:
     /*@}*/
 
     void display_grid();
-    void display_veh();
-#if defined(TILES)
-    void display_veh_tiles();
-#endif
-    void display_stats() const;
+    enum view { roadside, installed, systems, statistics };
+    tab_navigation tabs;
+    bool classic_layout = false;
+    struct issue {
+        std::string label;
+        int part;
+        nc_color color;
+    };
+    std::vector<issue> issues;
+    int issue_index = 0;
+    std::string assessment;
+    std::string equipment;
+    int report_offset = 0;
+    int damaged_index = -1;
+    int repair_index = -1;
+    int description_offset = 0;
+    std::vector<itype_id> fuels;
+    int empty_tanks = 0;
+    void assess_vehicle();
+    void inspect_issue();
+    void display_editor();
+    auto editor_actions() -> std::vector<std::string>;
+    void display_veh(const text_grid& pane, tripoint_mnt_veh center);
+    void display_stats(std::vector<sectioned_summary::section>* report = nullptr) const;
+    void display_report(const menu_style::menu_layout& layout);
     void display_name();
     void display_mode();
-    void display_list(size_t pos, const std::vector<const vpart_info*>& list, int header = 0);
-    void display_details(const vpart_info* part);
+    void display_list(const text_grid& window, const menu_style::menu_pane& pane);
+    void display_parts(const menu_style::menu_pane& list, const menu_style::menu_pane& inspector);
+    void select_layer(int row);
+    void display_details(const vpart_info* part, std::vector<std::string>* report = nullptr);
 
+    enum class system_group { engine, tank, battery, generator, reactor, turret, seat, other };
     struct part_option {
-        part_option(
-            const std::string& key, vehicle_part* part, char hotkey,
-            std::function<void(const vehicle_part& pt, const text_grid& w, int y)> details)
-            : key(key),
-              part(part),
-              hotkey(hotkey),
-              details(details) {}
-
-        part_option(
-            const std::string& key, vehicle_part* part, char hotkey,
-            std::function<void(const vehicle_part& pt, const text_grid& w, int y)> details,
-            std::function<void(const vehicle_part& pt)> message)
-            : key(key),
-              part(part),
-              hotkey(hotkey),
-              details(details),
-              message(message) {}
-
-        std::string key;
-        vehicle_part* part;
-
-        /** Can @param action be run for this entry? */
-        char hotkey;
-
-        /** Writes any extra details for this entry */
-        std::function<void(const vehicle_part& pt, const text_grid& w, int y)> details;
-
-        /** Writes to message window when part is selected */
-        std::function<void(const vehicle_part& pt)> message;
+        system_group key;
+        int index;
+        std::string value;
+        bool eligible;
+        char hotkey = 0;
     };
+    struct system_header {
+        std::string name;
+        std::string total;
+        std::string legend;
+    };
+    int system_index = 0;
+    int system_scroll = 0;
+    void move_system(int delta);
+    void focus_part(int index);
+    void inspect_part(int index);
+    void display_systems(const menu_style::menu_pane& list, const menu_style::menu_pane& inspector);
     std::vector<part_option> overview_opts;
-    std::map<std::string, std::function<void(const text_grid&, int)>> overview_headers;
+    std::map<system_group, system_header> overview_headers;
     using overview_enable_t = std::function<bool(const vehicle_part& pt)>;
     using overview_action_t = std::function<void(vehicle_part& pt)>;
     overview_enable_t overview_enable;
     overview_action_t overview_action;
     int overview_pos = -1;
 
-    void calc_overview();
-    void display_overview();
+    void calc_overview(input_context* picker = nullptr);
+    void display_overview(const text_grid& list);
     /**
      * Display overview of parts, optionally with interactive selection of one part
      *
@@ -257,24 +278,14 @@ private:
      * Used to slim down installable parts list. Only built once. */
     std::map<std::string, std::vector<const vpart_info*>> vpart_shapes;
 
-    /* Vector of all wheel types. Used for changing wheels, so it only needs
-     * to be built once. */
-    std::vector<const vpart_info*> wheel_types;
-
-    /* Vector of vparts in the current square that can be repaired. Strictly a
-     * subset of parts_here.
-     * Can probably be removed entirely, otherwise is a vector<vehicle_part>.
-     * Updated whenever parts_here is updated.
-     */
-    std::vector<int> need_repair;
 
     /* Vector of all vparts that exist on the vehicle in the current square.
      * Can be converted to a vector<vehicle_part>.
      * Updated whenever the cursor moves. */
     std::vector<int> parts_here;
 
-    /* Refers to the wheel (if any) in the currently selected square. */
-    struct vehicle_part* wheel;
+    // Indices into parts_here, matching the rows highlighted in the part list.
+    std::vector<int> need_repair;
 
     /* called by exec() */
     void cache_tool_availability();

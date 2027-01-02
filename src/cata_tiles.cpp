@@ -4626,7 +4626,8 @@ bool cata_tiles::draw_from_id_string(
                  tile.subcategory,
                  -1,
                  tile.rota,
-                 tile.item_rect};
+                 tile.item_rect,
+                 tile.vehicle_mount};
             return draw_from_id_string(
                 multi_tile, pos, bg_tint, fg_tint, ll, apply_visual_effects, overlay_count,
                 as_independent_entity, height_3d);
@@ -4676,18 +4677,16 @@ bool cata_tiles::draw_from_id_string(
             // vehicle parts, seed based on coordinates within the vehicle
             // TODO: also use some vehicle id, for less predictability
             {
-                // new scope for variable declarations
-                const auto vp_override = vpart_override.find(pos);
-                const bool vp_overridden = vp_override != vpart_override.end();
-                if (vp_overridden) {
-                    const vpart_id& vp_id = std::get<0>(vp_override->second);
-                    if (vp_id) {
-                        point mount = std::get<4>(vp_override->second);
-                        seed = simple_point_hash(mount);
+                if (tile.vehicle_mount) {
+                    seed = simple_point_hash_new(*tile.vehicle_mount);
+                } else if (!as_independent_entity) {
+                    const auto vp_override = vpart_override.find(pos);
+                    if (vp_override != vpart_override.end()) {
+                        const auto& [id, mod, direction, highlight, mount] = vp_override->second;
+                        if (id) { seed = simple_point_hash(mount); }
+                    } else if (const auto vp = here.veh_at(pos)) {
+                        seed = simple_point_hash_new(vp->mount());
                     }
-                } else {
-                    const optional_vpart_position vp = here.veh_at(tripoint_bub_ms(pos));
-                    if (vp) { seed = simple_point_hash_new(vp->mount()); }
                 }
 
                 // convert vehicle 360-degree direction (0=E,45=SE, etc) to 4-way tile

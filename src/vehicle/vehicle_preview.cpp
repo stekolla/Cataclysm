@@ -1,215 +1,143 @@
+#include "vehicle_preview.h"
+
+#include "translations.h"
+#include "veh_type.h"
+#include "vehicle.h"
+#include "vehicle_part.h"
+
+#include <algorithm>
+#include <set>
+
 #if defined(TILES)
-
-#    include "vehicle_preview.h"
-
 #    include "cata_tiles.h"
-#    include "game.h"
-#    include "map/map.h"
-#    include "output.h"
+#    include "cata_utility.h"
 #    include "sdltiles.h"
-#    include "ui/game_ui_constants.h"
 #    include "ui/grid_overlay.h"
 #    include "units_utility.h"
-#    include "veh_type.h"
-#    include "vehicle.h"
-#    include "vehicle_part.h"
-#    include "vpart_position.h"
+#    include "vehicle_display.h"
 
-#    include <algorithm>
+#    include <cmath>
+#endif
 
-// Local empty string for tile_search_params
-static const std::string empty_string;
-
-/**
- * Adapter class to access protected members of cata_tiles.
- * This pattern is used by character_preview.cpp as well.
- */
-class veh_preview_adapter: public cata_tiles {
-public:
-    static auto convert(cata_tiles* ct) -> veh_preview_adapter* {
-        return static_cast<veh_preview_adapter*>(ct);
+auto vehicle_preview::title() const -> std::string {
+    switch (view) {
+        case vehicle_view::inspect:
+            return candidate ? _("Placement") : _("Inspect");
+        case vehicle_view::exterior:
+            return _("Exterior");
+        case vehicle_view::interior:
+            return _("Interior");
+        case vehicle_view::structure:
+            return _("Structure");
+        case vehicle_view::damage:
+            return _("Damage");
     }
+    return {};
+}
 
-    /**
-     * Draw a vehicle part tile at the given pixel position.
-     * @param bg_color Background color tint (for painting)
-     * @param fg_color Foreground color tint (for painting)
-     */
-    void draw_vpart_tile(
-        const vpart_id& vp_id, const point& pixel_pos, int part_mod, int rotation_degrees,
-        const tint_config& bg_color, const tint_config& fg_color) {
-        if (!vp_id.is_valid()) { return; }
-
-        const std::string vpname = "vp_" + vp_id.str();
-
-        // part_mod: 0=normal, 1=open, 2=broken
-        // Maps to subtile values used by cata_tiles
-        int subtile = 0;
-        if (part_mod == 1) {
-            subtile = open_;
-        } else if (part_mod == 2) {
-            subtile = broken;
+auto vehicle_preview::cells() const -> std::vector<vehicle_preview_cell> {
+    std::vector<vehicle_preview_cell> result;
+    std::set<tripoint_mnt_veh> drawn;
+    if (view == vehicle_view::inspect) {
+        if (candidate) {
+            result.push_back({center, -1, candidate});
+            drawn.insert(center);
+        } else if (selected >= 0 && selected < veh.part_count() && !veh.cpart(selected).removed
+                   && veh.cpart(selected).mount == center) {
+            result.push_back({center, selected});
+            drawn.insert(center);
         }
-
-        int height_3d = 0;
-        const tile_search_params
-            tile{vpname, C_VEHICLE_PART, empty_string, subtile, rotation_degrees};
-
-        // Draw the tile
-        // Using tripoint with pixel coordinates - the as_independent_entity flag
-        // tells the renderer to treat these as absolute pixel positions
-        draw_from_id_string(
-            tile, tripoint_bub_ms(pixel_pos.x, pixel_pos.y, 0), bg_color, fg_color,
-            lit_level::BRIGHT,
-            false, // apply_visual_effects
-            0,     // overlay_count
-            true,  // as_independent_entity - critical for UI rendering
-            height_3d);
     }
-
-    /**
-     * Get the paint colors for a vehicle part.
-     * Uses get_vpart_color which will return actual colors when painting is implemented.
-     */
-    auto get_part_colors(const vehicle& veh, int part_idx) const -> color_tint_pair {
-        const map& here = get_map();
-        const auto part_pos = veh.bub_part_location(part_idx);
-        const optional_vpart_position vp = here.veh_at(part_pos);
-        return get_vpart_color(vp, here, part_pos);
+    for (const int frame : veh.all_standalone_parts()) {
+        const auto mount = veh.cpart(frame).mount;
+        if (!drawn.insert(mount).second) { continue; }
+        int index = frame;
+        switch (view) {
+            case vehicle_view::inspect:
+                index = veh.part_displayed_at(mount);
+                break;
+            case vehicle_view::structure:
+                break;
+            case vehicle_view::exterior: {
+                index = veh.part_displayed_at(mount);
+                const int roof = veh.roof_at_part(frame);
+                if (roof >= 0 && !veh.part_flag(index, "NO_ROOF_NEEDED")) { index = roof; }
+                break;
+            }
+            case vehicle_view::interior:
+                // Explicit cutaway even when the avatar is outside the vehicle.
+                for (int p : veh.parts_at_relative(mount, true)) {
+                    const auto& info = veh.part_info(p);
+                    if (!info.has_flag(VPFLAG_ROOF) && info.location != "on_roof"
+                        && info.z_order > veh.part_info(index).z_order) {
+                        index = p;
+                    }
+                }
+                break;
+            case vehicle_view::damage:
+                // Surface hidden damage even under intact roof or armour.
+                index = veh.part_displayed_at(mount);
+                for (int p : veh.parts_at_relative(mount, true)) {
+                    if (veh.cpart(p).damage_percent() > veh.cpart(index).damage_percent()) {
+                        index = p;
+                    }
+                }
+                break;
+        }
+        if (index >= 0) { result.push_back({mount, index}); }
     }
-
-    /**
-     * Draw a highlight overlay at the given pixel position.
-     */
-    void draw_highlight_tile(const point& pixel_pos) {
-        int height_3d = 0;
-        const tile_search_params tile{"highlight", C_NONE, empty_string, 0, 0};
-
-        draw_from_id_string(
-            tile, tripoint_bub_ms(pixel_pos.x, pixel_pos.y, 0), std::nullopt, std::nullopt,
-            lit_level::BRIGHT, false, 0,
-            true, // as_independent_entity
-            height_3d);
-    }
-
-    /**
-     * Draw a cursor tile at the given pixel position.
-     */
-    void draw_cursor_tile(const point& pixel_pos) {
-        int height_3d = 0;
-        const tile_search_params tile{"cursor", C_NONE, empty_string, 0, 0};
-
-        draw_from_id_string(
-            tile, tripoint_bub_ms(pixel_pos.x, pixel_pos.y, 0), std::nullopt, std::nullopt,
-            lit_level::BRIGHT, false, 0,
-            true, // as_independent_entity
-            height_3d);
-    }
-};
-
-void vehicle_preview_window::prepare(const text_grid& win) {
-    w_preview = win;
-    if (!saved_original_zoom) {
-        // Cache the current game zoom once; prepare() is called every redraw.
-        original_zoom = g ? g->get_zoom() : DEFAULT_TILESET_ZOOM;
-        saved_original_zoom = true;
-    }
-
-    tilecontext->set_draw_scale(zoom);
+    return result;
 }
 
-auto vehicle_preview_window::calc_window_center_pixels() const -> point {
-    const auto area = get_window_dimensions(w_preview);
-    return area.window_pos_pixel + area.window_size_pixel / 2;
-}
-
-void vehicle_preview_window::zoom_in() {
-    if (zoom < MAX_ZOOM) {
-        zoom *= 2;
-        zoom = std::min(zoom, MAX_ZOOM);
-        tilecontext->set_draw_scale(zoom);
-    }
-}
-
-void vehicle_preview_window::zoom_out() {
-    if (zoom > MIN_ZOOM) {
-        zoom /= 2;
-        zoom = std::max(zoom, MIN_ZOOM);
-        tilecontext->set_draw_scale(zoom);
-    }
-}
-
-void vehicle_preview_window::draw_vpart_at_pixel(
-    const vpart_id& vp_id, point pixel_pos, int part_mod, units::angle veh_facing,
-    const tint_config& bg_color, const tint_config& fg_color) {
-    const int rotation_degrees = static_cast<int>(std::round(to_degrees(veh_facing)));
-
-    veh_preview_adapter* adapter = veh_preview_adapter::convert(&*tilecontext);
-    adapter->draw_vpart_tile(vp_id, pixel_pos, part_mod, rotation_degrees, bg_color, fg_color);
-}
-
-void vehicle_preview_window::draw_highlight_at_pixel(point pixel_pos) {
-    veh_preview_adapter* adapter = veh_preview_adapter::convert(&*tilecontext);
-    adapter->draw_highlight_tile(pixel_pos);
-}
-
-void vehicle_preview_window::draw_cursor_at_pixel(point pixel_pos) {
-    veh_preview_adapter* adapter = veh_preview_adapter::convert(&*tilecontext);
-    adapter->draw_cursor_tile(pixel_pos);
-}
-
-void vehicle_preview_window::display(
-    const vehicle& veh, tripoint_mnt_veh cursor, int highlight_part) {
-    const veh_preview_adapter* adapter = veh_preview_adapter::convert(&*tilecontext);
-    const point center_px = calc_window_center_pixels();
-
-    // Get tile dimensions at current zoom
-    const int tile_w = tilecontext->get_tile_width();
-    const int tile_h = tilecontext->get_tile_height();
-
-    const grid_overlay overlay(w_preview);
+#if defined(TILES)
+void cata_tiles::display_vehicle(const vehicle_preview& preview, const text_grid& pane, int zoom) {
+    const grid_overlay overlay(pane);
     if (!overlay) { return; }
+    const auto restore_width = restore_on_out_of_scope(tile_width);
+    const auto restore_height = restore_on_out_of_scope(tile_height);
+    const auto restore_ratio_x = restore_on_out_of_scope(tile_ratiox);
+    const auto restore_ratio_y = restore_on_out_of_scope(tile_ratioy);
+    const auto restore_warp = restore_on_out_of_scope(active_warp_hash);
+    set_draw_scale(zoom);
 
-    // Get all parts that should be displayed (one per tile)
-    const std::vector<int> structural_parts = veh.all_standalone_parts();
+    const auto area = get_window_dimensions(pane);
+    const point center =
+        area.window_pos_pixel + (area.window_size_pixel - point(tile_width, tile_height)) / 2;
+    const std::string empty;
+    const auto draw =
+        [&](const tile_search_params& tile, point pixel, const color_tint_pair& tint) {
+            int height = 0;
+            draw_from_id_string(
+                tile, tripoint_bub_ms(pixel.x, pixel.y, 0), tint.first, tint.second,
+                lit_level::BRIGHT, false, 0, true, height);
+        };
 
-    // Track which positions need highlighting
-    std::vector<point> highlight_positions;
+    bool occupied = false;
+    for (const auto& cell : preview.cells()) {
+        const auto q = (cell.mount - preview.center).xy().rotate(3);
+        const point pixel = center + point(q.x() * tile_width, q.y() * tile_height);
+        const auto* part = cell.candidate ? nullptr : &preview.veh.cpart(cell.index);
+        char mod = 0;
+        const auto id = part ? vehicle_part_sprite(*part, mod) : cell.candidate->get_id();
+        const auto tint = part ? get_vpart_color(*part) : get_vpart_color(*cell.candidate);
+        const int state = mod == 1 ? open_ : mod == 2 ? broken : 0;
+        const auto direction = normalize(270_degrees + (part ? part->direction : 0_degrees));
+        const int rotation = static_cast<int>(std::round(to_degrees(direction)));
+        const std::string name = "vp_" + id.str();
+        draw({name, C_VEHICLE_PART, empty, state, rotation, nullptr, &cell.mount}, pixel, tint);
+        occupied |= cell.mount == preview.center;
 
-    // First pass: draw all parts
-    for (int part_idx : structural_parts) {
-        const vehicle_part& part = veh.cpart(part_idx);
-        if (part.removed) { continue; }
-
-        const auto q = (part.mount - cursor).xy().rotate(3);
-        const point pixel_pos = center_px + point(q.x() * tile_w, q.y() * tile_h);
-
-        // Get part rendering info
-        char part_mod = 0;
-        const vpart_id& vp_id = veh.part_id_string(part_idx, false, part_mod);
-
-        // Get paint colors for this part (will return actual colors when painting is implemented)
-        const auto [bg_color, fg_color] = adapter->get_part_colors(veh, part_idx);
-
-        const auto part_direction = normalize(
-            270_degrees + veh.part_display_direction(part_idx) - veh.face.dir());
-        draw_vpart_at_pixel(vp_id, pixel_pos, part_mod, part_direction, bg_color, fg_color);
-
-        const bool is_highlighted = (part_idx == highlight_part) || (q == point_rel_veh::zero());
-        if (is_highlighted) { highlight_positions.push_back(pixel_pos); }
+        if (preview.view == vehicle_view::damage && part && part->damage_percent() > 0) {
+            const int thickness = std::max(2, tile_height / 8);
+            const int length =
+                std::clamp(static_cast<int>(tile_width * part->damage_percent()), 1, tile_width);
+            const point bottom = pixel + point(0, tile_height - thickness);
+            geometry->rect(renderer, bottom, tile_width, thickness, color_to_sdl(c_black));
+            geometry->rect(renderer, bottom, length, thickness,
+                           color_to_sdl(part->is_broken() ? c_light_red : c_yellow));
+        }
     }
-
-    // Second pass: draw highlights on top
-    for (const point& pos : highlight_positions) { draw_highlight_at_pixel(pos); }
-
-    // Draw cursor at center (current cursor position)
-    draw_cursor_at_pixel(center_px);
+    if (occupied) { draw({"highlight", C_NONE, empty, 0, 0}, center, {}); }
+    draw({"cursor", C_NONE, empty, 0, 0}, center, {});
 }
-
-vehicle_preview_window::~vehicle_preview_window() { clear(); }
-
-void vehicle_preview_window::clear() {
-    if (saved_original_zoom) { tilecontext->set_draw_scale(original_zoom); }
-}
-
-#endif // TILES
+#endif

@@ -10,7 +10,8 @@ list(REMOVE_ITEM CATACLYSM_SOURCES ${MAIN_CPP} ${MESSAGES_CPP}
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/overmap_planning_benchmark.cpp)
 
 if (CATA_DEVELOPMENT_BUILD)
-    set_property(SOURCE main_menu.cpp APPEND PROPERTY COMPILE_DEFINITIONS CATA_DEVELOPMENT_BUILD)
+    set_property(SOURCE main_menu.cpp vehicle/veh_interact.cpp
+        APPEND PROPERTY COMPILE_DEFINITIONS CATA_DEVELOPMENT_BUILD)
 else ()
     list(REMOVE_ITEM CATACLYSM_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/ui/component_gallery.cpp)
 endif ()

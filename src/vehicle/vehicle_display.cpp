@@ -1,3 +1,5 @@
+#include "vehicle_display.h"
+
 #include "calendar.h"
 #include "cata_utility.h"
 #include "catacharset.h"
@@ -17,6 +19,7 @@
 #include "vpart_position.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <cstdlib>
 #include <memory>
 #include <optional>
@@ -83,20 +86,12 @@ auto vehicle::part_id_string(const int p, bool roof, char& part_mod) const -> vp
         return vpart_id::NULL_ID();
     }
 
-    const vpart_id idinfo =
-        parts[displayed_part].proxy_part_id == vpart_id::NULL_ID()
-            ? parts[displayed_part].id
-            : parts[displayed_part].proxy_part_id;
+    return vehicle_part_sprite(parts[displayed_part], part_mod);
+}
 
-    if (part_flag(displayed_part, VPFLAG_OPENABLE) && parts[displayed_part].open) {
-        // open
-        part_mod = 1;
-    } else if (parts[displayed_part].is_broken()) {
-        // broken
-        part_mod = 2;
-    }
-
-    return idinfo;
+auto vehicle_part_sprite(const vehicle_part& part, char& mod) -> vpart_id {
+    mod = part.info().has_flag(VPFLAG_OPENABLE) && part.open ? 1 : part.is_broken() ? 2 : 0;
+    return part.proxy_part_id == vpart_id::NULL_ID() ? part.info().get_id() : part.proxy_part_id;
 }
 
 auto vehicle::part_color(const int p, const bool exact) const -> nc_color {
@@ -149,6 +144,37 @@ auto vehicle::part_color(const int p, const bool exact) const -> nc_color {
     }
 }
 
+static auto part_summary(const vehicle& veh, int index, bool detail) -> std::string {
+    const auto& vp = veh.cpart(index);
+    std::string partname = vp.name();
+
+    if (vp.is_fuel_store() && !vp.ammo_current().is_null()) {
+        if (detail) {
+            if (vp.ammo_current() == itype_battery) {
+                partname +=
+                    string_format(_(" (%s/%s charge)"), vp.ammo_remaining(), vp.ammo_capacity());
+            } else {
+                const itype* pt_ammo_cur = &*vp.ammo_current();
+                auto stack = units::legacy_volume_factor / pt_ammo_cur->stack_size;
+                partname += string_format(
+                    _(" (%.1fL %s)"), round_up(units::to_liter(vp.ammo_remaining() * stack), 1),
+                    item::nname(vp.ammo_current()));
+            }
+        } else {
+            partname += string_format(" (%s)", item::nname(vp.ammo_current()));
+        }
+    }
+
+    if (vp.info().has_flag(VPFLAG_CARGO)) {
+        //~ used/total volume of a cargo vehicle part
+        partname += string_format(
+            _(" (vol: %s/%s %s)"), format_volume(veh.stored_volume(index)),
+            format_volume(veh.max_volume(index)), volume_units_abbr());
+    }
+
+    return partname;
+}
+
 /**
  * Prints a list of all parts to the screen inside of a boxed window, possibly
  * highlighting a selected one.
@@ -181,33 +207,7 @@ auto vehicle::print_part_list(
             break;
         }
 
-        const vehicle_part& vp = parts[pl[i]];
-
-        std::string partname = vp.name();
-
-        if (vp.is_fuel_store() && !vp.ammo_current().is_null()) {
-            if (detail) {
-                if (vp.ammo_current() == itype_battery) {
-                    partname += string_format(
-                        _(" (%s/%s charge)"), vp.ammo_remaining(), vp.ammo_capacity());
-                } else {
-                    const itype* pt_ammo_cur = &*vp.ammo_current();
-                    auto stack = units::legacy_volume_factor / pt_ammo_cur->stack_size;
-                    partname += string_format(
-                        _(" (%.1fL %s)"), round_up(units::to_liter(vp.ammo_remaining() * stack), 1),
-                        item::nname(vp.ammo_current()));
-                }
-            } else {
-                partname += string_format(" (%s)", item::nname(vp.ammo_current()));
-            }
-        }
-
-        if (part_flag(pl[i], "CARGO")) {
-            //~ used/total volume of a cargo vehicle part
-            partname += string_format(
-                _(" (vol: %s/%s %s)"), format_volume(stored_volume(pl[i])),
-                format_volume(max_volume(pl[i])), volume_units_abbr());
-        }
+        const auto partname = part_summary(*this, pl[i], detail);
 
         bool armor = part_flag(pl[i], "ARMOR");
         std::string left_sym;
@@ -250,6 +250,45 @@ auto vehicle::print_part_list(
     return y;
 }
 
+auto vehicle_part_description(
+    const vehicle& veh, int index, int width, int available_rows, bool contents)
+    -> std::pair<std::string, int> {
+    const auto& vp = veh.cpart(index);
+    std::string possible_msg;
+    const nc_color name_color = vp.is_broken() ? c_dark_gray : c_light_green;
+    possible_msg +=
+        colorize(contents ? part_summary(veh, index, true) : vp.name(), name_color) + "\n";
+    const nc_color desc_color = vp.is_broken() ? c_dark_gray : c_light_gray;
+    // -4 = -2 for left & right padding + -2 for "> "
+    int new_lines = 2 + vp.info().format_description(possible_msg, desc_color, width - 4);
+    if (vp.has_flag(vehicle_part::carrying_flag)) {
+        possible_msg += "  Carrying a vehicle on a rack.\n";
+        new_lines += 1;
+    }
+    if (vp.has_flag(vehicle_part::carried_flag)) {
+        possible_msg += string_format(_("  Part of a %s carried on a rack.\n"), vp.carried_name());
+        new_lines += 1;
+    }
+
+    std::string power_output;
+    if (vp.info().has_flag(VPFLAG_SOLAR_PANEL)) {
+        power_output = string_format(_("Vehicle solar: %d W now"), veh.total_solar_epower_w());
+    } else if (vp.info().has_flag(VPFLAG_WIND_TURBINE)) {
+        power_output = string_format(_("Vehicle wind: %d W now"), veh.total_wind_epower_w());
+    }
+    if (!power_output.empty()) {
+        const auto power_lines = foldstring(power_output, width - 4);
+        const auto power_line_count = static_cast<int>(power_lines.size());
+        if (new_lines + power_line_count <= available_rows) {
+            for (const auto& line : power_lines) { possible_msg += "  " + line + "\n"; }
+            new_lines += power_line_count;
+        }
+    }
+
+    possible_msg += "</color>\n";
+    return {std::move(possible_msg), new_lines};
+}
+
 /**
  * Prints a list of descriptions for all parts to the screen inside of a boxed window
  * @param win The window to draw in.
@@ -289,39 +328,8 @@ void vehicle::print_vparts_descs(
         lines += 1;
     }
     for (size_t i = start_at; i < pl.size(); i++) {
-        const vehicle_part& vp = parts[pl[i]];
-        std::string possible_msg;
-        const nc_color name_color = vp.is_broken() ? c_dark_gray : c_light_green;
-        possible_msg += colorize(vp.name(), name_color) + "\n";
-        const nc_color desc_color = vp.is_broken() ? c_dark_gray : c_light_gray;
-        // -4 = -2 for left & right padding + -2 for "> "
-        int new_lines = 2 + vp.info().format_description(possible_msg, desc_color, width - 4);
-        if (vp.has_flag(vehicle_part::carrying_flag)) {
-            possible_msg += "  Carrying a vehicle on a rack.\n";
-            new_lines += 1;
-        }
-        if (vp.has_flag(vehicle_part::carried_flag)) {
-            possible_msg +=
-                string_format(_("  Part of a %s carried on a rack.\n"), vp.carried_name());
-            new_lines += 1;
-        }
-
-        std::string power_output;
-        if (vp.info().has_flag(VPFLAG_SOLAR_PANEL)) {
-            power_output = string_format(_("Vehicle solar: %d W now"), total_solar_epower_w());
-        } else if (vp.info().has_flag(VPFLAG_WIND_TURBINE)) {
-            power_output = string_format(_("Vehicle wind: %d W now"), total_wind_epower_w());
-        }
-        if (!power_output.empty()) {
-            const auto power_lines = foldstring(power_output, width - 4);
-            const auto power_line_count = static_cast<int>(power_lines.size());
-            if (lines + new_lines + power_line_count <= max_y) {
-                for (const auto& line : power_lines) { possible_msg += "  " + line + "\n"; }
-                new_lines += power_line_count;
-            }
-        }
-
-        possible_msg += "</color>\n";
+        const auto [possible_msg, new_lines] =
+            vehicle_part_description(*this, pl[i], width, max_y - lines);
         if (lines + new_lines <= max_y) {
             msg += possible_msg;
             lines += new_lines;
@@ -405,6 +413,16 @@ void vehicle::print_fuel_indicators(
     }
 }
 
+void draw_vehicle_gauge(const text_grid& win, point p, nc_color f_color, int f_left, int cap) {
+    const char fsyms[5] = {'E', '\\', '|', '/', 'F'};
+    nc_color col_indf1 = c_light_gray;
+    // NOLINTNEXTLINE(cata-text-style): not an ellipsis
+    mvwprintz(win, p, col_indf1, "E...F");
+    int amnt = cap > 0 ? std::clamp<int64_t>(static_cast<int64_t>(f_left) * 99 / cap, 0, 99) : 0;
+    int indf = (amnt / 20) % 5;
+    mvwprintz(win, p + point(indf, 0), f_color, "%c", fsyms[indf]);
+}
+
 /**
  * Prints a fuel gauge for a vehicle
  * @param win Pointer to the window to draw in.
@@ -423,21 +441,17 @@ void vehicle::print_fuel_indicator(
 void vehicle::print_fuel_indicator(
     const text_grid& win, point p, const itype_id& fuel_type, std::map<itype_id, float> fuel_usages,
     bool verbose, bool desc) {
-    const char fsyms[5] = {'E', '\\', '|', '/', 'F'};
-    nc_color col_indf1 = c_light_gray;
     int cap = fuel_capacity(fuel_type);
     int f_left = fuel_left(fuel_type);
     nc_color f_color = fuel_type->color;
-    // NOLINTNEXTLINE(cata-text-style): not an ellipsis
-    mvwprintz(win, p, col_indf1, "E...F");
-    int amnt = cap > 0 ? f_left * 99 / cap : 0;
-    int indf = (amnt / 20) % 5;
-    mvwprintz(win, p + point(indf, 0), f_color, "%c", fsyms[indf]);
+    draw_vehicle_gauge(win, p, f_color, f_left, cap);
+    if (cap <= 0) { return; }
     if (verbose) {
         if (debug_mode) {
             mvwprintz(win, p + point(6, 0), f_color, "%d/%d", f_left, cap);
         } else {
-            mvwprintz(win, p + point(6, 0), f_color, "%d", f_left * 100 / cap);
+            mvwprintz(win, p + point(6, 0), f_color, "%d",
+                      static_cast<int>(static_cast<int64_t>(f_left) * 100 / cap));
             wprintz(win, c_light_gray, "%c", 045);
         }
     }

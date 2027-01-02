@@ -627,6 +627,7 @@ void game::reenter_fullscreen() {
  * Initialize more stuff after mapbuffer is loaded.
  */
 void game::setup(bool load_world_modfiles) {
+    veh_interact::clear_work_context();
     const auto timing = lifecycle_timing::scope("game.setup");
     nearby_overmap_preparation::reset();
     loading_ui ui(true);
@@ -6714,6 +6715,8 @@ void game::exam_vehicle(vehicle& veh, tripoint_mnt_veh c) {
     if (*act) {
         u.moves = 0;
         u.assign_activity(std::move(act));
+        // Assignment can resume an interrupted activity instead of keeping the new object.
+        veh_interact::track_work(*u.activity);
     }
 }
 

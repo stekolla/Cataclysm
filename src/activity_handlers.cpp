@@ -2393,7 +2393,7 @@ void activity_handlers::vehicle_finish(player_activity* act, player* p) {
                     cursor_pos = tripoint_mnt_veh(act->values[3], act->values[4], act->values[5]);
                 }
                 if (!resume_for_multi_activities(*p)) {
-                    g->exam_vehicle(vp->vehicle(), cursor_pos);
+                    veh_interact::resume(*act, vp->vehicle(), cursor_pos);
                 }
                 return;
             } else {

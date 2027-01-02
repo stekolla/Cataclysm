@@ -231,10 +231,15 @@ TEST_CASE("vehicle_preview_clears_when_the_grid_repaints", "[wasm][text_grid]") 
         panel.clear();
         panel.present();
         const auto blank = grid_pixels(panel);
-        vehicle_preview_window preview;
-        preview.prepare(panel);
         const vehicle bike(vproto_id("bicycle"), 0, 0);
-        preview.display(bike, tripoint_mnt_veh::zero(), -1);
+        const vehicle_preview preview{bike, tripoint_mnt_veh::zero()};
+        const auto width = tilecontext->get_tile_width();
+        const auto height = tilecontext->get_tile_height();
+        const auto ratio = tilecontext->get_tile_ratiox();
+        tilecontext->display_vehicle(preview, panel, 32);
+        CHECK(tilecontext->get_tile_width() == width);
+        CHECK(tilecontext->get_tile_height() == height);
+        CHECK(tilecontext->get_tile_ratiox() == ratio);
         REQUIRE_FALSE(std::ranges::equal(grid_pixels(panel), blank));
         panel.clear();
         panel.present();
