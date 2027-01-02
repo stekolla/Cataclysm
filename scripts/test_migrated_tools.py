@@ -248,14 +248,18 @@ class MigratedToolsTests(unittest.TestCase):
         rules = load_script(SCRIPTS / "dusk_local/ground_materials.py")
         rules.ISOLATED_FAMILIES = {"enclosed"}
         rules.FAMILIES = {"surface": {"a": "soft", "b": "soft"}, "enclosed": {}}
+        rules.FAMILY_SURFACES = {"surface": {"reach": 7, "detail": "grass"}}
         common = {"family": "surface", "rgb": (1, 2, 3)}
         rules.MATERIALS = {
-            "a": dict(common, order=0, prefixes=("t_one_",), edges={"b": "cut"}),
+            "a": dict(common, order=0, prefixes=("t_one_",), edges={"b": "cut"}, reach=3),
             "b": dict(common, order=1, terrain=("t_two",)),
         }
         first, second = rules.resolve()
         self.assertEqual(first["edges"], {"a": "soft", "b": "cut"})
         self.assertEqual(second["edges"], {"a": "soft", "b": "soft"})
+        self.assertEqual((first["reach"], second["reach"]), (3, 7))
+        self.assertEqual(first["detail"], "grass")
+        self.assertEqual(second["dark"], common["rgb"])
         rules.MATERIALS["b"]["family"] = "enclosed"
         first, second = rules.resolve()
         self.assertNotEqual(first["group"], second["group"])
@@ -266,6 +270,10 @@ class MigratedToolsTests(unittest.TestCase):
             {"edges": {"unknown": "cut"}},
             {"edges": {"a": "unknown"}},
             {"rgb": (256, 0, 0)},
+            {"reach": -1},
+            {"reach": 12},
+            {"detail": "unknown"},
+            {"light": (0, 0, 256)},
         ):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 rules.MATERIALS["b"] = dict(common, order=1, terrain=("t_two",)) | invalid

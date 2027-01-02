@@ -155,48 +155,52 @@ drawing cardinal connections. The bits for south, east, west and north are 1, 2,
 The six canvas wall and flap definitions share the furniture WALL group so open and
 closed flaps join neighboring fabric. Terrain walls are evaluated separately.
 
-[Margin art](../../scripts/dusk_local/transitions.py) follows visible neighbors.
-The [renderer](../../src/cata_tiles.cpp) selects one of four masks by absolute
-map coordinates so edges stay in place when the camera moves. Feather the narrow
-transition between live grass, dead grass and moss. Keep the dead grass ground
-close to live grass and use straw flecks for identification. Use crisp irregular
-cuts for other contacts, including shorelines and depth changes. Scatter a few
-soil grains into neighboring vegetation along dirt edges. Keep the original
-dirt and mud colors.
+### Natural surfaces and remembered edges
 
-Match the ground beneath plants, mounds and deposits. Include harvested, moving
-and underground variants where appropriate. The [ground material definitions](../../scripts/dusk_local/ground_materials.py)
-control all 18 border materials. The base terrain sprites and connected pit banks
-remain separately authored. An exact underground ID takes priority over its surface
-equivalent. For example, the underground downward slope uses stone instead of dirt.
+The [ground material definitions](../../scripts/dusk_local/ground_materials.py)
+assign 18 materials to terrain, including the ground under plants, mounds and
+deposits. Add new IDs to the matching material. Check the harvested, moving
+and underground variants. An explicit underground ID takes precedence over
+the surface ID. The underground downward slope uses stone instead of dirt.
 
-For an existing background, add the terrain ID to its material. For a new border
-color, follow the mud example and use the next free drawing order. Keep the order
-contiguous starting at zero. Order decides which edge
-paints last where three materials meet. Run the [local generator](change-the-bundled-tileset.md#rebuild-the-local-map).
-Changing a color or reusing an edge style needs no new C++ code or mask artwork.
+Choose a family for its edge rules and surface defaults. Override individual
+neighbors in `edges`. Use `soft` between live grass, dead grass and moss,
+`fleck` for soil grains on vegetation beside dirt and `cut` for crisp contacts.
+Keep the live and dead grass colors close. Let straw identify dry patches.
+Give a new material the next contiguous drawing order starting at zero and
+run the [local generator](change-the-bundled-tileset.md#rebuild-the-local-map).
 
-Choose the family of the tile receiving the border. Its `edges` overrides replace
-individual family rules by neighbor name. Pale vegetation uses cut edges even
-where ordinary grass would feather or pick up dirt grains. The neighboring material
-supplies the color. Use `soft` for feathered vegetation, `fleck` for soil grains
-and the default `cut` for crisp turns. Only soft boundaries use diagonal tips.
-Keep the center readable on a one-cell island or channel.
+The [contour sampler](../../src/sdl/ground_surface.h) uses absolute map coordinates.
+At each corner it combines the contributions from cells of the same material.
+The tighter surface limits the displacement near the contact. On 32-pixel tiles,
+use a `reach` of 11 for vegetation, 9 for soil and 3 for water. Slopes and pit
+hazards also constrain displacement to 3. Keep the middle of one-cell channels
+and islands readable. Preserve the difference between shallow and deep water.
 
-Draw shared masks with white pixels for recoloring and literal colors for details.
-The renderer preserves alpha, applies the exact material RGB before lighting and
-caches the result by sprite, color and effect. World position selects the sprite
-variant and stays out of the cache key. Compare the same locations at two zoom
-levels, including three-way intersections and the edge of sight. Families listed
-in `ISOLATED_FAMILIES` join only members of the same family. This allows pool depths
-to meet without blending into neighboring soil or natural water.
+Use `detail` with a `dark` and `light` color for irregular concentrations of
+blades, straw, grains or ripples. Leave silhouettes in the artwork. The
+[renderer](../../src/cata_tiles.cpp) varies the ground tone in patches across
+several cells and redistributes small marks on plain surfaces. Moving water
+retains its animated marks. Keep separate foreground artwork for objects that
+must always remain legible. Full tree canopies use a bottom-center ground patch.
 
-Check a swamp with mixed fresh, salt and murky water, a sandy coast, a river bend
-and a forest clearing. Include narrow channels, diagonal banks and transitions
-between shallow and deep water. Keep ripples away from a regular grid and use a
-broken waterline at the shore. Keep pool depth transitions inside the pool.
-Preserve hard construction boundaries and distinct hazards. Decorative blends
-are omitted from map memory and terrain overrides.
+Set `reach` to zero for the [shared mask path](../../scripts/dusk_local/transitions.py),
+used by golf turf and pools. Masks also handle unsupported sprite layouts and
+builds without the dynamic atlas. White mask pixels take the adjacent material
+color before lighting. Literal colors preserve details. Drawing order controls
+overlapping masks. Families in `ISOLATED_FAMILIES` only join within their group,
+so pool depths meet without a natural shoreline on the constructed rim.
+
+The browser keeps composed ground in up to four 1024×1024 RGBA pages (16 MiB
+of texture pixels). The least recently used location yields its slot when full.
+Changing the known neighbors, sprite or lighting effect invalidates that result.
+The permanent atlas never stores a sprite per map position.
+
+Check a swamp, coast, river bend and clearing at two zoom levels. Walk away
+and back. Inspect three-way contacts and narrow banks across the edge of sight.
+Remembered contours use saved terrain IDs with normal memory lighting. Unknown
+cells supply no material. Change a hidden bank and verify it updates only after
+it becomes visible again. Terrain preview overrides keep their normal art.
 
 [Open pit art](../../scripts/dusk_local/excavations.py) uses the same four direction
 bits for connected sides. Shallow pits join shallow and deep pits. Deep pits join

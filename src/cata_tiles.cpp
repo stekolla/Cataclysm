@@ -31,6 +31,7 @@
 #    include "itype.h"
 #    include "json.h"
 #    include "line.h"
+#    include "lru_cache.h"
 #    include "make_static.h"
 #    include "map/field.h"
 #    include "map/field_type.h"
@@ -61,6 +62,7 @@
 #    include "profile.h"
 #    include "rect_range.h"
 #    include "scent_map.h"
+#    include "sdl/ground_surface.h"
 #    include "sdl_utils.h"
 #    include "sdl_wrappers.h"
 #    include "sdltiles.h"
@@ -150,9 +152,14 @@ struct ground_materials {
         return result;
     }
 
+    enum class detail { none, grass, straw, dirt, mud, sand, clay, ripple };
     struct material {
         tint_config color;
         std::vector<edge> edges;
+        int reach = 0;
+        detail texture_style = detail::none;
+        SDL_Color dark{};
+        SDL_Color light{};
     };
     std::map<std::string, int, std::less<>> terrain;
     // Terrain ids are interned. Cache only their visual classification, never visibility.
@@ -162,6 +169,31 @@ struct ground_materials {
     std::unordered_map<int, SDL_Surface_Ptr> masks;
 #    if !defined(DYNAMIC_ATLAS)
     std::unordered_map<tileset_lookup_key, texture> colored;
+#    else
+    struct request {
+        tripoint_abs_ms pos;
+        ground_surface::patch cells{};
+        bool animated = false;
+        bool composed = false;
+    };
+    // One base sprite per terrain draw. Foreground art uses the normal atlas.
+    request* pending = nullptr;
+    struct entry {
+        ground_surface::patch cells;
+        tileset_lookup_key key;
+        texture image;
+    };
+    static constexpr int page_side = 32;
+    static constexpr int per_page = page_side * page_side;
+    static constexpr int page_count = 4;
+    std::array<SDL_Texture_SharedPtr, page_count> pages;
+    std::vector<entry> entries;
+    lru_cache<tripoint_abs_ms, int> locations;
+
+    auto paint(const request& req, SDL_Surface* surface, SDL_Rect rect) const -> void;
+    auto compose(
+        request& req, const tileset_lookup_key& key, const texture& original, dynamic_atlas& atlas)
+        -> texture_result;
 #    endif
 
     explicit ground_materials(const JsonArray& definitions) {
@@ -177,16 +209,35 @@ struct ground_materials {
                 def.throw_error("Invalid ground material id or order");
             }
             assigned[index] = true;
-            const auto rgb = def.get_array("rgb");
-            if (rgb.size() != 3) { def.throw_error("Expected three color channels"); }
-            auto channel = [&](size_t i) {
-                const int value = rgb.get_int(i);
-                if (value < 0 || value > 255) { def.throw_error("Invalid ground color"); }
-                return static_cast<Uint8>(value);
+            const auto read_color = [&](const std::string& name) {
+                const auto rgb = def.get_array(name);
+                if (rgb.size() != 3) { def.throw_error("Expected three color channels"); }
+                auto channel = [&](size_t i) {
+                    const int value = rgb.get_int(i);
+                    if (value < 0 || value > 255) { def.throw_error("Invalid ground color"); }
+                    return static_cast<Uint8>(value);
+                };
+                return SDL_Color{channel(0), channel(1), channel(2), 255};
             };
-            tint_config color{SDL_Color{channel(0), channel(1), channel(2), 255}};
+            tint_config color{read_color("rgb")};
             color.blend_mode = tint_blend_mode::material;
             materials[index] = {color, std::vector<edge>(count)};
+            auto& mat = materials[index];
+            mat.reach = def.get_int("reach", 0);
+            if (mat.reach < 0 || mat.reach > 11) { def.throw_error("Invalid ground reach"); }
+            if (mat.reach) {
+                static const std::map<std::string, detail> styles{
+                    {"none", detail::none}, {"grass", detail::grass},  {"straw", detail::straw},
+                    {"dirt", detail::dirt}, {"mud", detail::mud},      {"sand", detail::sand},
+                    {"clay", detail::clay}, {"ripple", detail::ripple}};
+                const auto it = styles.find(def.get_string("detail", "none"));
+                if (it == styles.end()) { def.throw_error("Invalid ground detail"); }
+                mat.texture_style = it->second;
+                if (mat.texture_style != detail::none) {
+                    mat.dark = read_color("dark");
+                    mat.light = read_color("light");
+                }
+            }
             groups[index] = def.get_string("group", "");
             for (const auto& id : def.get_string_array("terrain")) {
                 if (!terrain.emplace(id, index).second) {
@@ -1380,8 +1431,243 @@ static void apply_surf_blend_effect(
         apply_color_filter(staging, dstRect, staging, srcRect, effect_no_mask);
     }
 }
-#    endif
 
+static auto apply_sprite_effect(
+    tileset_fx_type type, color_pixel_function_pointer vfx_func, SDL_Surface* st_surf,
+    SDL_Rect st_sub_rect_vfx, SDL_Rect st_sub_rect_tinted) -> void {
+    switch (type) {
+        case tileset_fx_type::overexposed: {
+            tint_config vfx_tint;
+            if (get_option<std::string>("NIGHT_VISION_DEFAULT_COLOR") == "custom") {
+                vfx_tint = tint_config{
+                    RGBColor::try_parse(get_option<std::string>("NIGHT_VISION_COLOR"))};
+            } else {
+                vfx_tint = tint_config{
+                    RGBColor::try_parse(get_option<std::string>("NIGHT_VISION_DEFAULT_COLOR"))};
+            }
+            vfx_tint.blend_mode = tint_blend_mode::tint;
+            vfx_tint.brightness = 1.25f;
+            apply_surf_blend_effect(
+                st_surf, vfx_tint, false, st_sub_rect_vfx, st_sub_rect_tinted, {});
+            break;
+        }
+        case tileset_fx_type::night: {
+            tint_config vfx_tint;
+            if (get_option<std::string>("NIGHT_VISION_DEFAULT_COLOR") == "custom") {
+                vfx_tint = tint_config{
+                    RGBColor::try_parse(get_option<std::string>("NIGHT_VISION_COLOR"))};
+            } else {
+                vfx_tint = tint_config{
+                    RGBColor::try_parse(get_option<std::string>("NIGHT_VISION_DEFAULT_COLOR"))};
+            }
+            vfx_tint.blend_mode = tint_blend_mode::tint;
+            vfx_tint.brightness = 0.75f;
+            apply_surf_blend_effect(
+                st_surf, vfx_tint, false, st_sub_rect_vfx, st_sub_rect_tinted, {});
+            break;
+        }
+        case tileset_fx_type::enhanced_overexposed: {
+            tint_config vfx_tint;
+            if (get_option<std::string>("ENHANCED_NIGHT_VISION_DEFAULT_COLOR") == "custom") {
+                vfx_tint = tint_config{
+                    RGBColor::try_parse(get_option<std::string>("ENHANCED_NIGHT_VISION_COLOR"))};
+            } else {
+                vfx_tint = tint_config{RGBColor::try_parse(
+                    get_option<std::string>("ENHANCED_NIGHT_VISION_DEFAULT_COLOR"))};
+            }
+            vfx_tint.blend_mode = tint_blend_mode::tint;
+            vfx_tint.brightness = 1.25f;
+            apply_surf_blend_effect(
+                st_surf, vfx_tint, false, st_sub_rect_vfx, st_sub_rect_tinted, {});
+            break;
+        }
+        case tileset_fx_type::enhanced_night: {
+            tint_config vfx_tint;
+            if (get_option<std::string>("ENHANCED_NIGHT_VISION_DEFAULT_COLOR") == "custom") {
+                vfx_tint = tint_config{
+                    RGBColor::try_parse(get_option<std::string>("ENHANCED_NIGHT_VISION_COLOR"))};
+            } else {
+                vfx_tint = tint_config{RGBColor::try_parse(
+                    get_option<std::string>("ENHANCED_NIGHT_VISION_DEFAULT_COLOR"))};
+            }
+            vfx_tint.blend_mode = tint_blend_mode::tint;
+            vfx_tint.brightness = 0.75f;
+            apply_surf_blend_effect(
+                st_surf, vfx_tint, false, st_sub_rect_vfx, st_sub_rect_tinted, {});
+            break;
+        }
+        default: {
+            apply_color_filter(st_surf, st_sub_rect_vfx, st_surf, st_sub_rect_tinted, vfx_func);
+            break;
+        }
+    }
+}
+auto ground_materials::paint(const request& req, SDL_Surface* surface, SDL_Rect rect) const
+    -> void {
+    using namespace ground_surface;
+    const auto& base = materials[req.cells[4].id];
+    const auto style = base.texture_style;
+    const bool ripple = style == detail::ripple;
+    const uint32_t left = uint32_t(req.pos.x()) * size, top = uint32_t(req.pos.y()) * size;
+    auto pixel = [&](int x, int y) -> SDL_Color& {
+        auto* row = static_cast<Uint8*>(surface->pixels) + (rect.y + y) * surface->pitch;
+        return reinterpret_cast<SDL_Color*>(row)[rect.x + x];
+    };
+    // Identify the field color once per sprite. A mostly plain swatch may
+    // redistribute its small marks. Preserve the silhouette on decorated tiles.
+    const auto close = [](SDL_Color c, SDL_Color bg, int tolerance) {
+        return c.a == 255 && std::abs(c.r - bg.r) <= tolerance && std::abs(c.g - bg.g) <= tolerance
+            && std::abs(c.b - bg.b) <= tolerance;
+    };
+    SDL_Color bg = base.color.color;
+    int votes = 0;
+    for (int y = 0; y < size; ++y) {
+        for (int x = 0; x < size; ++x) {
+            auto c = pixel(x, y);
+            if (votes == 0) { bg = c; }
+            votes += close(c, bg, 0) ? 1 : -1;
+        }
+    }
+    if (!close(bg, base.color.color, 14)) { bg = base.color.color; }
+    // Animated sprites carry their own current and glints. Preserve every frame.
+    const bool plain =
+        !req.animated && votes >= 880 && style != detail::none && style != detail::mud
+        && req.cells[4].reach == base.reach;
+    std::bitset<size * size> free;
+    const auto channel = [](float f) { return Uint8(std::clamp(f + .5f, 0.f, 255.f)); };
+    for (int y = 0; y < size; ++y) {
+        int tone_step = 0;
+        for (int x = 0; x < size; ++x) {
+            const auto world_x = left + x, world_y = top + y;
+            if (x % 2 == 0) { tone_step = tone(world_x, world_y & ~1u); }
+            auto& c = pixel(x, y);
+            if (!plain && !close(c, bg, 3)) { continue; }
+            c = base.color.color;
+            auto owner = &base;
+            const auto [neighbor, gap] =
+                boundary(req.cells, {.x = x, .y = y, .world_x = world_x, .world_y = world_y});
+            if (neighbor >= 0) {
+                const auto& other = materials[neighbor];
+                const auto edge_style = base.edges[neighbor];
+                if (edge_style == edge::soft) {
+                    const float jitter = (int(hash(world_x, world_y) % 191) - 95) * .001f;
+                    const float a = std::round(8 * clamp(.5f + gap * .94f + jitter)) / 8;
+                    const auto target = other.color.color;
+                    c = {channel(mix(c.r, target.r, a)), channel(mix(c.g, target.g, a)),
+                         channel(mix(c.b, target.b, a)), 255};
+                    if (a > .5f) { owner = &other; }
+                } else if (gap > 0) {
+                    c = other.color.color;
+                    owner = &other;
+                } else if (edge_style == edge::fleck && gap > -.52f
+                           && hash(world_x, world_y) % 26 == 0) {
+                    c = other.light;
+                    continue;
+                }
+            }
+            const float t = tone_step * (8.f / 3.f);
+            const bool wet = owner->texture_style == detail::ripple;
+            const bool grass = owner->reach == 11;
+            c.r = channel(c.r + t * (wet ? .35f : .85f));
+            c.g = channel(c.g + t * (wet ? .52f : grass ? 1.f : .78f));
+            c.b = channel(c.b + t * (wet ? .55f : grass ? .62f : .66f));
+            if (owner == &base) { free.set(y * size + x); }
+        }
+    }
+    if (style == detail::none || req.animated) { return; }
+    const unsigned rate =
+        ripple                  ? 94
+        : style == detail::dirt ? 230
+        : style == detail::mud
+            ? 65
+            : 146;
+    for (int y = 1; y < size - 1; ++y) {
+        for (int x = 0; x < size; ++x) {
+            const auto world_x = left + x, world_y = top + y;
+            const unsigned seed = hash(world_x + 239, world_y + 961) % 10000;
+            if (seed >= rate || !free[y * size + x]) { continue; }
+            const float density = std::clamp(
+                .52f + noise<32>(world_x + 37, world_y + 901) * .8f
+                    + noise<16>(world_y + 21, world_x + 698) * .36f,
+                ripple ? .25f : .08f, 1.f);
+            if (seed >= density * rate) { continue; }
+            const unsigned h = hash(world_y + 42, world_x + 857);
+            const int len = ripple ? 3 + (h >> 8) % 7 : 1 + h % 3;
+            if (x + len > size) { continue; }
+            const bool barb =
+                (style == detail::straw && h % 5 == 0) || (style == detail::dirt && h % 4 == 0);
+            auto row = [&](int i) { return y - (ripple && len > 4 && i * 3 >= len * 2); };
+            bool fits = !barb || free[(y + 1) * size + x];
+            for (int i = 0; i < len; ++i) { fits &= free[row(i) * size + x + i]; }
+            if (!fits) { continue; }
+            const auto mark =
+                h % 10 < (ripple ? 5u
+                          : style == detail::grass
+                              ? 2u
+                              : 4u)
+                    ? base.light
+                    : base.dark;
+            for (int i = 0; i < len; ++i) { pixel(x + i, row(i)) = mark; }
+            if (barb) { pixel(x, y + 1) = mark; }
+            for (int j = y - 1; j <= y + 1; ++j) {
+                for (int i = std::max(0, x - 2); i < std::min(size, x + len + 2); ++i) {
+                    free.reset(j * size + i);
+                }
+            }
+        }
+    }
+}
+
+auto ground_materials::compose(
+    request& req, const tileset_lookup_key& key, const texture& original, dynamic_atlas& atlas)
+    -> texture_result {
+    using ground_surface::size;
+    const auto [w, h] = original.dimension();
+    // Full canopy backgrounds position the opaque ground at bottom center.
+    const point offset = -key.sprite_offset;
+    if (!((w == size && h == size && offset == point_zero)
+          || (w == 3 * size && h == 3 * size && offset == point(size, 2 * size)))) {
+        return {};
+    }
+    constexpr int capacity = page_count * per_page;
+    int slot = locations.get(req.pos, -1);
+    if (slot >= 0 && entries[slot].cells == req.cells && entries[slot].key == key) {
+        locations.insert(capacity, req.pos, slot);
+        req.composed = true;
+        return {&entries[slot].image, offset};
+    }
+    const auto [found, source, src] = atlas.readback_find(original);
+    if (!found || !source) { return {}; }
+    const auto [unused, stage, area] = atlas.get_staging_area(size, size * 2);
+    const SDL_Rect crop{src.x + offset.x, src.y + offset.y, size, size};
+    const SDL_Rect raw{area.x, area.y, size, size}, lit{area.x, area.y + size, size, size};
+    apply_color_filter(stage, raw, source, crop, color_pixel_copy);
+    paint(req, stage, raw);
+    apply_sprite_effect(key.effect, get_pixel_function(key.effect), stage, lit, raw);
+
+    // World positions must never enter the permanent sprite atlas.
+    if (slot < 0) {
+        slot = entries.size() < capacity ? int(entries.size()) : locations.list().front().second;
+    }
+    auto& page = pages[slot / per_page];
+    if (!page) {
+        page = CreateTexture(
+            get_sdl_renderer(), SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING,
+            page_side * size, page_side * size);
+        SDL_SetTextureBlendMode(page.get(), SDL_BLENDMODE_BLEND);
+        SDL_SetTextureScaleMode(page.get(), SDL_SCALEMODE_NEAREST);
+    }
+    const SDL_Rect dst{slot % page_side * size, slot % per_page / page_side * size, size, size};
+    const auto* pixels = static_cast<Uint8*>(stage->pixels) + lit.y * stage->pitch + lit.x * 4;
+    if (!SDL_UpdateTexture(page.get(), &dst, pixels, stage->pitch)) { return {}; }
+    if (slot == int(entries.size())) { entries.emplace_back(); }
+    entries[slot] = {req.cells, key, texture(page, dst)};
+    locations.insert(capacity, req.pos, slot);
+    req.composed = true;
+    return {&entries[slot].image, offset};
+}
+
+#    endif
 texture_result tileset::get_or_default(
     const int sprite_index, const int mask_index, const tileset_fx_type& type,
     const tint_config& tint, const size_t warp_hash, const point sprite_offset) const {
@@ -1398,6 +1684,18 @@ texture_result tileset::get_or_default(
     const auto mod_tex_key =
         tileset_lookup_key{sprite_index, mask_index, type, tint, warp_hash, sprite_offset};
 
+    if (ground && ground->pending) {
+        auto& request = *std::exchange(ground->pending, nullptr);
+        const auto original = tile_lookup.find(base_tex_key);
+        if (original != tile_lookup.end() && warp_hash == TILESET_NO_WARP && !tint.has_value()) {
+            auto key = mod_tex_key;
+            if (g->display_overlay_state(ACTION_DISPLAY_TILES_NO_VFX)) {
+                key.effect = tileset_fx_type::none;
+            }
+            const auto result = ground->compose(request, key, original->second.tex, *tileset_atlas);
+            if (request.composed) { return result; }
+        }
+    }
     const bool material = tint.blend_mode == tint_blend_mode::material;
     if (!material && g->display_overlay_state(ACTION_DISPLAY_TILES_NO_VFX)) {
         const auto base_tex_it = tile_lookup.find(base_tex_key);
@@ -1568,73 +1866,7 @@ texture_result tileset::get_or_default(
                     st_sub_rect_mask);
             }
         }
-        switch (type) {
-            case tileset_fx_type::overexposed: {
-                tint_config vfx_tint;
-                if (get_option<std::string>("NIGHT_VISION_DEFAULT_COLOR") == "custom") {
-                    vfx_tint = tint_config{
-                        RGBColor::try_parse(get_option<std::string>("NIGHT_VISION_COLOR"))};
-                } else {
-                    vfx_tint = tint_config{
-                        RGBColor::try_parse(get_option<std::string>("NIGHT_VISION_DEFAULT_COLOR"))};
-                }
-                vfx_tint.blend_mode = tint_blend_mode::tint;
-                vfx_tint.brightness = 1.25f;
-                apply_surf_blend_effect(
-                    st_surf, vfx_tint, false, st_sub_rect_vfx, st_sub_rect_tinted, {});
-                break;
-            }
-            case tileset_fx_type::night: {
-                tint_config vfx_tint;
-                if (get_option<std::string>("NIGHT_VISION_DEFAULT_COLOR") == "custom") {
-                    vfx_tint = tint_config{
-                        RGBColor::try_parse(get_option<std::string>("NIGHT_VISION_COLOR"))};
-                } else {
-                    vfx_tint = tint_config{
-                        RGBColor::try_parse(get_option<std::string>("NIGHT_VISION_DEFAULT_COLOR"))};
-                }
-                vfx_tint.blend_mode = tint_blend_mode::tint;
-                vfx_tint.brightness = 0.75f;
-                apply_surf_blend_effect(
-                    st_surf, vfx_tint, false, st_sub_rect_vfx, st_sub_rect_tinted, {});
-                break;
-            }
-            case tileset_fx_type::enhanced_overexposed: {
-                tint_config vfx_tint;
-                if (get_option<std::string>("ENHANCED_NIGHT_VISION_DEFAULT_COLOR") == "custom") {
-                    vfx_tint = tint_config{RGBColor::try_parse(
-                        get_option<std::string>("ENHANCED_NIGHT_VISION_COLOR"))};
-                } else {
-                    vfx_tint = tint_config{RGBColor::try_parse(
-                        get_option<std::string>("ENHANCED_NIGHT_VISION_DEFAULT_COLOR"))};
-                }
-                vfx_tint.blend_mode = tint_blend_mode::tint;
-                vfx_tint.brightness = 1.25f;
-                apply_surf_blend_effect(
-                    st_surf, vfx_tint, false, st_sub_rect_vfx, st_sub_rect_tinted, {});
-                break;
-            }
-            case tileset_fx_type::enhanced_night: {
-                tint_config vfx_tint;
-                if (get_option<std::string>("ENHANCED_NIGHT_VISION_DEFAULT_COLOR") == "custom") {
-                    vfx_tint = tint_config{RGBColor::try_parse(
-                        get_option<std::string>("ENHANCED_NIGHT_VISION_COLOR"))};
-                } else {
-                    vfx_tint = tint_config{RGBColor::try_parse(
-                        get_option<std::string>("ENHANCED_NIGHT_VISION_DEFAULT_COLOR"))};
-                }
-                vfx_tint.blend_mode = tint_blend_mode::tint;
-                vfx_tint.brightness = 0.75f;
-                apply_surf_blend_effect(
-                    st_surf, vfx_tint, false, st_sub_rect_vfx, st_sub_rect_tinted, {});
-                break;
-            }
-            default: {
-                apply_color_filter(st_surf, st_sub_rect_vfx, st_surf, st_sub_rect_tinted, vfx_func);
-                break;
-            }
-        }
-
+        apply_sprite_effect(type, vfx_func, st_surf, st_sub_rect_vfx, st_sub_rect_tinted);
         // Apply UV warp if specified
         SDL_Rect final_src_rect = st_sub_rect_vfx;
         int final_w = spr_w;
@@ -4564,6 +4796,11 @@ bool cata_tiles::draw_from_id_string(
         return true;
     }
 
+#    if defined(DYNAMIC_ATLAS)
+    if (tileset_ptr->ground && tileset_ptr->ground->pending) {
+        tileset_ptr->ground->pending->animated = display_tile.animated;
+    }
+#    endif
     // draw it!
     draw_tile_at(
         display_tile, screen_pos, loc_rand, true_rota, bg_tint, fg_tint, ll, apply_visual_effects,
@@ -5006,9 +5243,8 @@ auto pit_continues(ter_id current, ter_id neighbor) -> bool {
 
 // The four diagonal bits run SE, NE, NW, SW, as in excavations.py.
 auto draw_ground_joins(
-    const ground_materials& rules, ter_id t, int base, const tripoint_bub_ms& p,
-    const bool (&invisible)[5], const auto& draw) -> void {
-    const map& here = get_map();
+    const ground_materials& rules, ter_id t, int base, const tripoint_bub_ms& p, const auto& known,
+    const auto& draw) -> void {
     const bool pit = t == t_pit || t == t_pit_shallow;
     constexpr int other = -1;
     const auto& styles = rules.materials[base].edges;
@@ -5038,11 +5274,10 @@ auto draw_ground_joins(
         return index != other && styles[index] == ground_materials::edge::soft;
     };
     for (int i = 0; i < 4; ++i) {
-        const int s = invisible[i + 1] ? other : material(here.ter(p + neighborhood[i]));
+        const int s = material(known(neighborhood[i]));
         sides[i] = s;
         if (s != other && s != base) { touch(s).edges |= 1 << i; }
     }
-    const auto& level = here.access_cache(p.z());
     constexpr std::array<std::pair<int, int>, 4> pairs{{{0, 1}, {3, 1}, {3, 2}, {0, 2}}};
     char banks = 0;
     for (int i = 0; i < 4; ++i) {
@@ -5051,14 +5286,9 @@ auto draw_ground_joins(
         // Cut edges turn through their own corners. Drawing a separate tip
         // from a diagonal-only contact leaves detached pixels on the far side.
         if (!pit && (!soft(sides[a]) || !soft(sides[b]))) { continue; }
-        const auto q = p + neighborhood[a] + neighborhood[b];
-        if (!level.inbounds({q.x(), q.y()})
-            || here.get_visibility(level.visibility_cache[level.idx(q.x(), q.y())],
-                                   here.get_visibility_variables_cache())
-                   != VIS_CLEAR) {
-            continue;
-        }
-        const auto diagonal = material(here.ter(q));
+        const auto neighbor = known(neighborhood[a] + neighborhood[b]);
+        if (neighbor == t_null) { continue; }
+        const auto diagonal = material(neighbor);
         if (pit) {
             if (diagonal != base) { banks |= 1 << i; }
         } else if (soft(diagonal) && diagonal != base && diagonal != sides[a]
@@ -5112,9 +5342,93 @@ bool cata_tiles::draw_terrain(
         }
     }
 
-    const auto tile = here.get_tile_view_at(p);
+    const auto tile = invisible[0] ? std::nullopt : here.get_tile_view_at(p);
     const auto t = tile ? tile->get_ter() : t_null;
-    const auto [bgCol, fgCol] = get_terrain_color(t.obj(), here, p);
+    const auto [bgCol, fgCol] = t ? get_terrain_color(t.obj(), here, p) : color_tint_pair{};
+    const auto draw_ground = [&](tile_search_params params, ter_id id, lit_level light) {
+        const auto draw = [&]() {
+            return draw_from_id_string(
+                params, p, bgCol, fgCol, light, true, z_drop, false, height_3d);
+        };
+        const auto& rules = tileset_ptr->ground;
+        const int base = rules && id ? rules->lookup(id) : -1;
+        if (base < 0) { return draw(); }
+        const auto& level = here.access_cache(p.z());
+        const auto known = [&](point delta) -> ter_id {
+            const auto q = p + delta;
+            const bool clear =
+                level.inbounds({q.x(), q.y()})
+                && here.get_visibility(level.visibility_cache[level.idx(q.x(), q.y())],
+                                       here.get_visibility_variables_cache())
+                       == VIS_CLEAR;
+            const auto side = std::ranges::find(neighborhood, delta);
+            if (clear
+                && (side == neighborhood.end() || !invisible[1 + (side - neighborhood.begin())])) {
+                return here.ter(q);
+            }
+            if (const auto memory = get_ter_memory_at(q)) {
+                const ter_str_id remembered(memory->tile);
+                if (remembered.is_valid()) { return remembered.id(); }
+            }
+            return t_null;
+        };
+
+        // The authored shoreline and pit banks need the same knowledge as
+        // the procedural layer, even when a remembered neighbor changes.
+        const bool pit = id == t_pit || id == t_pit_shallow;
+        const auto& material = rules->materials[base];
+        if (std::ranges::any_of(invisible, [](bool hidden) { return hidden; })
+            && (pit || material.texture_style == ground_materials::detail::ripple)) {
+            char mask = 0;
+            int group = 0;
+            const bool grouped = id->connects(group);
+            for (int i = 0; i < 4; ++i) {
+                const auto adjacent = known(neighborhood[i]);
+                if (adjacent
+                    && (pit       ? pit_continues(id, adjacent)
+                        : grouped ? adjacent->connects_to(group)
+                                  : adjacent == id)) {
+                    mask |= 1 << i;
+                }
+            }
+            get_rotation_and_subtile(mask, params.rota, params.subtile);
+        }
+        bool drawn = false;
+#    if defined(DYNAMIC_ATLAS)
+        if (material.reach && !pit) {
+            ground_materials::request request{bub_to_abs(p)};
+            for (int y = -1; y <= 1; ++y) {
+                for (int x = -1; x <= 1; ++x) {
+                    const auto neighbor = x || y ? known(point(x, y)) : id;
+                    const int other = neighbor ? rules->lookup(neighbor) : -1;
+                    if (other < 0 || material.edges[other] == ground_materials::edge::none) {
+                        continue;
+                    }
+                    const auto& name = neighbor.id().str();
+                    const bool hazard = name.starts_with("t_pit") || name.starts_with("t_slope_");
+                    const int reach = rules->materials[other].reach;
+                    request.cells[4 + x + 3 * y] = {other, hazard || !reach ? 3 : reach};
+                }
+            }
+            const auto restore = restore_on_out_of_scope(rules->pending);
+            rules->pending = &request;
+            drawn = draw();
+            if (!drawn || request.composed) { return drawn; }
+        }
+#    endif
+        if (!drawn && !draw()) { return false; }
+        const auto draw_margin =
+            [&](const std::string& margin, char mask, const tint_config& color) {
+                if (!mask || !tileset_ptr->find_tile_type(margin)) { return; }
+                int rotation = 0, subtile = 0;
+                get_rotation_and_subtile(mask, rotation, subtile);
+                draw_from_id_string(
+                    {margin, C_NONE, empty_string, subtile, rotation}, p, std::nullopt, color,
+                    light, true, z_drop, false, height_3d);
+            };
+        draw_ground_joins(*rules, id, base, p, known, draw_margin);
+        return true;
+    };
 
     // first memorize the actual terrain
     if (t && !invisible[0]) {
@@ -5158,22 +5472,7 @@ bool cata_tiles::draw_terrain(
                 .subcategory = empty_string,
                 .subtile = subtile,
                 .rota = rotation};
-            const bool drawn =
-                draw_from_id_string(tile, p, bgCol, fgCol, ll, true, z_drop, false, height_3d);
-            if (!drawn) { return false; }
-            const auto draw_margin =
-                [&](const std::string& margin, char mask, const tint_config& color) {
-                    if (!mask || !tileset_ptr->find_tile_type(margin)) { return; }
-                    get_rotation_and_subtile(mask, rotation, subtile);
-                    draw_from_id_string(
-                        {margin, C_NONE, empty_string, subtile, rotation}, p, std::nullopt, color,
-                        ll, true, z_drop, false, height_3d);
-                };
-            if (const auto& rules = tileset_ptr->ground) {
-                const int base = rules->lookup(t);
-                if (base >= 0) { draw_ground_joins(*rules, t, base, p, invisible, draw_margin); }
-            }
-            return drawn;
+            return draw_ground(tile, t, ll);
         }
     }
     if (invisible[0] ? overridden : neighborhood_overridden) {
@@ -5204,8 +5503,9 @@ bool cata_tiles::draw_terrain(
         if (ret.has_value()) {
             const auto& [tile_id, subtile, rotation] = ret.value();
             const tile_search_params tile{tile_id, C_TERRAIN, empty_string, subtile, rotation};
-            return draw_from_id_string(
-                tile, p, bgCol, fgCol, lit_level::MEMORIZED, true, z_drop, false, height_3d);
+            const ter_str_id remembered(tile_id);
+            return draw_ground(
+                tile, remembered.is_valid() ? remembered.id() : t_null, lit_level::MEMORIZED);
         }
     }
     return false;
