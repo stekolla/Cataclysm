@@ -224,22 +224,26 @@
         dash(10, 11, 12, deep);
     });
     illustrate("overmap_special/Shipwreck", () => {
-        lot(0, 0, 64, 32, ocean);
+        // The exposed hull sits on a muddy shoal. Keep meadow at its perimeter
+        // to meet the banks drawn by neighboring river tiles.
+        weatheredGround(31, 16, 28, 13, ["#63744f", "#93825d", "#a5936c"]);
+        for (const [x, y, w] of [[15, 21, 8], [34, 15, 10], [45, 24, 7], [51, 12, 6]]) {
+            oval(x, y, w + 1, 4, "#b29f75");
+            oval(x, y, w, 3, "#578785");
+            oval(x, y, w - 2, 2, "#346876");
+        }
         poly(ink, 3, 16, 12, 6, 35, 8, 31, 15, 36, 22, 12, 23);
         poly("#94543f", 6, 16, 13, 8, 32, 10, 28, 16, 32, 20, 13, 21);
         for (let x = 14; x < 30; x += 5) r(x, 10, 2, 9, deep);
         poly(ink, 38, 8, 59, 13, 56, 28, 36, 23, 42, 17);
         poly("#71554a", 41, 11, 57, 15, 54, 26, 39, 22, 45, 17);
         panel(46, 15, 8, 8, slate, silver, deep);
-        for (const [x, y] of [
-            [4, 21],
-            [13, 25],
-            [31, 6],
-            [33, 17],
-            [41, 27],
-            [55, 10],
-        ])
-            dash(x, y, 5, teal);
+        for (const [x, y] of [[9, 23], [20, 24], [35, 17], [44, 26]]) dash(x, y, 3, "#85b9ad");
+        for (const [x, y] of [[12, 5], [22, 26], [38, 6], [59, 19]]) {
+            dash(x - 1, y, 4, "#3b5140");
+            r(x, y - 2, 1, 2, moss);
+            r(x + 2, y - 1, 1, 1, pine);
+        }
     });
     // Only the one cell identified as a crash is visible as such to the player.
     illustrate(

@@ -196,18 +196,61 @@ function fungalGround() {
         }
     }
 
-    function stream(mask) {
-        base();
-        routeBand(mask, 6, grassEdge);
-        routeBand(mask, 5, shallowWater);
-        routeBand(mask, 3, lake);
-        if (mask & 8) r(14, 2, 1, 7, teal);
-        if (mask & 4) dash(3, 17, 6, teal);
-        if (mask & 1) r(17, 23, 1, 6, teal);
+    // Sample the channel down its center. Each end meets the midpoint of
+    // its edge at a right angle so any two rotated variants can join.
+    function stream(key, variantIndex) {
+        grassland();
+        const bend = key === "stream_corner";
+        const spring = key === "stream_end";
+        const swing = (variantIndex % 2 ? 1 : -1) * (3 + rnd(5));
+        const phase = rnd(628) / 100;
+        const path = seq(65).map((i) => {
+            const t = i / 64;
+            const envelope = Math.sin(Math.PI * t) ** 2;
+            if (bend) {
+                const angle = t * Math.PI / 2;
+                const radius = 16 + envelope * (swing * 0.48 + 1.4 * Math.cos(angle * 2 + phase));
+                return [radius * Math.cos(angle), radius * Math.sin(angle)];
+            }
+            if (spring) return [16 + swing * (1 - t) ** 2, 12 + 20 * t];
+            return [16 + envelope * (swing + 3 * Math.cos(2 * Math.PI * t + phase)), 32 * t];
+        });
+        const banks = [];
+        for (let y = 0; y < 32; y++) {
+            for (let x = 0; x < 32; x++) {
+                let distance = Infinity;
+                for (const [a, b] of path)
+                    distance = Math.min(distance, (x + 0.5 - a) ** 2 + (y + 0.5 - b) ** 2);
+                const rim = Math.min(x, y, 31 - x, 31 - y);
+                const fade = Math.min(1, rim / 6);
+                const noise = 0.8 * Math.sin(x * 0.4 + y * 0.3 + phase)
+                    + 0.5 * Math.cos(x * 0.7 - y * 0.5) + rnd(3) * 0.32 - 0.32;
+                const pool = spring ? Math.max(0, 1 - Math.abs(y - 12) / 10) * 3 : 0;
+                // At the seam measure across the channel, even if an inside
+                // bank is closer to the next bend than to its own endpoint.
+                let d = Math.sqrt(distance) - fade * (noise + pool);
+                if (rim === 0) {
+                    if ((!spring && y === 0) || (!bend && y === 31)) d = Math.abs(x - 15.5);
+                    else if (bend && x === 0) d = Math.abs(y - 15.5);
+                    else continue;
+                }
+                if (d > 7) continue;
+                grid[y][x] = d < 2.6 ? lake : d < 4 ? "#316e80" : d < 5 ? "#538f90"
+                    : d < 6 ? "#a69b72" : "#697950";
+                if (rim > 3 && d > 5 && d < 7 && !rnd(20)) banks.push([x, y]);
+                if (rim > 3 && d < 2 && !rnd(44)) dash(x - 1, y, 2, "#599ba6");
+            }
+        }
+        for (const [x, y] of banks) {
+            dash(x - 1, y, 3, "#405b42");
+            dash(x, y - 1, 2, "#85985d");
+            if (rnd(2)) r(x - 1, y - 2, 1, 2, moss);
+        }
     }
-    claim("stream", () => stream(9), rotating);
-    claim("stream_end", () => stream(1), rotating);
-    claim("stream_corner", () => stream(12), rotating);
+    for (const key of ["stream", "stream_corner", "stream_end"]) {
+        variant([key], 12, (i) => stream(key, i), true);
+        register(tiles.at(-1));
+    }
 
     function pond(kind) {
         if (kind === "forest") woods(1);
