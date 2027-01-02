@@ -44,8 +44,8 @@ auto make_context() -> input_context {
     context.register_action("END", to_translation("Last row"));
     context.register_action("CONFIRM", to_translation("Show actions or toggle category"));
     for (const auto* action :
-         {"PAGE_UP", "PAGE_DOWN", "QUIT", "HELP_KEYBINDINGS", "INVENTORY_FILTER", "EXAMINE",
-          "WIELD", "WEAR", "TOGGLE_FAVORITE"}) {
+         {"NEXT_TAB", "PREV_TAB", "PAGE_UP", "PAGE_DOWN", "QUIT", "HELP_KEYBINDINGS",
+          "INVENTORY_FILTER", "EXAMINE", "WIELD", "WEAR", "TOGGLE_FAVORITE"}) {
         context.register_action(action);
     }
     context.register_action("SORT", to_translation("Sort inventory"));
@@ -82,16 +82,30 @@ auto lookup_key(input_context& context, const std::string& action) -> int {
     return inv_chars.valid(key) ? key : 0;
 }
 
-auto browser_frame::resize_frame(ui_adaptor& ui, int footer, bool tabs) -> void {
+auto tabbed_frame::draw_tabs(const input_context& context, bool show_hint) const -> void {
+    menu_style::draw_menu(frame, *layout, {});
+    menu_style::draw_menu_tabs(frame, *layout, tabs);
+    if (!show_hint) { return; }
+    int used = layout->tabs.x;
+    for (const auto& tab : tabs.tabs()) { used += utf8_width(tab.label) + 3; }
+    constexpr int width = 24;
+    if (used + width <= layout->width) {
+        const auto hint =
+            format_action_hints(context, {{"NEXT_TAB", to_translation("Switch view")}}, width);
+        draw_action_hints(frame, point(layout->width - width, layout->tabs.y + 1), hint, 1);
+    }
+}
+
+auto tabbed_frame::resize_frame(ui_adaptor& ui, int footer) -> void {
     const int width = std::min(TERMX, 2 * FULL_SCREEN_WIDTH);
     const point origin((TERMX - width) / 2, 0);
 
-    const int list_share = tabs && width < 100 ? 63 : 65;
+    const int list_share = tabs.active() != inventory_tab && width < 100 ? 63 : 65;
     layout = menu_style::calculate_menu_layout(
         {.width = width,
          .height = TERMY,
-         .top = tabs ? 0 : 1,
-         .primary_tabs = tabs,
+         .top = 0,
+         .primary_tabs = true,
          .summary_rows = 1,
          .pane_headings = true,
          .footer_rows = footer,
@@ -105,8 +119,8 @@ auto browser_frame::resize_frame(ui_adaptor& ui, int footer, bool tabs) -> void 
     ui.position_from_window(frame);
 }
 
-auto browser_frame::capacity(const Character& you, const std::string& suffix) const -> void {
-    if (layout->tabs.height) {
+auto tabbed_frame::capacity(const Character& you, const std::string& suffix) const -> void {
+    if (tabs.active() != inventory_tab) {
         const auto& area = layout->summary;
         const bool wide = area.width >= 105;
         const auto gauge =
@@ -206,7 +220,7 @@ struct search_origin {
 };
 
 using inventory_browser::item_id;
-class browser: private inventory_browser::browser_frame {
+class browser: private inventory_browser::tabbed_frame {
     avatar& you;
     input_context context = inventory_browser::make_context();
     const std::array<std::string, 4> orders{_("Category"), _("Name"), _("Heaviest"), _("Largest")};
@@ -403,9 +417,8 @@ class browser: private inventory_browser::browser_frame {
 
     auto resize(ui_adaptor& ui) -> void {
         resize_frame(
-            ui,
-            hints(menu_style::menu_text_width(std::min(TERMX, 2 * FULL_SCREEN_WIDTH)), true).size(),
-            false);
+            ui, hints(menu_style::menu_text_width(std::min(TERMX, 2 * FULL_SCREEN_WIDTH)), true)
+                    .size());
     }
 
     auto draw_rows(ui_adaptor& ui) -> void {
@@ -485,7 +498,7 @@ class browser: private inventory_browser::browser_frame {
     auto draw(ui_adaptor& ui) -> void {
         if (!layout) { return menu_style::draw_unavailable(frame); }
         frame.clear();
-        menu_style::draw_menu(frame, *layout, _("Inventory"));
+        draw_tabs(context);
         capacity(you, filter.empty() ? _("off") : filter);
         draw_rows(ui);
         menu_style::draw_heading(frame, layout->panes[1], _("Details"));
@@ -515,7 +528,10 @@ class browser: private inventory_browser::browser_frame {
             ui.invalidate_ui();
             ui_manager::redraw();
             const auto action = context.handle_input();
-            if (action == "QUIT" || action == "unload_all") { return action; }
+            if (action == "NEXT_TAB" || action == "PREV_TAB" || action == "QUIT"
+                || action == "unload_all") {
+                return action;
+            }
             if (action == "HELP_KEYBINDINGS") {
                 ui.mark_resize();
                 continue;
@@ -552,14 +568,18 @@ class browser: private inventory_browser::browser_frame {
     }
 
 public:
-    explicit browser(avatar& who): you(who) {}
-    auto run() -> void {
+    browser(avatar& who, tab_navigation& navigation): tabbed_frame(navigation), you(who) {}
+    auto run() -> bool {
         you.inv_restack();
-        rebuild({});
+        rebuild(tree.focus_id());
         while (true) {
             ui_adaptor ui;
             const auto action = browse(ui);
-            if (action == "QUIT") { return; }
+            if (action == "QUIT") { return false; }
+            if (action == "NEXT_TAB" || action == "PREV_TAB") {
+                tabs.cycle(action == "NEXT_TAB");
+                return true;
+            }
             // Remove callbacks before a handler can consume, merge or move a row.
             // The action picker resets the browser only once the player commits.
             if (action != "CONFIRM" && action != "REASSIGN" && action != "EXAMINE") { ui.reset(); }
@@ -581,7 +601,7 @@ public:
                     committed = examine_item_menu::dispatch(*it, action);
                 }
             }
-            if (you.activity || (committed && you.moves != moves)) { return; }
+            if (you.activity || (committed && you.moves != moves)) { return false; }
             ui.reset();
             you.inv_restack();
             rebuild(focus, target ? target.get() : nullptr);
@@ -590,4 +610,21 @@ public:
 };
 } // namespace
 
-auto game_menus::inv::common(avatar& you) -> void { browser(you).run(); }
+auto inventory_browser::open(avatar& you, view initial) -> void {
+    tab_navigation tabs(
+        {{inventory_tab, _("Inventory")},
+         {equipment_tab, _("Equipment")},
+         {protection_tab, _("Protection")}});
+    tabs.select(initial);
+    browser carried(you, tabs);
+    equipment_position equipment;
+    while (true) {
+        const bool switched =
+            tabs.active() == inventory_tab ? carried.run() : show_equipment(you, tabs, equipment);
+        if (!switched) { return; }
+    }
+}
+
+auto game_menus::inv::common(avatar& you) -> void {
+    inventory_browser::open(you, inventory_browser::inventory_tab);
+}

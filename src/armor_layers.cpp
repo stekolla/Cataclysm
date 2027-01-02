@@ -256,10 +256,10 @@ struct row {
 
 enum class preview { none, move, sort };
 
-class equipment_browser: private inventory_browser::browser_frame {
+class equipment_browser: private inventory_browser::tabbed_frame {
     Character& who;
     avatar& you = get_avatar();
-    tab_navigation tabs{{{0, _("Equipment")}, {1, _("Protection")}}};
+    inventory_browser::equipment_position& bookmark;
     input_context context{"SORT_ARMOR"};
     catalogue::tree items;
     catalogue::tree parts;
@@ -275,7 +275,7 @@ class equipment_browser: private inventory_browser::browser_frame {
     preview mode = preview::none;
     std::vector<item*> order;
     std::string changes;
-    auto protection() const -> bool { return tabs.active() == 1; }
+    auto protection() const -> bool { return tabs.active() == inventory_browser::protection_tab; }
     auto selected() const -> const row* {
         return items.focused() ? &rows[items.selected()] : nullptr;
     }
@@ -403,9 +403,26 @@ class equipment_browser: private inventory_browser::browser_frame {
         rebuild(focus);
     }
 
-    auto switch_view(bool manage = false, bool back = false) -> void {
+    auto switch_view(const std::string& action) -> bool {
+        const bool manage = action == "CONFIRM";
+        const bool back = action == "QUIT";
         auto* it = target();
-        if (!protection() && !back) {
+        const bool was_protection = protection();
+        if (manage || back) {
+            tabs.select(
+                was_protection
+                    ? inventory_browser::equipment_tab
+                    : inventory_browser::protection_tab);
+        } else {
+            tabs.cycle(action == "NEXT_TAB");
+            if (tabs.active() == inventory_browser::inventory_tab) {
+                bookmark =
+                    {it ? safe_reference<item>(*it) : safe_reference<item>{}, part.id().str(),
+                     filtered, offset, region_offset};
+                return false;
+            }
+        }
+        if (!was_protection && !back) {
             auto* garment = selected() && selected()->holder ? selected()->holder : it;
             if (garment && who.is_worn(*garment) && !garment->covers(part)) {
                 const auto found = std::ranges::find_if(regions, [&](const region& r) {
@@ -414,9 +431,9 @@ class equipment_browser: private inventory_browser::browser_frame {
                 if (found != regions.end()) { focus_part(found->bp); }
             }
         }
-        tabs.cycle(true);
         filtered = manage;
         rebuild(it, manage);
+        return true;
     }
 
     auto preview_order() -> void {
@@ -1019,13 +1036,7 @@ class equipment_browser: private inventory_browser::browser_frame {
     auto draw(ui_adaptor& ui) -> void {
         if (!layout) { return menu_style::draw_unavailable(frame); }
         frame.clear();
-        menu_style::draw_menu(frame, *layout, {});
-        menu_style::draw_menu_tabs(frame, *layout, tabs);
-        if (mode == preview::none && layout->width >= 64) {
-            const auto hint =
-                format_action_hints(context, {{"NEXT_TAB", to_translation("Switch view")}}, 24);
-            draw_action_hints(frame, point(layout->width - 24, layout->tabs.y + 1), hint, 1);
-        }
+        draw_tabs(context, mode == preview::none);
         const int count = std::ranges::count_if(regions, [](const region& r) {
             return r.enc.layer_penalty > 0;
         });
@@ -1129,7 +1140,13 @@ class equipment_browser: private inventory_browser::browser_frame {
 
     auto restore() -> void {
         if (!who.is_avatar() || !you.has_activity(ACT_ARMOR_LAYERS)) {
-            refresh(nullptr);
+            if (!bookmark.region.empty()) {
+                part = bodypart_str_id(bookmark.region).id();
+                filtered = bookmark.filtered;
+                offset = bookmark.offset;
+                region_offset = bookmark.region_offset;
+            }
+            refresh(bookmark.focus ? bookmark.focus.get() : nullptr);
             return;
         }
         const auto& activity = *you.activity;
@@ -1210,8 +1227,7 @@ class equipment_browser: private inventory_browser::browser_frame {
                     2,
                     static_cast<int>(
                         hints(menu_style::menu_text_width(std::min(TERMX, 2 * FULL_SCREEN_WIDTH)))
-                            .size())),
-                true);
+                            .size())));
         });
         ui.on_redraw([&](ui_adaptor& adaptor) { draw(adaptor); });
         ui.mark_resize();
@@ -1239,7 +1255,7 @@ class equipment_browser: private inventory_browser::browser_frame {
             if (action == "QUIT" || action == "NEXT_TAB" || action == "PREV_TAB"
                 || (protection() && action == "CONFIRM")) {
                 if (action == "QUIT" && !filtered && !protection()) { return action; }
-                switch_view(action == "CONFIRM", action == "QUIT");
+                if (!switch_view(action)) { return action; }
                 configure();
                 ui.mark_resize();
                 continue;
@@ -1299,21 +1315,42 @@ class equipment_browser: private inventory_browser::browser_frame {
     }
 
 public:
-    explicit equipment_browser(Character& wearer): who(wearer) {}
-    auto run() -> void {
+    equipment_browser(
+        Character& wearer, tab_navigation& navigation, inventory_browser::equipment_position& saved)
+        : tabbed_frame(navigation),
+          who(wearer),
+          bookmark(saved) {}
+    auto run() -> bool {
         restore();
         while (accessible()) {
             if (who.is_avatar() && you.moves < 0) {
                 resume_layers();
-                return;
+                return false;
             }
             ui_adaptor ui;
             const auto action = browse(ui);
             ui.reset();
-            if (action == "QUIT" || !accessible() || !perform(action)) { return; }
+            if (action == "NEXT_TAB" || action == "PREV_TAB") { return true; }
+            if (action == "QUIT" || !accessible() || !perform(action)) { return false; }
         }
+        return false;
     }
 };
 } // namespace
 
-void show_armor_layers_ui(Character& who) { equipment_browser(who).run(); }
+auto inventory_browser::show_equipment(
+    Character& who, tab_navigation& tabs, equipment_position& position) -> bool {
+    return equipment_browser(who, tabs, position).run();
+}
+
+void show_armor_layers_ui(Character& who) {
+    if (who.is_avatar()) {
+        inventory_browser::open(get_avatar(), inventory_browser::equipment_tab);
+        return;
+    }
+    tab_navigation tabs(
+        {{inventory_browser::equipment_tab, _("Equipment")},
+         {inventory_browser::protection_tab, _("Protection")}});
+    inventory_browser::equipment_position position;
+    inventory_browser::show_equipment(who, tabs, position);
+}
