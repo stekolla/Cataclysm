@@ -237,23 +237,23 @@ function pane(x, y, w, h) {
     line(x + 4, y + h - 6, x + w - 6, y + 3, "#3e7782", 2);
     line(x + 10, y + h - 5, x + w - 4, y + 6, "#3d6875");
 }
-function crack() {
+function crack(x = 16, y = 16, radius = 12) {
     for (let i = 0; i < 7; i++) {
         const a = i * 0.9 + 0.1,
-            ex = Math.round(16 + 12 * Math.cos(a)),
-            ey = Math.round(16 + 11 * Math.sin(a));
+            ex = Math.round(x + radius * Math.cos(a)),
+            ey = Math.round(y + (radius - 1) * Math.sin(a));
         trail(
             i % 2 ? edge : steel,
-            16,
-            16,
-            Math.round(16 + 6 * Math.cos(a - 0.34)),
-            Math.round(16 + 6 * Math.sin(a - 0.34)),
+            x,
+            y,
+            Math.round(x + radius / 2 * Math.cos(a - 0.34)),
+            Math.round(y + radius / 2 * Math.sin(a - 0.34)),
             ex,
             ey,
         );
     }
-    oval(16, 16, 4, 3, deep);
-    dash(14, 13, 5, silver);
+    oval(x, y, 4, 3, deep);
+    dash(x - 2, y - 3, 5, silver);
 }
 const entries = [],
     masks = new Map(),
@@ -693,6 +693,49 @@ for(const [family,shapes] of [
         }
         if(b)crack();corners(id)
     },true)
+}
+// A self-contained pane with two straight jambs. Shape the outside edge
+// last so reflections and broken glass stay inside the silhouette.
+function cornerGlass(rounded, armored, broken) {
+    r(0, 0, 32, 32, ink);
+    r(1, 0, 31, 31, body);
+    r(2, 0, 1, 30, lit);
+    dash(2, 29, 30, rim);
+    pane(3, 0, 29, 29);
+    line(6, 17, 16, 7, teal);
+    line(8, 17, 14, 11, blue);
+    if (broken) crack(15, 19, 8);
+    if (armored) {
+        for (const x of [9, 19]) {
+            r(x, 0, 4, 29, ink);
+            r(x + 1, 0, 2, 29, steel);
+            bolt(x + 1, 29);
+        }
+    }
+
+    // Inset bands follow the same radius or 45-degree bevel as the outline.
+    const bands = [ink, lit, body, body, rim, ink, deep, slate];
+    for (let y = 0; y < 32; y++) {
+        for (let x = 0; x < 32; x++) {
+            const dx = Math.max(0, x - 4), dy = Math.max(0, 27 - y);
+            const inset = rounded
+                ? 27.5 - Math.hypot(dx, dy)
+                : Math.min(y, 31 - x, (9 - x + y) / Math.SQRT2);
+            if (inset < 0) grid[y][x] = null;
+            else if (inset < bands.length) grid[y][x] = bands[Math.floor(inset)];
+        }
+    }
+}
+for (const family of ["windshield", "reinforced_windshield"]) {
+    for (const profile of ["angular", "rounded"]) {
+        for (const corner of ["nw", "ne", "sw", "se"]) {
+            const id = family + "_" + corner + "_" + profile;
+            part(id, broken => {
+                cornerGlass(profile === "rounded", family === "reinforced_windshield", broken);
+                corners(id);
+            }, true);
+        }
+    }
 }
 function door(id,b,open){
     const armored=id.startsWith("hd"), timber=id.includes("_wood"),carbon=id.includes("_carbon"),

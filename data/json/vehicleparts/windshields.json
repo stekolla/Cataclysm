@@ -96,7 +96,15 @@
       { "direction": "horizontal_rear", "symbol": "B" },
       { "direction": "split_pane_right", "symbol": "H", "looks_like": "windshield" },
       { "direction": "split_pane_left", "symbol": "j", "looks_like": "windshield" },
-      { "direction": "framed_front", "symbol": "T", "looks_like": "windshield" }
+      { "direction": "framed_front", "symbol": "T", "looks_like": "windshield" },
+      { "direction": "nw_angular", "symbol": "y", "looks_like": "windshield" },
+      { "direction": "ne_angular", "symbol": "u", "looks_like": "windshield" },
+      { "direction": "sw_angular", "symbol": "b", "looks_like": "windshield" },
+      { "direction": "se_angular", "symbol": "n", "looks_like": "windshield" },
+      { "direction": "nw_rounded", "symbol": "y", "looks_like": "windshield" },
+      { "direction": "ne_rounded", "symbol": "u", "looks_like": "windshield" },
+      { "direction": "sw_rounded", "symbol": "b", "looks_like": "windshield" },
+      { "direction": "se_rounded", "symbol": "n", "looks_like": "windshield" }
     ]
   },
   {
@@ -136,7 +144,15 @@
       { "direction": "horizontal_front", "symbol": "h" },
       { "direction": "horizontal_rear_edge", "symbol": "B" },
       { "direction": "barred_right", "symbol": "]", "looks_like": "reinforced_windshield" },
-      { "direction": "barred_left", "symbol": "[", "looks_like": "reinforced_windshield" }
+      { "direction": "barred_left", "symbol": "[", "looks_like": "reinforced_windshield" },
+      { "direction": "nw_angular", "symbol": "y", "looks_like": "reinforced_windshield" },
+      { "direction": "ne_angular", "symbol": "u", "looks_like": "reinforced_windshield" },
+      { "direction": "sw_angular", "symbol": "b", "looks_like": "reinforced_windshield" },
+      { "direction": "se_angular", "symbol": "n", "looks_like": "reinforced_windshield" },
+      { "direction": "nw_rounded", "symbol": "y", "looks_like": "reinforced_windshield" },
+      { "direction": "ne_rounded", "symbol": "u", "looks_like": "reinforced_windshield" },
+      { "direction": "sw_rounded", "symbol": "b", "looks_like": "reinforced_windshield" },
+      { "direction": "se_rounded", "symbol": "n", "looks_like": "reinforced_windshield" }
     ]
   }
 ]
