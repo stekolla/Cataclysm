@@ -117,6 +117,21 @@ visible overmap terrain.
   piece. Keep each piece legible with its neighbors hidden. Use interchangeable modules
   where a layout can change or the same ID appears in multiple positions.
 
+### Blend overmap terrain
+
+Use the shared meadow color at the edges of grassy lots. Keep local shadows close to
+buildings and trees. For connected landscapes, pair the terrain groups in
+[the renderer](../../src/sdltiles.cpp) with the
+[landscape generator](../../scripts/dusk_overmap/landscape.js). The renderer selects
+surface sprites from visible neighbors. The four side bits run clockwise from north.
+A diagonal affects a bay or clearing only when both adjacent sides connect. Forests
+also share a choice of tree crowns across each edge. Draw paths on the separate
+`om_trail` layer so hiding trails leaves the same trees in place.
+
+Keep the base terrain sprite for isolated previews. In the browser, check partial reveal,
+pan across the edge, and compare at two zoom levels. Check that special sites tint only
+nearby fields and leave roads, buildings and unknown terrain intact.
+
 ### Overmap iconography
 
 At a glance, players should be able to tell what kind of place this is, what they can

@@ -2,7 +2,6 @@
 {
     const path = "#b7a581",
         soil = "#8d6044",
-        grass = "#527151",
         water = "#318ba5";
     function canopy(x, y) {
         oval(x + 1, y + 1, 4, 4, fir);
@@ -49,7 +48,8 @@
         grid = blank(32, 32);
         seed = 92;
         ox = oy = 0;
-        base(grass, 24);
+        base(meadow, 24);
+        oval(16, 17, 14, 12, "#63815965");
         fence();
         r(4, 6, 24, 22, "#cbbfa1");
         tile(5, 7, 22, 19, blue);
@@ -67,7 +67,8 @@
         grid = blank(32, 32);
         ox = oy = 0;
         seed = hash(n);
-        base("#46634c", 12);
+        base(meadow, 12);
+        oval(16, 15, 12, 11, "#63815940");
         if (n === "cemetery") fence();
         else {
             r(14, 0, 4, 32, path);
@@ -134,7 +135,8 @@
         grid = blank(32, 32);
         ox = oy = 0;
         seed = hash(n);
-        base("#46634c", 18);
+        base(meadow, 18);
+        oval(16, 17, 12, 12, "#63815940");
         if (n === "garden" || n === "paintball") fence();
         if (n === "garden") {
             r(14, 5, 4, 23, path);
@@ -435,7 +437,8 @@
                 h = ["baseball", "rv", "fishing"].includes(i) ? 64 : 32;
             ox = oy = 0;
             seed = hash(i);
-            grid = blank(w, h, grass);
+            grid = blank(w, h, meadow);
+            const signs = [];
             for (let k = 0; k < (w * h) / 25; k++) dash(rnd(w - 2), rnd(h), 2, k % 2 ? pine : moss);
             function gate(x) {
                 r(x - 3, h - 6, 6, 6, path);
@@ -460,17 +463,24 @@
                 oval(x, y, a - 2, b - 2, water);
             }
             function trees(...pts) {
-                for (let p of pts) canopy(...p);
+                for (const [x, y] of pts) signs.push({ x, y, radius: 5, draw: canopy });
             }
             function ripple(x, y) {
-                dash(x, y, 5, "#79cfcb");
-                dash(x + 6, y - 1, 2, teal);
+                signs.push({
+                    x: x + 4,
+                    y,
+                    radius: 4,
+                    draw(a, b) {
+                        dash(a - 4, b, 5, "#79cfcb");
+                        dash(a + 2, b - 1, 2, teal);
+                    },
+                });
             }
             if (i === "baseball") {
                 rail(48);
                 oval(28, 26, 22, 20, "#647b4c");
                 poly("#bf9369", 28, 19, 44, 35, 28, 51, 12, 35);
-                poly(grass, 28, 25, 38, 35, 28, 45, 18, 35);
+                poly(meadow, 28, 25, 38, 35, 28, 45, 18, 35);
                 line(28, 49, 4, 25, W);
                 line(28, 49, 57, 20, W);
                 for (let [x, y] of [
@@ -553,7 +563,7 @@
             if (i === "fishing") {
                 rail(32);
                 oval(31, 30, 27, 25, path);
-                oval(31, 30, 24, 22, grass);
+                oval(31, 30, 24, 22, meadow);
                 pond(31, 29, 21, 18);
                 ripple(22, 17);
                 ripple(34, 41);
@@ -576,10 +586,15 @@
                 trees([23, 5], [72, 25]);
                 gate(48);
             }
-            return grid;
+            return { landscape: grid, signs };
         }
 
-        replaceArt("pond_field", () => recreation("pond"), { rotates: true });
+        facing("pond_field", (d) => {
+            const { landscape, signs } = recreation("pond");
+            grid = turnSiteGrid(landscape, d);
+            for (const sign of signs) drawSiteSign(turnSiteSign(sign, d));
+            return grid;
+        });
         const sites = {
             baseball: "baseball_field",
             rv: "rvpark_city",
@@ -592,12 +607,10 @@
             // Center these large signs across the join. Turn the entire lot before
             // drawing, then return each quadrant to the correct terrain ID.
             if (kind === "rv" || kind === "fishing") {
-                const background = recreation(kind);
+                const { landscape, signs } = recreation(kind);
                 const directions = seq(4).map((d) => {
-                    grid = turnSiteGrid(
-                        background.map((row) => row.slice()),
-                        d,
-                    );
+                    grid = turnSiteGrid(landscape.map((row) => row.slice()), d);
+                    for (const sign of signs) drawSiteSign(turnSiteSign(sign, d, 64, 64));
                     if (kind === "rv")
                         icon(
                             19,
@@ -631,8 +644,9 @@
             illustrate(
                 "city_building/" + site,
                 ({ w, h }) => {
-                    const image = recreation(kind);
-                    if (image.length !== h || image[0].length !== w) throw Error(site);
+                    const { landscape, signs } = recreation(kind);
+                    if (landscape.length !== h || landscape[0].length !== w) throw Error(site);
+                    return { signs };
                 },
                 { redraw: true },
             );

@@ -65,7 +65,6 @@
         for (const y of [8, 296])
             for (let x = 95; x < 124; x += 6) r(x, y, 2, 15, x === 107 ? gold : "#94a790");
         tower(47, 112);
-        pad(16, 208, 12);
         tank(42, 209, 8);
         tank(56, 202, 6);
         tank(56, 217, 6);
@@ -85,6 +84,9 @@
         for (let x = 177; x < 240; x += 6) r(x, 191, 3, 16, teal);
         r(179, 207, 56, 2, deep);
         for (let y = 116; y < 170; y += 23) dash(223, y + 17, 10, stripe);
+        return {
+            signs: [{ x: 16, y: 208, radius: 14, draw: (x, y) => pad(x, y, 12) }],
+        };
     });
     illustrate("overmap_special/mil_airfield", () => {
         lot(6, 4, 54, 216, tarmac);
@@ -104,27 +106,35 @@
         for (let x = 80; x < 128; x += 8) dash(x, 81, 4, stripe);
         for (const y of [66, 88]) hall(111, y, 11, 9, "sand", "");
         for (const y of [105, 137, 169]) hangar(95, y, 29, 26);
-        pad(78, 129, 11);
-        tower(77, 169);
         tank(71, 202, 7);
         tank(87, 202, 7);
         fence(124, 2, 124, 71);
         fence(124, 92, 124, 220);
+        return {
+            signs: [
+                { x: 78, y: 129, radius: 13, draw: (x, y) => pad(x, y, 11) },
+                { x: 77, y: 169, radius: 13, draw: tower },
+            ],
+        };
     });
     illustrate(
         "overmap_special/o_airport",
         () => {
             runway(0, 36, 352, 24);
             lot(64, 0, 160, 32, pave);
-            pad(79, 16, 12);
             hangar(98, 2, 27, 25);
-            tower(144, 17);
             hall(161, 4, 28, 21, "sea", "n");
             stalls(193, 0, 28, 31);
             for (const x of [112, 176]) {
                 r(x - 3, 26, 7, 13, tar);
                 r(x, 26, 1, 13, stripe);
             }
+            return {
+                signs: [
+                    { x: 79, y: 16, radius: 14, draw: (x, y) => pad(x, y, 12) },
+                    { x: 144, y: 17, radius: 13, draw: tower },
+                ],
+            };
         },
         { modules: ["s_air_runway", "s_air_runway_B"] },
     );
@@ -159,7 +169,8 @@
         for (let y of [3, 28]) for (let x = 18; x < 61; x += 7) dash(x, y, 3, gold);
     });
     illustrate(["overmap_special/Railroad Station", "city_building/railroad_city"], ({ h }) => {
-        at(0, h === 128 ? 0 : 32, () => {
+        const offset = h === 128 ? 0 : 32;
+        at(0, offset, () => {
             lot(0, 0, 96, 128, pave);
             for (let x of [2, 22]) {
                 r(x, 0, 9, 128, deep);
@@ -178,19 +189,30 @@
             }
             r(57, 60, 18, 9, slate);
             dash(59, 61, 14, teal);
-            oval(47, 64, 7, 7, ink);
-            oval(47, 64, 5, 5, bone);
-            r(46, 60, 2, 5, ink);
-            dash(47, 64, 4, ink);
         });
+        return {
+            signs: [
+                {
+                    x: 47,
+                    y: 64 + offset,
+                    radius: 7,
+                    draw: (x, y) => {
+                        oval(x, y, 7, 7, ink);
+                        oval(x, y, 5, 5, bone);
+                        r(x - 1, y - 4, 2, 5, ink);
+                        dash(x, y, 4, ink);
+                    },
+                },
+            ],
+        };
     });
     illustrate("overmap_special/Rest_Area", () => {
         stalls(0, 0, 64, 31);
         r(0, 12, 64, 9, tar);
         r(29, 21, 6, 26, chalk);
         gable(10, 43, 44, 16, "clay");
-        for (const x of [5, 14, 51, 59]) tree(x, 38);
         tile(26, 43, 12, 6, teal);
+        return { signs: [5, 14, 51, 59].map((x) => ({ x, y: 38, radius: 7, draw: tree })) };
     });
     illustrate("overmap_special/cargoship", () => {
         lot(0, 0, 32, 64, ocean);

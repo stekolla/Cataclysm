@@ -1,4 +1,21 @@
 // Industrial sites, services, and visibly distinct facility levels.
+function miGoGround(x, y, width, height) {
+    lot(x, y, width, height, meadow);
+    const cx = x + width / 2;
+    const cy = y + height / 2;
+    weatheredGround(cx, cy, width / 2 - 2, height / 2 - 1, ["#514e4d", "#564457", "#422f46"]);
+    for (let i = 0; i < 10; i++) {
+        const angle = (i * 2 * Math.PI) / 10;
+        const dx = Math.cos(angle) * (width / 2 - 6);
+        const dy = Math.sin(angle) * (height / 2 - 6);
+        const tipX = cx + dx;
+        const tipY = cy + dy;
+        trail("#95616c", cx, cy, cx + dx * 0.5, cy + dy * 0.65, tipX - 2, tipY, tipX, tipY - 2);
+        oval(Math.round(tipX), Math.round(tipY - 2), 2, 1, "#412f42");
+        dash(tipX - 1, tipY - 3, 2, "#be7876");
+    }
+}
+
 {
     const gravel = "#626c65";
     const concrete = "#566773";
@@ -650,7 +667,7 @@
 
     // Unusual surface forms use locally visible landmarks.
     family(/(?:mi-go|migo)/, () => {
-        base("#57475b");
+        miGoGround(0, 0, 32, 32);
         for (let n of [0, 1, 2]) {
             oval(16 + (n - 1) * 6, 16 + n * 3, 6, 9, "#332d4b");
             oval(16 + (n - 1) * 6, 14 + n * 3, 4, 7, "#8b647f");

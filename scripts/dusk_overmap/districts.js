@@ -13,6 +13,9 @@
             dash(x + u, y + h - 3, 4, "#2f495a");
         }
     }
+    function streetTrees(points) {
+        return points.map(([x, y]) => ({ x, y, radius: 7, draw: tree }));
+    }
     // Left edge, setback, frontage, depth, roof finish, facade.
     const rows = {
         urban_13_dense_house_apt_house: [
@@ -135,11 +138,15 @@
         hall(3, 24, 19, 30, "clay");
         hall(41, 24, 19, 30, "clay");
         r(24, 27, 15, 18, lawn);
-        tree(31, 33);
         r(29, 41, 5, 23, chalk);
         gable(20, 44, 23, 12, "brick");
-        tree(5, 6);
-        tree(59, 6);
+        return {
+            signs: streetTrees([
+                [31, 33],
+                [5, 6],
+                [59, 6],
+            ]),
+        };
     });
     illustrate("city_building/urban_36_projects", () => {
         stalls(0, 26, 32, 17);
@@ -149,8 +156,7 @@
             for (let x = 7; x < 54; x += 10) dash(x, y + 14, 6, amber);
         }
         hall(34, 19, 25, 23, "brick", "w");
-        tree(25, 22);
-        tree(6, 22);
+        return { signs: streetTrees([[25, 22], [6, 22]]) };
     });
     illustrate("city_building/urban_37_office_tower_beehive", () => {
         lot(0, 0, 64, 64, pave);
@@ -158,9 +164,16 @@
         hall(3, 36, 24, 21, "smoke");
         glass(9, 8, 46, 25);
         dash(10, 20, 44, silver);
-        for (let x = 32; x < 59; x += 8) tree(x, 49);
         tile(23, 35, 17, 7, slate);
         dash(24, 36, 15, teal);
+        return {
+            signs: streetTrees([
+                [32, 49],
+                [40, 49],
+                [48, 49],
+                [56, 49],
+            ]),
+        };
     });
     illustrate("city_building/urban_41_library", () => {
         r(27, 45, 10, 19, chalk);
@@ -168,10 +181,14 @@
         gable(5, 27, 54, 22, "brick");
         for (let x = 12; x < 54; x += 6) r(x, 48, 3, 7, bone);
         hall(19, 14, 26, 32, "sand");
-        tree(6, 6);
-        tree(57, 6);
-        tree(6, 56);
-        tree(56, 56);
+        return {
+            signs: streetTrees([
+                [6, 6],
+                [57, 6],
+                [6, 56],
+                [56, 56],
+            ]),
+        };
     });
     illustrate(["city_building/vending_park", "overmap_special/vending_park"], () => {
         r(9, 5, 47, 23, pave);

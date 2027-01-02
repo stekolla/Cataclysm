@@ -169,16 +169,26 @@
         rotating,
     );
     claim(
-        matching(/golf course|community park$|^park$|courtyard|^plaza$|state park$/),
+        matching(/golf course|community park$|^park$|courtyard|^plaza$/),
         () => {
             base(meadow);
             r(13, 0, 6, 32, "#948974");
             r(0, 13, 32, 6, "#948974");
-            tree(6, 9);
-            tree(26, 26, 1);
             oval(7, 25, 4, 3, teal);
+            const paths = grid;
+            return seq(4).map((facing) => {
+                grid = turnSiteGrid(paths, facing).map((row) => row.slice());
+                for (const anchor of [
+                    { x: 8, y: 10, type: 0 },
+                    { x: 23, y: 23, type: 1 },
+                ]) {
+                    const { x, y, type } = turnSiteSign(anchor, facing);
+                    tree(x, y, type);
+                }
+                return grid;
+            });
         },
-        rotating,
+        { rotates: true, directional: true },
     );
     claim(
         group("baseball field", "stadium field"),
@@ -270,9 +280,9 @@
         () => {
             base();
             roof(5, 6, 22, 14, "pine");
-            for (let x of [5, 15, 25]) tree(x, 27, 1);
+            return pineFrames([5, 26, 1], [15, 26, 1], [25, 26, 1]);
         },
-        { rotates: true },
+        { rotates: true, directional: true },
     );
     claim("omt_obsolete", () => {
         base(meadow);

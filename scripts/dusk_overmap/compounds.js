@@ -69,9 +69,20 @@
         compound(12, 11, 40, 42, 5);
         for (const x of [16, 40]) gable(x, 16, 9, 30, "stone");
         gable(20, 13, 24, 9, "clay");
-        r(31, 26, 2, 12, ink);
-        r(33, 26, 7, 4, red);
         for (const x of [23, 35]) watch(x + 3, 51);
+        return {
+            signs: [
+                {
+                    x: 32,
+                    y: 32,
+                    radius: 7,
+                    draw(x, y) {
+                        r(x - 1, y - 6, 2, 12, ink);
+                        r(x + 1, y - 6, 7, 4, red);
+                    },
+                },
+            ],
+        };
     });
     illustrate(
         "overmap_special/evac_center",
@@ -105,7 +116,9 @@
             r(228, 263, 24, 25, pave);
             for (let y = 270; y < 287; y += 4) dash(230, y, 20, chalk);
             hall(222, 252, 36, 15, "brick");
-            badge(240, 241, "home", "#397f87");
+            return {
+                signs: [{ x: 240, y: 241, radius: 7, draw: (x, y) => badge(x, y, "home", "#397f87") }],
+            };
         },
         {
             modules: [
@@ -168,9 +181,20 @@
         oval(32, 41, 20, 20, deep);
         oval(32, 41, 18, 18, chalk);
         oval(32, 41, 16, 16, slate);
-        for (const x of [24, 36]) r(x, 32, 4, 19, bone);
-        r(28, 40, 10, 4, bone);
         for (const x of [11, 52]) for (const y of [22, 60]) pip(x, y, amber);
+        return {
+            signs: [
+                {
+                    x: 32,
+                    y: 41,
+                    radius: 9,
+                    draw(x, y) {
+                        for (const dx of [-8, 4]) r(x + dx, y - 9, 4, 19, bone);
+                        r(x - 4, y - 1, 10, 4, bone);
+                    },
+                },
+            ],
+        };
     });
     illustrate("overmap_special/shooting range", () => {
         gable(1, 2, 30, 13, "clay");
@@ -191,6 +215,7 @@
         dash(x - 2, y - 2, 3, gold);
     }
     illustrate("overmap_special/Mi-Go Encampment", () => {
+        miGoGround(0, 0, 64, 32);
         for (let y of [6, 16, 25]) {
             line(16, 16, 53, y, ink, 4);
             line(16, 16, 53, y, "#a25a68", 2);
@@ -200,8 +225,9 @@
         pod(33, 16, 8);
     });
     illustrate("overmap_special/Migoship", () => {
-        lot(0, 0, 64, 96, "#172a39");
+        lot(0, 0, 64, 96, "#162736");
         poly(ink, 32, 2, 55, 18, 62, 55, 48, 82, 32, 94, 16, 82, 2, 55, 9, 18);
+        poly("#422f46", 32, 5, 52, 20, 59, 54, 45, 81, 32, 90, 19, 81, 5, 54, 12, 20);
         for (const x of [19, 45]) {
             for (let y = 22; y <= 74; y += 13) {
                 line(32, 40, x, y, "#aa736e", 4);

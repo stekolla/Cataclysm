@@ -5,11 +5,11 @@
     const verge = "#526652";
 
     function lotTexture() {
-        r(0, 0, 32, 32, verge);
+        r(0, 0, 32, 32, meadow);
         for (let index = 0; index < 20; index++) {
             const x = rnd(32);
             const y = rnd(32);
-            r(x, y, 2, 1, index % 2 ? "#77906b" : "#435c4b");
+            r(x, y, 2, 1, index % 2 ? "#77906b80" : "#344c4270");
         }
     }
 
@@ -80,9 +80,9 @@
             r(11, 0, 6, 16, gravel);
             r(11, 8, 11, 8, gravel);
             mobileHome(5, 12, 23, 11, "sea");
-            tree(26, 28);
+            return pineFrames([25, 25]);
         },
-        { rotates: true },
+        { rotates: true, directional: true },
     );
 
     // A north-facing internal road is vertical. Its west/east parkways attach
@@ -157,10 +157,9 @@
             r(9, 0, 14, 10, gravel);
             roof(5, 9, 22, 13, "sand");
             r(11, 21, 9, 4, "#9a7457");
-            tree(6, 26);
-            tree(26, 27);
+            return pineFrames([6, 25], [25, 25]);
         },
-        { rotates: true },
+        { rotates: true, directional: true },
     );
 
     for (const [id, x, y] of [
@@ -284,8 +283,7 @@
             case "book":
             case "tool":
             case "meal":
-                badge(16, 20, sign, shadow);
-                break;
+                return uprightFrames([{ x: 16, y: 20, draw: (x, y) => badge(x, y, sign, shadow) }]);
             case "market":
             case "awning":
                 for (let x = left + 1; x < left + width - 2; x += 3) {
@@ -361,6 +359,13 @@
         }
     }
 
+    function claimStorefront(keys, color, width, sign) {
+        claim(keys, () => storefront(color, width, sign), {
+            rotates: true,
+            directional: ["med", "book", "tool", "meal"].includes(sign),
+        });
+    }
+
     const darkSign = "#43405b";
     function visibleName(id) {
         return names[id]?.toLowerCase().replace(/[, ]+((upper )?roof|\d+(st|nd|rd|th) floor).*$/u, "");
@@ -380,7 +385,7 @@
     for (const [color, width, labels, sign] of storefronts) {
         const keys = standaloneIds(labels);
         if (keys.length) {
-            claim(keys, () => storefront(color, width, sign), { rotates: true });
+            claimStorefront(keys, color, width, sign);
         }
     }
 
@@ -448,16 +453,15 @@
         r(14, 0, 4, 11, gravel);
         roof(6, 10, 20, 14, color);
         r(11, 9, 10, 3, gravel);
-        tree(4, 21);
-        tree(26, 28);
     }
 
     claim(
         standaloneIds(["cabin", "rural house", "hunting lodge", "riverside dwelling", "swamp shack"]),
         () => {
             cabinArt("clay", lawn);
+            return pineFrames([5, 21], [26, 26]);
         },
-        { rotates: true },
+        { rotates: true, directional: true },
     );
     claim(
         standaloneIds(["ruined cabin", "incomplete cabin", "outbuilding"]),
@@ -465,8 +469,9 @@
             cabinArt("clay", lawn);
             r(16, 13, 6, 3, ink);
             r(16, 17, 2, 4, ink);
+            return pineFrames([5, 21], [26, 26]);
         },
-        { rotates: true },
+        { rotates: true, directional: true },
     );
 
     const civic = [
@@ -524,16 +529,12 @@
             r(13, 0, 6, 32, gravel);
             dash(0, 15, 32, gravel);
             r(0, 16, 32, 3, gravel);
-            for (const x of [6, 25]) {
-                for (const y of [8, 25]) {
-                    tree(x, y, 1);
-                }
-            }
             oval(16, 17, 5, 5, deep);
             oval(16, 17, 4, 3, teal);
             dash(15, 16, 3, blue);
+            return pineFrames([6, 8, 1], [25, 8, 1], [6, 25, 1], [25, 25, 1]);
         },
-        { rotates: true },
+        { rotates: true, directional: true },
     );
     claim(
         standaloneIds(["pool"]),
@@ -598,12 +599,10 @@
                     }
                     roof(5, 47, 15, 13, "sand");
                     panel(34, 47, 8, 11, "#8d9280", chalk, deep);
-                    for (const column of [6, 57]) {
-                        tree(column, 62);
-                    }
                 });
+                if (roofId) return pineFrames([x ? 25 : 6, 26]);
             },
-            { rotates: true },
+            { rotates: true, directional: Boolean(roofId) },
         );
     }
 
@@ -658,7 +657,7 @@
         [["afs_augmentation_clinic_n2", "afs_augmentation_clinic_n3"], "sea", 23, "glass"],
         [["afs_augmentation_clinic_n4"], "sea", 18, "glass"],
     ]) {
-        claim(keys, () => storefront(color, width, sign), { rotates: true });
+        claimStorefront(keys, color, width, sign);
     }
 
     const shelterGround = ["lmoe", "lmoe_roof"];
@@ -666,13 +665,11 @@
         shelterGround,
         () => {
             lotTexture();
-            tree(5, 8);
-            tree(26, 9);
-            tree(7, 26);
             r(7, 13, 15, 10, "#64705d");
             panel(12, 14, 9, 6, "#506469", "#99a49b", deep);
+            return pineFrames([5, 8], [26, 9], [7, 26]);
         },
-        { rotates: true },
+        { rotates: true, directional: true },
     );
 
     // Shared ordinary rooms reveal no details of what may occupy them.
@@ -774,9 +771,9 @@
                 roof(x, y, 8, 6, col);
             }
             oval(16, 23, 3, 2, asphalt);
-            tree(25, 28);
+            return pineFrames([25, 25]);
         },
-        { rotates: true },
+        { rotates: true, directional: true },
     );
     claim(
         ["pavilion", "pavilion_1", "pavilion_roof", "pavilion_roof_1"],
@@ -785,9 +782,9 @@
             r(12, 0, 8, 15, gravel);
             panel(6, 9, 20, 16, "#547976", chalk, deep);
             dash(7, 17, 18, inks.sea[1]);
-            tree(25, 28);
+            return pineFrames([25, 25]);
         },
-        { rotates: true },
+        { rotates: true, directional: true },
     );
     for (const [key, mask] of [
         ["s_vfw_north_walk", 9],

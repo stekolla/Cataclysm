@@ -16,7 +16,8 @@
     function groundSite(ids, draw, { turns = 0, retain = false } = {}) {
         illustrate(
             ids,
-            ({ cells, w, h }) => {
+            ({ cells }) => {
+                const backgrounds = new Map();
                 if (retain) {
                     for (const { x, y, key, raw } of cells) {
                         const entry = unique.get(key);
@@ -27,13 +28,30 @@
                                   ["north", "west", "south", "east"].indexOf(raw.slice(key.length + 1)),
                               )
                             : 0;
-                        const fg = Array.isArray(entry.fg) ? entry.fg[turn % entry.fg.length] : entry.fg;
+                        const sprites = Array.isArray(entry.fg) ? entry.fg : [entry.fg];
+                        if (sprites.length > 1 && typeof sprites[0] === "string") {
+                            const frames = sprites.map((sprite) => spritePixels.get(sprite));
+                            if (frames.some((frame) => !frame)) continue;
+                            const ground = grid.slice(y, y + 32).map((row) => row.slice(x, x + 32));
+                            const north = turnSiteGrid(ground, (4 - turn) % 4);
+                            // Preserve the chosen direction of the original art underneath the
+                            // rotating composition, including signs and trees already on it.
+                            backgrounds.set(
+                                key,
+                                seq(4).map((facing) => {
+                                    const sprite = frames[facing % frames.length];
+                                    return turnSiteGrid(north, facing).map((row, j) =>
+                                        row.map((pixel, i) => blend(pixel, sprite[j][i])),
+                                    );
+                                }),
+                            );
+                            for (let j = y; j < y + 32; j++) grid[j].fill(null, x, x + 32);
+                            continue;
+                        }
+                        const fg = sprites[0];
                         const sprite = spritePixels.get(typeof fg === "object" ? fg.sprite : fg);
                         if (!sprite) continue;
-                        const layer =
-                            Array.isArray(entry.fg) && typeof fg === "string"
-                                ? sprite
-                                : turnSiteGrid(sprite, turn);
+                        const layer = turnSiteGrid(sprite, turn);
                         for (let j = 0; j < 32; j++)
                             for (let i = 0; i < 32; i++)
                                 grid[y + j][x + i] = blend(grid[y + j][x + i], layer[j][i]);
@@ -50,6 +68,7 @@
                 return {
                     mask: mask.some((row) => row.includes(true)) ? turnSiteGrid(mask, undo) : undefined,
                     signs: signs.map((s) => turnSiteSign(s, undo, artWidth, artHeight)),
+                    backgrounds,
                 };
             },
             { redraw: true },
@@ -75,9 +94,16 @@
             for (let b = y; b < y + h; b++) if (mask[b]?.[a] !== undefined) mask[b][a] = true;
     }
     function canopy(x, y, size = 4) {
-        oval(x + 1, y + 1, size, size, fir);
-        oval(x, y, size, size - 1, pine);
-        oval(x - 1, y - 1, Math.max(1, size - 2), Math.max(1, size - 3), moss);
+        signs.push({
+            x,
+            y,
+            radius: size + 1,
+            draw: (x, y) => {
+                oval(x + 1, y + 1, size, size, fir);
+                oval(x, y, size, size - 1, pine);
+                oval(x - 1, y - 1, Math.max(1, size - 2), Math.max(1, size - 3), moss);
+            },
+        });
     }
     function entrance(x, y) {
         tile(x - 5, y - 1, 10, 4, ink);
@@ -124,10 +150,17 @@
     groundSite(
         "city_building/town_hall",
         () => {
-            oval(32, 28, 9, 9, ink);
-            oval(32, 28, 7, 7, W);
-            r(31, 22, 2, 7, ink);
-            line(32, 28, 36, 30, ink, 2);
+            signs.push({
+                x: 32,
+                y: 28,
+                radius: 9,
+                draw: (x, y) => {
+                    oval(x, y, 9, 9, ink);
+                    oval(x, y, 7, 7, W);
+                    r(x - 1, y - 6, 2, 7, ink);
+                    line(x, y, x + 4, y + 2, ink, 2);
+                },
+            });
             for (const x of [21, 27, 34, 40]) r(x, 50, 3, 6, W);
             entrance(32, 58);
         },
@@ -322,9 +355,17 @@
             for (let j = 0; j < 4; j++) dash(56 - j * 2, 82 + j * 2, 48 + j * 4, silver);
             for (let x of [9, 121]) garden(x, 85, 30);
             for (let x of [16, 28, 40, 111, 123, 135]) {
-                r(x, 65, 2, 18, ink);
-                r(x, 65, 1, 17, W);
-                r(x + 1, 65, 6, 13, x % 3 === 1 ? Y : x % 3 === 2 ? B : R);
+                const color = x % 3 === 1 ? Y : x % 3 === 2 ? B : R;
+                signs.push({
+                    x,
+                    y: 73,
+                    radius: 6,
+                    draw: (x, y) => {
+                        r(x, y - 5, 2, 11, ink);
+                        r(x, y - 5, 1, 10, W);
+                        r(x + 1, y - 5, 6, 7, color);
+                    },
+                });
             }
             entrance(80, 80);
             structure(6, 6, 60, 60);
@@ -872,12 +913,6 @@
         dash(x + 1, y + 2, 4, deep);
         dash(x + 1, y + 6, 4, slate);
     }
-    function flag(x, y) {
-        r(x - 1, y - 8, 3, 11, ink);
-        r(x, y - 7, 1, 10, W);
-        poly(ink, x + 1, y - 9, x + 11, y - 6, x + 1, y - 2);
-        poly(R, x + 1, y - 8, x + 9, y - 6, x + 1, y - 3);
-    }
     function tent(x, y, c) {
         poly(ink, x - 9, y + 5, x, y - 7, x + 6, y - 7, x + 13, y + 5);
         poly(c, x - 7, y + 4, x, y - 5, x + 6, y - 5, x + 11, y + 4);
@@ -975,43 +1010,10 @@
         { retain: true },
     );
     groundSite(
-        "overmap_special/golf course",
-        () => {
-            for (let [x, y] of [
-                [24, 19],
-                [48, 21],
-                [76, 27],
-                [36, 61],
-                [85, 74],
-            ])
-                flag(x, y);
-            entrance(111, 35);
-        },
-        { retain: true },
-    );
-    groundSite(
         "overmap_special/Luna Park",
         () => {
-            for (let [x, y] of [
-                [35, 38],
-                [68, 33],
-            ]) {
-                if (x === 35) {
-                    oval(x, y, 14, 13, ink);
-                    oval(x, y, 12, 11, "#43606a");
-                    for (let j = 0; j < 8; j++) {
-                        let a = (j * Math.PI) / 4,
-                            u = Math.round(x + 12 * Math.cos(a)),
-                            v = Math.round(y + 11 * Math.sin(a));
-                        line(x, y, u, v, W);
-                        tile(u - 3, v - 2, 6, 5, [Y, R, B, W][j % 4]);
-                    }
-                    oval(x, y, 3, 3, R);
-                } else {
-                    tile(x - 6, y - 3, 6, 5, R);
-                    tile(x + 2, y + 1, 6, 5, Y);
-                }
-            }
+            tile(62, 30, 6, 5, R);
+            tile(70, 34, 6, 5, Y);
             canopy(11, 37);
             canopy(16, 45);
             canopy(79, 54);
@@ -1035,13 +1037,24 @@
         r(29, 0, 5, 48, "#a99574");
         r(15, 30, 35, 4, "#a99574");
         roof(40, 4, 20, 12, "clay");
-        tent(15, 20, "#f19a52");
-        tent(46, 40, "#80b7a7");
-        tent(19, 48, "#c66c54");
+        for (const [x, y, color] of [
+            [15, 20, "#f19a52"],
+            [46, 40, "#80b7a7"],
+            [19, 48, "#c66c54"],
+        ]) {
+            signs.push({ x, y, radius: 13, draw: (x, y) => tent(x, y, color) });
+        }
         oval(32, 30, 6, 5, deep);
         oval(32, 30, 4, 3, "#864634");
-        poly(R, 29, 32, 32, 25, 35, 32);
-        dash(31, 31, 3, Y);
+        signs.push({
+            x: 32,
+            y: 30,
+            radius: 5,
+            draw: (x, y) => {
+                poly(R, x - 3, y + 2, x, y - 5, x + 3, y + 2);
+                dash(x - 1, y + 1, 3, Y);
+            },
+        });
         entrance(31, 3);
         structure(40, 4, 20, 12);
     });

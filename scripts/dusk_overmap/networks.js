@@ -1,4 +1,92 @@
 // Landscape and route sprites use ground colors and centered joins from the base Dusk set.
+function weatheredGround(cx, cy, rx, ry, [fringe, soil, center]) {
+    const phase = rnd(30) / 5;
+    for (let y = cy - ry - 2; y <= cy + ry + 2; y++) {
+        for (let x = cx - rx - 2; x <= cx + rx + 2; x++) {
+            const dx = (x - cx) / rx;
+            const dy = (y - cy) / ry;
+            const angle = Math.atan2(dy, dx);
+            const edge = 0.9 + 0.1 * Math.sin(3 * angle + phase) + 0.07 * Math.cos(7 * angle);
+            const distance = Math.hypot(dx, dy) / edge;
+            if (distance > 1) continue;
+            r(x, y, 1, 1, distance > 0.83 ? fringe : distance > 0.55 ? soil : center);
+        }
+    }
+}
+
+function drawHoneycomb(keep) {
+    // A sixteen-pixel honeycomb repeats on both sides of the 32-pixel cell.
+    for (let y = -8; y < 40; y += 8) {
+        for (let x = -8; x < 40; x += 16) {
+            const u = x + (Math.abs(y / 8) % 2 ? 8 : 0);
+            if (!keep(u, y)) continue;
+            // The center may lie in the neighboring tile. Both slices use the same wax.
+            const cell = (Math.floor(u / 8) & 3) + (Math.floor(y / 8) & 3);
+            const wax = cell < 2 ? "#ffcc63" : cell > 4 ? "#694531" : "#926036";
+            poly(
+                "#423329",
+                u,
+                y - 5,
+                u + 7,
+                y - 2,
+                u + 7,
+                y + 3,
+                u,
+                y + 6,
+                u - 7,
+                y + 3,
+                u - 7,
+                y - 2,
+            );
+            poly(
+                "#be8b49",
+                u,
+                y - 4,
+                u + 6,
+                y - 1,
+                u + 6,
+                y + 2,
+                u,
+                y + 5,
+                u - 6,
+                y + 2,
+                u - 6,
+                y - 1,
+            );
+            poly(
+                wax,
+                u,
+                y - 3,
+                u + 4,
+                y - 1,
+                u + 4,
+                y + 1,
+                u,
+                y + 3,
+                u - 4,
+                y + 1,
+                u - 4,
+                y - 1,
+            );
+            dash(u - 2, y - 2, 4, "#edbd6c");
+        }
+    }
+}
+
+function fungalGround() {
+    base("#55546a", 26);
+    for (let i = 0; i < 10; i++) {
+        const x = 3 + rnd(26);
+        const y = 3 + rnd(26);
+        const width = 1 + rnd(4);
+        const towardCenter = x < 16 ? 1 : -1;
+        trail("#a99aba", x, y, x + 3 * towardCenter, y + 2, x + 5 * towardCenter, y + 2);
+        oval(x, y + 1, width, 2, "#4b5261");
+        oval(x, y, width, width > 3 ? 2 : 1, i % 2 ? "#aab9b3" : "#b9a3cc");
+        dash(x - 1, y - 1, 2, cold);
+    }
+}
+
 {
     const rotating = { rotates: true };
     const rock = "#293640";
@@ -10,9 +98,24 @@
     const grassEdge = "#7c956d";
 
     function countryRoad(mask, forest, paved) {
-        if (forest) woods(1);
-        else base();
+        base();
+        const signs = [];
+        if (forest) {
+            // Keep canopy off the connected road edges so its shoulder reads
+            // through a row of otherwise irregular trees.
+            for (const [x, y, adjacent] of [
+                [7, 8, 12],
+                [24, 9, 10],
+                [7, 24, 5],
+                [24, 24, 3],
+            ]) {
+                if ((mask & adjacent) === adjacent) continue;
+                oval(x, y + 1, 5, 3, "#385445");
+                signs.push({ x, y, draw: (a, b) => tree(a, b, x % 2) });
+            }
+        }
         roadSurface(mask, paved ? "om_rural_road_small" : "dirt_road");
+        if (forest) return uprightFrames(signs);
     }
 
     // Match the actual road sides of north-facing rural and agricultural mapgen.
@@ -27,7 +130,7 @@
             claim(
                 `rural_road${suffix}${forestSuffix}`,
                 () => countryRoad(mask, forest, true),
-                rotating,
+                { rotates: true, directional: forest },
             );
         }
     }
@@ -40,7 +143,7 @@
         ["dirt_road_3way_forest", 7, true],
         ["dirt_road_turn_forest", 5, true],
     ]) {
-        replaceArt(keys, () => countryRoad(mask, forest, false), rotating);
+        replaceArt(keys, () => countryRoad(mask, forest, false), { rotates: true, directional: forest });
     }
 
     replaceArt("road_nesw_manhole", () => {
@@ -155,38 +258,46 @@
         dash(19, 18, 3, "#c8b680");
     });
 
-    // The approach keeps the same road edges as a basic street. Only the
-    // deck has water on both sides; the bridgeheads are land tiles.
-    function bridgeDeck(rail) {
+    // Both banks stay visible beside the bridge. The north-facing bridgehead
+    // points away from the water, with the deck joining on its south edge.
+    function bridgeDeck(rail, approach = false) {
         water();
-        r(6, 0, 20, 32, "#183746");
-        r(7, 0, 18, 32, slate);
-        r(9, 0, 14, 32, tar);
+        if (approach) {
+            for (let x = 0; x < 32; x++) {
+                const bank = 8 + Math.round(3 * Math.sin((x * Math.PI) / 31));
+                r(x, 0, 1, bank - 2, meadow);
+                r(x, bank - 2, 1, 1, grassEdge);
+                r(x, bank - 1, 1, 2, "#a49b73");
+                r(x, bank + 1, 1, 3, shallowWater);
+            }
+            roadSurface(9, "road");
+        }
+        const first = approach ? 5 : 0;
+        r(24, first, 3, 32 - first, "#112d4266");
+        r(6, first, 20, 32 - first, "#183746");
+        r(7, first, 18, 32 - first, slate);
+        r(9, first, 14, 32 - first, tar);
         for (const x of [7, 24]) {
-            r(x, 0, 1, 32, concrete);
-            for (let y = 3; y < 32; y += 8) r(x, y, 1, 2, bone);
+            r(x, first, 1, 32 - first, concrete);
+            for (let y = 6; y < 32; y += 8) {
+                r(x - 1, y, 3, 3, ink);
+                r(x - 1, y, 2, 2, "#a9a38c");
+            }
         }
         if (rail) {
             r(12, 0, 8, 32, "#584f4b");
             for (let y = 1; y < 32; y += 4) dash(12, y, 8, "#b88b6a");
             for (const x of [14, 17]) r(x, 0, 1, 32, silver);
         } else {
-            for (let y = 1; y < 32; y += 8) r(15, y, 2, 4, gold);
+            for (let y = approach ? 10 : 2; y < 32; y += 8) {
+                r(14, y, 4, 4, "#b79965");
+                r(15, y, 2, 4, "#ebc582");
+            }
         }
     }
-    replaceArt("bridge bridge_road", () => bridgeDeck(false), rotating);
+    replaceArt("bridge bridge_road bridge_under", () => bridgeDeck(false), rotating);
     replaceArt("railroad_bridge", () => bridgeDeck(true), rotating);
-    replaceArt(
-        "bridgehead_ramp bridgehead_ground",
-        () => {
-            route(9, "road");
-            for (const x of [7, 24]) {
-                r(x, 8, 1, 16, concrete);
-                for (const y of [9, 14, 19]) r(x, y, 1, 2, silver);
-            }
-        },
-        rotating,
-    );
+    replaceArt("bridgehead_ramp bridgehead_ground", () => bridgeDeck(false, true), rotating);
 
     function damDeck(roadway, ramp) {
         if (ramp) route(9, "road");
@@ -300,10 +411,10 @@
     function cultivars(kind) {
         if (kind === "crop") return cropRows(0, 0, 32, 32);
         base(cropSoil);
-        for (let x = 3; x < 32; x += 6) {
+        for (let x = 3; x < 32; x += kind === "hay" ? 8 : 6) {
             r(x - 1, 0, 4, 32, "#534c38");
             r(x, 0, 2, 32, kind === "hay" ? "#a18c50" : "#506349");
-            for (let y = 3; y < 32; y += 7) {
+            for (let y = 3; y < 32; y += 8) {
                 if (kind === "trees") {
                     oval(x, y, 3, 3, fir);
                     oval(x - 1, y - 1, 2, 2, pine);
@@ -316,9 +427,10 @@
     }
 
     claim(group("orchard", "apple orchard"), () => {
-        base("#566748");
+        base();
         for (const x of [5, 16, 27])
             for (const y of [6, 21]) {
+                oval(x, y + 2, 5, 3, "#58694f99");
                 fruitTree(x, y);
             }
     });
@@ -333,30 +445,40 @@
         },
         rotating,
     );
-    claim(group("hay field"), () => cultivars("hay"), rotating);
+    claim(group("hay field"), () => cultivars("hay"));
+    // A north-facing lot has its fence on the south edge for a vertical
+    // run, the north edge for a horizontal run and south/west for a turn.
     for (const [id, sides] of [
-        ["farm_lot_wire_straight_v", "w"],
-        ["farm_lot_wire_straight_v_open", "w"],
+        ["farm_lot_wire_straight_v", "s"],
+        ["farm_lot_wire_straight_v_open", "s"],
         ["farm_lot_wire_straight_h", "n"],
-        ["farm_lot_wire_turn_v", "nw"],
-        ["farm_lot_wire_turn_v_open", "nw"],
-        ["farm_lot_wire_turn_h", "ne"],
+        ["farm_lot_wire_turn_v", "sw"],
+        ["farm_lot_wire_turn_v_open", "sw"],
+        ["farm_lot_wire_turn_h", "sw"],
     ]) {
         replaceArt(
             id,
             () => {
-                cultivars("crop");
-                function fence(x, y, dx, dy) {
+                for (const side of sides) {
                     for (let i = 0; i < 32; i++) {
-                        if (id.endsWith("_open") && i >= 12 && i <= 19) continue;
-                        r(x + i * dx, y + i * dy, 1, 1, i % 6 === 0 ? chalk : "#83796a");
+                        const depth = 3 + (i % 7 < 3 ? 1 : 0);
+                        for (let j = 0; j < depth; j++) {
+                            const x = side === "w" ? j : i;
+                            const y = side === "w" ? i : side === "s" ? 31 - j : j;
+                            grid[y][x] = j === 2 ? (i % 6 === 0 ? chalk : "#83796a") : meadow;
+                        }
                     }
                 }
-                if (sides.includes("w")) fence(2, 0, 0, 1);
-                if (sides.includes("n")) fence(0, 2, 1, 0);
-                if (sides.includes("e")) fence(29, 0, 0, 1);
+                if (id.endsWith("_open")) r(13, 21, 6, 11, "#b7a581");
+                // Only the fence and its entrance rotate with the lot.
+                const border = grid;
+                grid = blank(32, 32);
+                cultivars("crop");
+                return seq(4).map((turns) =>
+                    turnSiteGrid(border, turns).map((row, y) => row.map((c, x) => c ?? grid[y][x])),
+                );
             },
-            rotating,
+            { directional: true, rotates: true },
         );
     }
     claim("farm_dairy_twd_11", () => countryRoad(9, false, false), rotating);
@@ -393,52 +515,67 @@
             line(16, 17, x, y, "#929e89");
     });
     claim("slimepit slimepit_down", () => {
-        pit("#4b6441", "#566350", true);
-        oval(15, 18, 6, 4, "#657e4d");
-        for (const [x, y] of [
-            [11, 16],
-            [17, 19],
-            [22, 17],
-        ])
-            dash(x, y, 2, moss);
+        base("#566350", 28);
+        weatheredGround(16, 17, 15, 13, ["#627546", "#243f34", "#385839"]);
+        weatheredGround(17, 17, 11, 9, ["#506e42", "#657e4d", "#476a45"]);
+        for (const [x, y, size] of [
+            [8, 10, 2],
+            [12, 16, 3],
+            [17, 21, 2],
+            [23, 15, 3],
+            [24, 21, 1],
+        ]) {
+            oval(x, y, size, size - 1, "#3b5139");
+            dash(x - 1, y - size + 1, size, moss);
+        }
+        dash(13, 23, 4, "#80a65d");
+        dash(18, 13, 3, "#80a65d");
     });
     claim("crater", () => {
-        const rock = "#868d89",
-            soil = "#8d6545";
-        base(meadow);
-        for (let k = 0; k < 45; k++) {
-            let x = rnd(32),
-                y = rnd(32);
-            r(x, y, 2, 2, k % 2 ? rock : soil);
+        base();
+        weatheredGround(16, 16, 15, 14, ["#616452", "#766452", "#514537"]);
+        weatheredGround(15, 17, 12, 11, ["#857569", "#6e5142", "#40363a"]);
+        weatheredGround(14, 18, 8, 7, ["#55423a", "#413536", "#302d32"]);
+        for (let i = 0; i < 32; i++) {
+            const angle = i * 2 * Math.PI / 32;
+            const radius = 8 + rnd(6);
+            const x = 16 + Math.round(radius * Math.cos(angle));
+            const y = 16 + Math.round(radius * Math.sin(angle));
+            dash(x, y, 1 + rnd(2), i % 3 ? "#9b8875" : "#524a43");
         }
-        oval(15, 16, 14, 11, deep);
-        oval(15, 15, 13, 10, rock);
-        oval(15, 16, 11, 9, soil);
-        oval(15, 15, 10, 7, "#503e39");
-        oval(15, 16, 7, 5, "#302e32");
-        for (const [x, y] of [
-            [3, 14],
-            [11, 6],
-            [26, 20],
-            [13, 25],
-        ])
-            dash(x, y, 4, silver);
     });
-    claim("rift hellmouth", () => {
+    claim("rift", () => {
         base(rock, 24);
         poly(ink, 6, 0, 19, 0, 25, 10, 21, 19, 24, 32, 11, 32, 9, 24, 13, 16, 5, 8);
         trail(rust, 13, 0, 11, 8, 20, 15, 15, 23, 18, 31);
         trail("#d38a55", 12, 1, 13, 7, 18, 13);
     });
+    claim("hellmouth nether_lesser_incursion", () => {
+        base();
+        weatheredGround(16, 16, 15, 14, ["#5d5b4a", "#594141", "#3d3037"]);
+        poly(ink, 6, 7, 12, 5, 15, 12, 25, 15, 21, 22, 24, 27, 18, 26, 14, 20, 17, 17, 10, 14);
+        trail(rust, 8, 8, 13, 12, 12, 15, 22, 17, 17, 22, 21, 25);
+        trail(amber, 12, 12, 14, 15, 21, 17, 18, 20);
+        trail("#8e5350", 13, 13, 9, 17, 7, 17, 5, 20);
+        trail("#8e5350", 20, 17, 22, 11, 26, 10);
+        dash(18, 17, 2, gold);
+    });
 
     for (const acid of [false, true]) {
         claim(acid ? "acid_anthill" : "anthill", () => {
             base();
+            const soil = acid ? "#8f905c" : "#9b7954";
+            weatheredGround(16, 18, 14, 12, ["#62694d", "#73634a", soil]);
+            trail(soil, 16, 17, 9, 18, 8, 23, 4, 25);
+            trail(soil, 16, 17, 22, 12, 22, 8, 26, 7);
+            trail(soil, 16, 17, 21, 23, 25, 25, 29, 25);
             oval(16, 19, 11, 5, "#453e36");
-            oval(16, 17, 9, 5, acid ? "#8f905c" : "#9b7954");
+            oval(16, 17, 9, 5, soil);
             oval(16, 16, 7, 4, acid ? "#b9af67" : "#bd9668");
             oval(16, 16, 3, 2, ink);
             dash(11, 20, 9, acid ? "#657948" : dirt);
+            oval(6, 24, 2, 1, "#453e36");
+            oval(25, 8, 2, 1, "#453e36");
         });
         for (const [id, tint] of [
             ["food", "#8b7555"],
@@ -460,85 +597,11 @@
     }
 
     claim("hive", () => {
-        base("#5d5947", 15);
-        // A sixteen-pixel honeycomb repeats on both sides of the 32-pixel cell.
-        for (let y = -8; y < 40; y += 8) {
-            for (let x = -8; x < 40; x += 16) {
-                const u = x + (Math.abs(y / 8) % 2 ? 8 : 0);
-                poly(
-                    "#554737",
-                    u,
-                    y - 5,
-                    u + 7,
-                    y - 2,
-                    u + 7,
-                    y + 3,
-                    u,
-                    y + 6,
-                    u - 7,
-                    y + 3,
-                    u - 7,
-                    y - 2,
-                );
-                poly(
-                    "#936f43",
-                    u,
-                    y - 4,
-                    u + 6,
-                    y - 1,
-                    u + 6,
-                    y + 2,
-                    u,
-                    y + 5,
-                    u - 6,
-                    y + 2,
-                    u - 6,
-                    y - 1,
-                );
-                poly(
-                    "#c49a59",
-                    u,
-                    y - 3,
-                    u + 4,
-                    y - 1,
-                    u + 4,
-                    y + 1,
-                    u,
-                    y + 3,
-                    u - 4,
-                    y + 1,
-                    u - 4,
-                    y - 1,
-                );
-                dash(u - 2, y - 2, 4, "#dfbb78");
-            }
-        }
-
-        for (let [x, y] of [
-            [16, 9],
-            [10, 13],
-            [22, 13],
-            [16, 17],
-            [10, 21],
-            [22, 21],
-        ]) {
-            for (let j = -4; j <= 4; j++) {
-                const w = 4 - Math.max(0, Math.abs(j) - 1);
-                dash(x - w, y + j, w * 2 + 1, ink);
-                if (Math.abs(j) < 4) dash(x - w + 1, y + j, 2 * w - 1, gold);
-                if (Math.abs(j) < 3) dash(x - w + 2, y + j, 2 * w - 3, "#8a4c22");
-            }
-        }
+        base("#605f46", 15);
+        drawHoneycomb(() => true);
     });
-
     function fungus(stage) {
-        base("#566568", 23);
-        for (let i = 0; i < 8; i++) {
-            const x = 4 + rnd(24);
-            const y = 4 + rnd(24);
-            oval(x, y, 2, 2, stage === "buds" ? "#a5aba0" : "#8d9b85");
-            dash(x - 1, y - 1, 2, "#dad7b5");
-        }
+        fungalGround();
         if (stage === "tower") {
             poly(ink, 10, 25, 11, 11, 15, 4, 20, 4, 22, 12, 21, 25);
             poly("#9ca490", 11, 24, 12, 12, 15, 5, 19, 5, 21, 12, 20, 24);
@@ -560,27 +623,46 @@
         claim(`fungal_${stage}`, () => fungus(stage));
     }
 
-    claim("triffid_field triffid_sprout", () => {
-        base("#566e48", 24);
-        for (const [x, y] of [
-            [8, 9],
-            [22, 7],
-            [15, 16],
-            [8, 24],
-            [23, 23],
-        ]) {
-            oval(x, y, 4, 3, fir);
-            oval(x - 1, y - 1, 3, 2, pine);
-            dash(x - 1, y - 2, 3, "#c69963");
+    function triffidField() {
+        base("#42643e", 24);
+        for (let i = 0; i < 10; i++) {
+            const x = 4 + rnd(24);
+            const y = 4 + rnd(24);
+            const width = 2 + rnd(3);
+            trail("#648147", x, y, x + 2, y + 3, x + 5, y + 2);
+            oval(x, y + 1, width + 1, 3, fir);
+            oval(x, y, width, 2, "#688d49");
+            dash(x - 1, y - 1, width, "#abbb63");
+            if (i % 3 === 0) dash(x - 1, y, 2, amber);
         }
+    }
+    function triffidFlower() {
+        oval(16, 17, 12, 10, ink);
+        for (const [x, y] of [
+            [16, 8],
+            [9, 11],
+            [23, 11],
+            [7, 17],
+            [25, 17],
+            [11, 22],
+            [21, 22],
+        ]) {
+            oval(x, y, 4, 4, "#50733f");
+            oval(x, y - 1, 3, 3, "#90ab52");
+            dash(x - 1, y - 3, 3, lichen);
+        }
+        oval(16, 16, 7, 6, fir);
+        oval(16, 15, 5, 4, "#cd653a");
+        oval(16, 14, 3, 2, gold);
+    }
+    claim("triffid_field", triffidField);
+    claim("triffid_sprout triffid_grove", () => {
+        triffidField();
+        triffidFlower();
     });
-    claim("triffid_grove triffid_grove_roof triffid_grove_z2 triffid_grove_z3", () => {
+    claim("triffid_grove_roof triffid_grove_z2 triffid_grove_z3", () => {
         woods(2);
-        oval(16, 16, 11, 9, ink);
-        oval(16, 15, 9, 8, "#587950");
-        oval(15, 13, 7, 5, "#729364");
-        dash(11, 12, 9, moss);
-        dash(14, 15, 7, fir);
+        triffidFlower();
     });
     for (const [suffix, mask] of [
         ["", 15],
@@ -746,18 +828,22 @@
         rotating,
     );
     claim(
-        "small_wooded_trail NatureTrail_1a NatureTrail_1b",
+        "small_wooded_trail",
         () => {
-            woods(1);
+            const signs = [];
+            woods(1, (x, y, type) => {
+                if (Math.abs(x - 16) > 7)
+                    signs.push({ x, y, draw: (a, b) => tree(a, b, type) });
+            });
             routeBand(9, 3, dirt);
             routeBand(9, 2, "#a28d63");
+            return uprightFrames(signs);
         },
-        rotating,
+        { rotates: true, directional: true },
     );
 
     function campsite(wild) {
-        if (wild) woods(1);
-        else base();
+        base(wild ? "#304e45" : meadow);
         oval(16, 17, 13, 11, "#6f7656");
         for (const [x, y] of [
             [7, 11],
@@ -770,27 +856,30 @@
         }
         oval(16, 17, 4, 2, dirt);
         dash(14, 16, 5, "#afb08b");
+        if (wild) return pineFrames([4, 7], [27, 7], [4, 27], [27, 27]);
     }
-    claim("campsite campsite_a survivor_forest_camp", () => campsite(true), rotating);
+    claim("campsite campsite_a survivor_forest_camp", () => campsite(true), {
+        rotates: true,
+        directional: true,
+    });
     claim("campsite_field_biker campsite_field_biker_destroyed", () => campsite(false), rotating);
+    const campPines = [
+        [5, 13],
+        [20, 6],
+        [32, 10],
+        [55, 7],
+        [62, 27],
+        [14, 26],
+        [4, 35],
+        [5, 47],
+        [19, 61],
+        [28, 40],
+        [41, 54],
+        [55, 44],
+        [60, 61],
+    ];
     function campground() {
         r(0, 0, 64, 64, "#52664e");
-        for (const [x, y] of [
-            [5, 13],
-            [20, 6],
-            [32, 10],
-            [55, 7],
-            [62, 27],
-            [14, 26],
-            [4, 35],
-            [5, 47],
-            [19, 61],
-            [28, 40],
-            [41, 54],
-            [55, 44],
-            [60, 61],
-        ])
-            tree(x, y);
         line(27, 0, 28, 29, dirt, 5);
         line(28, 29, 33, 63, dirt, 5);
         line(0, 30, 28, 30, dirt, 5);
@@ -817,17 +906,25 @@
     ]) {
         const keys = [`campground_${id}`, `campground_${id}_npc`];
         if (id === "1b") keys.push("campground_roof", "campground_roof_npc");
-        claim(keys, () => at(-x, -y, campground), rotating);
+        claim(
+            keys,
+            () => {
+                at(-x, -y, campground);
+                return pineFrames(...campPines.map(([a, b]) => [a - x, b - y]));
+            },
+            { rotates: true, directional: true },
+        );
     }
     claim(
         "cground_4 cground_4_1 cground_5 cground_5_1",
         () => {
-            woods(1);
+            base("#304e45");
             routeBand(9, 3, dirt);
             panel(19, 6, 8, 6, "#678180", "#a6bbac", deep);
             panel(5, 21, 8, 6, "#867760", "#c5b084", deep);
+            return pineFrames([6, 8], [6, 16], [25, 19], [25, 27]);
         },
-        rotating,
+        { rotates: true, directional: true },
     );
     claim(
         "trailhead",
@@ -842,10 +939,11 @@
     claim(
         "trailhead_shack_z0 trailhead_outhouse_z0 trailhead_shack_z1 trailhead_outhouse_z1 hunting_blind",
         () => {
-            woods(1);
+            base("#304e45");
             roof(12, 10, 12, 9, "clay");
+            return pineFrames([5, 8], [26, 8], [5, 18], [26, 24], [8, 26]);
         },
-        rotating,
+        { rotates: true, directional: true },
     );
     claim("nest_dermatik nest_dermatik_roof", () => pit("#625041", "#9d8867", true));
 

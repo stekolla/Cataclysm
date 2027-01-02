@@ -163,6 +163,20 @@
         });
     }
     const chalk = silver;
+    function radiationMark(x, y) {
+        for (let i = 0; i < 3; i++) {
+            let a = (i * 2 * Math.PI) / 3;
+            for (let n = -0.45; n < 0.46; n += 0.025)
+                line(
+                    x + Math.cos(a + n) * 6,
+                    y + Math.sin(a + n) * 6,
+                    x + Math.cos(a + n) * 15,
+                    y + Math.sin(a + n) * 15,
+                    gold,
+                );
+        }
+        oval(x, y, 3, 3, gold);
+    }
     function plant() {
         at(0, 64, () => {
             fill(0, 0, 512, 256);
@@ -227,18 +241,6 @@
                 block(4, 5, 56, 54, "#827b6c");
                 for (let y of [10, 48])
                     for (let x = 9; x < 55; x += 6) r(x, y, 4, 3, x % 4 === 1 ? gold : deep);
-                for (let i = 0; i < 3; i++) {
-                    let a = (i * 2 * Math.PI) / 3;
-                    for (let n = -0.45; n < 0.46; n += 0.025)
-                        line(
-                            32 + Math.cos(a + n) * 6,
-                            30 + Math.sin(a + n) * 6,
-                            32 + Math.cos(a + n) * 15,
-                            30 + Math.sin(a + n) * 15,
-                            gold,
-                        );
-                }
-                oval(32, 30, 3, 3, gold);
                 fill(0, 320, 64, 64);
                 panel(4, 324, 56, 56, tar, teal, ink);
                 for (let i of [11, 28, 45]) {
@@ -310,12 +312,18 @@
                 continue;
             }
             atlas.set(key, JSON.stringify(part));
+            // Both two-by-two sarcophagi share one upright symbol across all four slices.
+            const hazard = key.startsWith("haz_sar_");
             replaceArt(
                 [key],
                 () => {
                     grid = part;
+                    if (hazard)
+                        return uprightFrames([
+                            { x: 32 - (x % 2) * 32, y: 30 - (y + dy) * 32, draw: radiationMark },
+                        ]);
                 },
-                { rotates: true },
+                { rotates: true, directional: hazard },
             );
             grid = original;
         }

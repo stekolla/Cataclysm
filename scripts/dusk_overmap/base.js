@@ -4,7 +4,7 @@ const names = read("names"),
     ids = Object.keys(names),
     group = (...ns) => ids.filter((i) => ns.includes(names[i]));
 const meadow = "#485e50",
-    lawn = "#384f46",
+    lawn = meadow,
     fir = "#213f3e",
     lake = "#24526b",
     tar = "#253543",
@@ -25,6 +25,9 @@ function tree(x, y, t = 0) {
         dash(x - w + 1, y - 2 * i - 2, w, t ? moss : pine);
     }
     dash(x, y - 7, 1, t ? lichen : pine);
+}
+function pineFrames(...points) {
+    return uprightFrames(points.map(([x, y, type]) => ({ x, y, draw: (a, b) => tree(a, b, type) })));
 }
 function woods(k, crown = tree) {
     base([meadow, "#304e45", fir, "#284b50"][k]);
@@ -47,17 +50,15 @@ function forestCanopy(dense, upright = true) {
         crowns.push([x, y, 3 + rnd(4), rnd(5)]);
     }
     crowns.sort((a, b) => a[1] - b[1]);
-    for (const [x, y, width, kind] of crowns) {
-        if (upright && kind < 2 && width >= 5) {
-            tree(x, y, kind);
-            continue;
-        }
-        const height = width === 6 ? 4 : 3;
-        oval(x + 1, y + 2, width, height + 1, "#1c3936");
-        oval(x, y, width, height, kind < 3 ? "#456b55" : "#527859");
-        oval(x - 1, y - 1, width - 2, height - 1, kind < 3 ? "#678660" : "#789365");
-        dash(x - 1, y - 2, width - 2, kind === 4 ? "#99a56d" : "#819666");
-    }
+    for (const crown of crowns) drawCrown(...crown, upright);
+}
+function drawCrown(x, y, width, kind, upright = true) {
+    if (upright && kind < 2 && width >= 5) return tree(x, y, kind);
+    const height = width === 6 ? 4 : 3;
+    oval(x + 1, y + 2, width, height + 1, "#1c3936");
+    oval(x, y, width, height, kind < 3 ? "#456b55" : "#527859");
+    oval(x - 1, y - 1, width - 2, height - 1, kind < 3 ? "#678660" : "#789365");
+    dash(x - 1, y - 2, width - 2, kind === 4 ? "#99a56d" : "#819666");
 }
 function variant(keys, n, draw, rotates = false) {
     const fg = seq(n).map((i) => {
@@ -69,7 +70,7 @@ function variant(keys, n, draw, rotates = false) {
     });
     tiles.push({ id: keys, fg, rotates });
 }
-variant(group("field"), 4, () => {
+function grassland() {
     base();
     for (let j = 0; j < 3; j++) {
         let x = rnd(27),
@@ -77,7 +78,9 @@ variant(group("field"), 4, () => {
         dash(x, y, 4, pine);
         dash(x + 2, y - 1, 1, moss);
     }
-});
+}
+variant(["field"], 24, grassland);
+variant(group("field").filter((id) => id !== "field"), 4, grassland);
 variant(
     group("forest").filter((i) => !i.includes("thick")),
     12,
@@ -117,7 +120,20 @@ function cropRows(x, y, w, h, soil = "#996439") {
         }
     }
 }
-add(group("farm field"), () => cropRows(0, 0, 32, 32), { rotates: true });
+const mutableCropFields = [
+    "farmland_straight",
+    "farmland_turn",
+    "farmland_turn_inside",
+    "farmland_U",
+];
+add(
+    group("farm field").filter((id) => !mutableCropFields.includes(id)),
+    () => cropRows(0, 0, 32, 32),
+    { rotates: true },
+);
+// The placement rotations describe track and boundary geometry. Keep the rows
+// on one axis across a plot, with a spacing that divides the 32-pixel cell.
+add(mutableCropFields, () => cropRows(0, 0, 32, 32));
 function water() {
     base(lake, 5);
     for (let i = 0; i < 6; i++) {
@@ -169,11 +185,35 @@ function routeBand(mask, z, c) {
     if (mask & 4) r(0, 16 - z, 16, z * 2, c);
 }
 
+function roadShoulder(mask, width, unpaved) {
+    for (let y = 0; y < 32; y++) {
+        for (let x = 0; x < 32; x++) {
+            const across = Math.abs(x - 15.5);
+            const along = Math.abs(y - 15.5);
+            const vertical = mask & (y < 16 ? 8 : 1);
+            const horizontal = mask & (x < 16 ? 4 : 2);
+            let distance = Math.max(across, along);
+            if (vertical) distance = Math.min(distance, across);
+            if (horizontal) distance = Math.min(distance, along);
+            const fringe = distance - width;
+            if (fringe < 0 || fringe >= 3) continue;
+            const fleck = (x * 17 + y * 23 + x * y) % 11;
+            if (fringe < 1 || fleck < (fringe < 2 ? 7 : 3)) {
+                r(x, y, 1, 1, fleck < 2 ? "#a79c7180" : unpaved ? "#a487548f" : "#9c9b784d");
+            }
+        }
+    }
+}
+
 // Match road_profile's unmarked local, dashed collector and solid arterial.
 // Each stripe follows the connected shape through bends and stops at the curb.
 function roadSurface(mask, kind) {
+    const unpaved = kind === "dirt_road";
+    const halfWidth =
+        unpaved || kind === "om_rural_road_small" ? 6 : kind === "om_rural_road_major" ? 12 : 9;
+    roadShoulder(mask, halfWidth, unpaved);
     const band = (width, color) => routeBand(mask, width, color);
-    if (kind === "dirt_road") {
+    if (unpaved) {
         band(6, "#392f29");
         band(5, "#96633e");
         band(4, "#ddb172");
@@ -212,9 +252,9 @@ function roadSurface(mask, kind) {
 function route(m, k) {
     const rail = k === "railroad" || k === "subway",
         und = ["sewer", "subway", "ants", "acid_ants"].includes(k);
-    if (k === "forest_trail") {
+    if (k === "forest_trail" || k === "om_trail") {
         // All arms meet at the center and at the midpoint of each shared edge.
-        forestCanopy(false, false);
+        if (k === "forest_trail") forestCanopy(false, false);
         for (const [side, dx, dy] of [
             [1, 0, 1],
             [2, 1, 0],
@@ -222,8 +262,9 @@ function route(m, k) {
             [8, 0, -1],
         ]) {
             if (!(m & side)) continue;
+            const curve = k === "om_trail" ? rnd(7) - 3 : 2;
             for (let j = 0; j <= 16; j++) {
-                const bend = Math.round(4 * Math.sin((j * Math.PI) / 16));
+                const bend = Math.round(curve * Math.sin((j * Math.PI) / 16));
                 const x = 14 + j * dx - dy * bend,
                     y = 14 + j * dy + dx * bend;
                 r(x, y, 4, 4, "#b9a77e");
@@ -336,7 +377,10 @@ variant(
     group("house", "house roof"),
     6,
     (i) => {
-        base(lawn);
+        base();
+        // Keep the yard tone near the structure and break it up at the edges.
+        oval(15, 20, 12, 8, "#354e4380");
+        oval(5, 26, 4, 2, "#527152a0");
         r(14, 0, 4, 11, "#9a9472");
         r(12, 7, 8, 5, ink);
         dash(13, 8, 6, gold);
@@ -398,12 +442,16 @@ for (let [ns, s, c] of [
     [["evac shelter"], "home", "#25798a"],
 ]) {
     let keys = s === "home" ? ids.filter((i) => /^shelter(?!.*under)/.test(i)) : group(...ns);
-    add(keys, () => {
-        base(pave);
-        panel(3, 7, 26, 21, "#6d8183", silver, slate);
-        for (let x = 4; x < 28; x += 4) r(x, 5, 4, 5, x % 8 ? c : bone);
-        badge(16, 17, s, c);
-    });
+    add(
+        keys,
+        () => {
+            base(pave);
+            panel(3, 7, 26, 21, "#6d8183", silver, slate);
+            for (let x = 4; x < 28; x += 4) r(x, 5, 4, 5, x % 8 ? c : bone);
+            return uprightFrames([{ x: 16, y: 17, draw: (x, y) => badge(x, y, s, c) }]);
+        },
+        { rotates: true, directional: true },
+    );
 }
 const hospital = read("city_building").find((x) => x.definition.id === "hospital").definition.overmaps;
 const plan = blank(3, 3);
@@ -414,6 +462,7 @@ for (let {
     if (!z) {
         const id = overmap.replace(/_north$/, "");
         plan[y][x] = id;
+        const trees = y === 2 ? [8, 23, 72, 87].filter((a) => Math.floor(a / 32) === x) : [];
         add(
             [id, id + "_roof"],
             () => {
@@ -435,10 +484,11 @@ for (let {
                     r(36, 4, 24, 6, ink);
                     r(37, 5, 22, 4, red);
                     medicalSign(48, 48, 30, 20, 8);
-                    for (let x of [5, 24, 70, 90]) tree(x, 92, 1);
                 });
+                if (!trees.length) return;
+                return pineFrames(...trees.map((a) => [a % 32, 23, 1]));
             },
-            { rotates: true },
+            { rotates: true, directional: trees.length > 0 },
         );
     }
 add(

@@ -19,6 +19,7 @@ const sharedGround = new Set([
     "pwr_sub_s",
     "sub_station",
     "2silos",
+    "farm_lot_wire_straight_v_open",
     "farm_lot_wire_turn_h",
     "farm_lot_wire_turn_v",
 ]);
@@ -28,7 +29,7 @@ function illustrate(sites, draw, { modules = [], include = () => true, redraw = 
     for (const id of Array.isArray(sites) ? sites : [sites]) {
         if (!Object.hasOwn(sitePlacements, id)) throw Error("Unknown site " + id);
         if (!redraw && Object.hasOwn(siteDrawings, id)) throw Error("Duplicate site " + id);
-        const { positions } = sitePlacements[id];
+        const { positions, variants } = sitePlacements[id];
         const z = positions.reduce((v, [, p]) => (Math.abs(p[2]) < Math.abs(v) ? p[2] : v), Infinity);
         const layer = positions.filter(([, p]) => p[2] === z);
         const xx = layer.map(([, p]) => p[0]),
@@ -51,17 +52,29 @@ function illustrate(sites, draw, { modules = [], include = () => true, redraw = 
         seed = hash(id);
         grid = blank(w, h);
         lot(0, 0, w, h);
-        const { mask, signs = [] } = draw({ w, h, cells, id }) ?? {};
+        const { mask, signs = [], backgrounds } = draw({ w, h, cells, id }) ?? {};
         const sheet = grid;
         const outline = mask && maskEdge(mask);
         const anchor = mask && siteChevron(cells, mask);
         const record = { z, source: batch, painted: [], shared: {}, retained: [] };
         siteDrawings[id] = record;
-        for (const { key, x, y, raw } of cells) {
+        // A frontage variant occupies the same slice, possibly with a different facing.
+        const pieces = [...cells];
+        for (const { point, overmap_variants } of variants) {
+            if (!point || point[2] !== z) continue;
+            for (const [raw, weight] of overmap_variants) {
+                const key = raw.replace(/_(north|east|south|west)$/, "");
+                if (weight && (key.endsWith("_frontage") || key.startsWith("FEMA_entrance_"))) {
+                    pieces.push({ key, raw, x: (point[0] - x0) * 32, y: (point[1] - y0) * 32 });
+                }
+            }
+        }
+        for (const { key, x, y, raw } of pieces) {
             if (
                 !include(key) ||
                 sharedGround.has(key) ||
                 key.startsWith("dirt_road") ||
+                key.startsWith("rural_road") ||
                 unique.get(key)?.multitile ||
                 (counts.get(key) > 1 && !modules.includes(key))
             ) {
@@ -78,10 +91,14 @@ function illustrate(sites, draw, { modules = [], include = () => true, redraw = 
             if (dir && turns < 0) throw Error("Unexpected facing " + raw);
             const slice = (image) => image.slice(y, y + 32).map((row) => row.slice(x, x + 32));
             let part = slice(sheet);
+            const frames = backgrounds?.get(key);
             let footprint = mask && slice(mask);
             let edge = outline && slice(outline);
             let localSigns = signs
-                .filter((s) => s.x >= x && s.x < x + 32 && s.y >= y && s.y < y + 32)
+                // Include adjacent slices when an upright detail spans a seam.
+                .filter(({ x: a, y: b, radius = 0 }) =>
+                    a + radius >= x && a - radius < x + 32 && b + radius >= y && b - radius < y + 32,
+                )
                 .map((s) => ({ ...s, x: s.x - x, y: s.y - y }));
             for (let i = 0; i < turns; i++) {
                 part = turnSiteGrid(part);
@@ -95,22 +112,26 @@ function illustrate(sites, draw, { modules = [], include = () => true, redraw = 
                     outline: edge,
                     chevron: key === anchor,
                 });
-            if (part.flat().includes(null)) throw Error("Empty pixel on " + id + " / " + key);
+            if (!frames && part.flat().includes(null)) throw Error("Empty pixel on " + id + " / " + key);
             const rotates = !terrain[key].includes("NO_ROTATE");
+            const directional = Boolean(frames || localSigns.length);
             replaceArt(
                 [key],
                 () => {
                     grid = part;
-                    if (!localSigns.length) return;
-                    return seq(rotates ? 4 : 1).map(() => {
-                        grid = part.map((row) => row.slice());
+                    if (!directional) return;
+                    return seq(rotates ? 4 : 1).map((facing) => {
+                        const background = frames?.[facing];
+                        grid = part.map((row, y) =>
+                            background ? row.map((pixel, x) => blend(background[y][x], pixel)) : row.slice(),
+                        );
                         for (const sign of localSigns) drawSiteSign(sign);
                         part = turnSiteGrid(part);
                         localSigns = localSigns.map((s) => turnSiteSign(s));
                         return grid;
                     });
                 },
-                { rotates, directional: localSigns.length > 0 },
+                { rotates, directional },
             );
             sitePieces.set(key, id);
             record.painted.push(key);
@@ -144,11 +165,12 @@ function turnSiteSign(sign, turns = 1, width = 32, height = 32) {
     }
     return { ...sign, x, y };
 }
-function drawSiteSign({ x, y, rows, colors, backing = ink }) {
+function drawSiteSign({ x, y, rows, colors, backing = ink, draw }) {
+    if (draw) return draw(x, y);
     const w = Math.max(...rows.map((row) => row.length));
     const left = x - Math.floor(w / 2);
     const top = y - Math.floor(rows.length / 2);
-    r(left - 1, top - 1, w + 2, rows.length + 2, backing);
+    if (backing) r(left - 1, top - 1, w + 2, rows.length + 2, backing);
     for (const [j, row] of rows.entries())
         for (const [i, c] of [...row].entries()) if (colors[c]) r(left + i, top + j, 1, 1, colors[c]);
 }

@@ -69,8 +69,28 @@
     }
 
     function trees(x, y, length, vertical = false) {
-        for (let i = 0; i < length; i += 10)
-            tree(x + (vertical ? 0 : i), y + (vertical ? i : 0), (i / 10) % 2);
+        return seq(Math.ceil(length / 10)).map((i) => ({
+            x: x + (vertical ? 0 : i * 10),
+            y: y + (vertical ? i * 10 : 0),
+            radius: 7,
+            draw: (x, y) => tree(x, y, i % 2),
+        }));
+    }
+
+    function radiationSign(x, y) {
+        oval(x, y, 7, 7, deep);
+        for (let i = 0; i < 3; i++) {
+            const angle = (i * 2 * Math.PI) / 3;
+            for (const offset of [-0.38, -0.19, 0, 0.19, 0.38])
+                line(
+                    x + Math.cos(angle + offset) * 3,
+                    y + Math.sin(angle + offset) * 3,
+                    x + Math.cos(angle + offset) * 6,
+                    y + Math.sin(angle + offset) * 6,
+                    gold,
+                );
+        }
+        r(x, y, 1, 1, gold);
     }
 
     function conduit(x, y, length) {
@@ -123,8 +143,7 @@
         fence(7, 73, 89, 73);
         for (const x of [38, 48, 58]) tank(x, 84, 4);
         gable(70, 79, 18, 12, "forest");
-        trees(81, 13, 25, true);
-        trees(10, 88, 30);
+        return { signs: [...trees(81, 13, 25, true), ...trees(10, 88, 30)] };
     });
 
     // These four specials share the same surface mine office and loading terrain.
@@ -174,7 +193,7 @@
             hall(7, y, 19, len, "smoke", "e");
         stalls(32, 89, 32, 21);
         lot(36, 113, 28, 9, "#687b63");
-        trees(40, 120, 26);
+        return { signs: trees(40, 120, 26) };
     });
 
     illustrate("overmap_special/automated_logistics_depot", () => {
@@ -204,13 +223,13 @@
         panel(10, 27, 76, 11, "#6d9ca0", "#a4cfc7", deep);
         for (let x = 12; x < 83; x += 8) r(x, 28, 1, 7, "#34525c");
         paved(44, 59, 13, 5);
-        trees(12, 61, 30);
-        trees(65, 61, 26);
+        return { signs: [...trees(12, 61, 30), ...trees(65, 61, 26)] };
     });
 
     illustrate(
         "overmap_special/Central Lab",
         ({ cells, w, h }) => {
+            const signs = [];
             const upper = Math.min(
                 ...cells.filter((c) => c.label === "perimeter wall").map((c) => c.y),
             );
@@ -246,7 +265,8 @@
                     conduit(x + 4, y + 22, 23);
                 } else if (label === "plaza") {
                     lot(x + 1, y + 1, 30, 30, concrete);
-                    for (const dx of [6, 24]) tree(x + dx, y + 23, 1);
+                    for (const dx of [7, 24])
+                        signs.push({ x: x + dx, y: y + 23, draw: (x, y) => tree(x, y, 1) });
                     oval(x + 16, y + 13, 7, 6, deep);
                     oval(x + 16, y + 13, 5, 4, teal);
                 } else if (label === "entrance gate") {
@@ -296,6 +316,7 @@
                     } else skylight(x + 9, y + 8, 14, 8);
                 }
             }
+            return { signs };
         },
         {
             modules: [
@@ -438,23 +459,10 @@
         conduit(23, 22, 50);
         panel(31, 33, 34, 17, "#52646f", silver, deep);
         for (let x = 35; x < 64; x += 5) r(x, 34, 1, 12, deep);
-        const signX = 47;
-        oval(signX, 63, 7, 7, deep);
-        for (let i = 0; i < 3; i++) {
-            const angle = (i * 2 * Math.PI) / 3;
-            for (const offset of [-0.38, -0.19, 0, 0.19, 0.38])
-                line(
-                    signX + Math.cos(angle + offset) * 3,
-                    63 + Math.sin(angle + offset) * 3,
-                    signX + Math.cos(angle + offset) * 6,
-                    63 + Math.sin(angle + offset) * 6,
-                    gold,
-                );
-        }
-        r(signX, 63, 1, 1, gold);
         stalls(7, 78, 28, 15);
         stalls(60, 78, 28, 15);
         paved(39, 72, 17, 24);
+        return { signs: [{ x: 47, y: 63, radius: 7, draw: radiationSign }] };
     });
 
     illustrate("overmap_special/junkyard", () => {
@@ -512,10 +520,10 @@
             for (const y of [54, 82, 111]) skylight(x, y, 23, 12);
         }
         for (const x of [28, 120]) tank(x, 134, 5);
-        trees(30, 151, 100);
         fence(1, 1, 157, 1);
         fence(1, 1, 1, 157);
         fence(157, 1, 157, 157);
+        return { signs: trees(30, 151, 100) };
     });
 
     // The occupied mill has the same recognized yard and saw sheds.
@@ -609,8 +617,7 @@
         }
         fence(5, 5, 5, 155);
         fence(155, 5, 155, 155);
-        trees(14, 36, 27, true);
-        trees(112, 134, 35);
+        return { signs: [...trees(14, 36, 27, true), ...trees(112, 134, 35)] };
     });
 
     illustrate("overmap_special/municipal_reactor", () => {
@@ -692,8 +699,7 @@
         for (const x of [10, 80]) for (const y of [27, 51, 72]) panel(x, y, 7, 11, deep, teal, ink);
         panel(38, 73, 20, 14, "#8eadac", silver, deep);
         for (const x of [42, 49, 56]) r(x, 75, 1, 10, "#40606b");
-        trees(15, 93, 21);
-        trees(66, 93, 20);
+        return { signs: [...trees(15, 93, 21), ...trees(66, 93, 20)] };
     });
 
     illustrate("city_building/public_works", () => {
@@ -752,7 +758,7 @@
         hall(5, 47, 28, 13, "smoke");
         fence(2, 2, 93, 2);
         fence(93, 2, 93, 60);
-        trees(9, 62, 25);
+        return { signs: trees(9, 62, 25) };
     });
 
     illustrate("overmap_special/Sewage Treatment Plant", ({ cells }) => {

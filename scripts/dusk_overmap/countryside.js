@@ -58,10 +58,12 @@
         }
     }
 
-    function orchard(x, y, w, h) {
+    function orchard(signs, x, y, w, h) {
         lot(x, y, w, h, "#596549");
         grassFence(x, y, w - 1, h - 1);
-        for (let i = 6; i < w - 4; i += 10) for (let j = 6; j < h - 7; j += 15) fruitTree(x + i, y + j);
+        for (let i = 6; i < w - 4; i += 10)
+            for (let j = 7; j < h - 7; j += 15)
+                signs.push({ x: x + i, y: y + j, radius: 8, draw: fruitTree });
     }
 
     function trough(x, y, w) {
@@ -74,8 +76,10 @@
         r(x + w / 2 - 3, y + h - 2, 6, 3, "#be9170");
         dash(x + w / 2 - 3, y + h + 2, 6, gold);
         // Roof plan for small barns embedded in a larger composition.
-        const cx = Math.floor(x + w / 2),
-            cy = Math.floor(y + h / 2);
+        barnMark(Math.floor(x + w / 2), Math.floor(y + h / 2));
+    }
+
+    function barnMark(cx, cy) {
         tile(cx - 4, cy - 4, 9, 9, rust);
         line(cx - 3, cy - 3, cx + 3, cy + 3, bone);
         line(cx - 3, cy + 3, cx + 3, cy - 3, bone);
@@ -137,15 +141,16 @@
             hall(x, y, 8, 9, "sand", "");
         gable(12, 13, 25, 19, "clay");
         gable(43, 35, 11, 15, "sand");
-        for (const [x, y] of [
-            [18, 39],
-            [23, 46],
-            [16, 49],
-        ])
-            campTent(x, y, "#bb8461");
         oval(33, 42, 6, 5, "#4d4a42");
         oval(33, 42, 4, 3, "#271f25");
         r(32, 41, 3, 2, "#e59658");
+        return {
+            signs: [
+                [18, 39],
+                [23, 46],
+                [16, 49],
+            ].map(([x, y]) => ({ x, y, radius: 9, draw: (x, y) => campTent(x, y, "#bb8461") })),
+        };
     });
 
     illustrate("city_building/baseball_field", () => {
@@ -198,9 +203,11 @@
         r(x + 1, y - 1, 1, 3, "#b8b8aa");
     }
 
-    function graveRows(x, y, w, h) {
+    function graveRows(signs, x, y, w, h) {
         for (let j = y; j < y + h; j += 8) {
-            for (let i = x; i < x + w; i += 7) grave(i, j);
+            for (let i = x; i < x + w; i += 7) {
+                signs.push({ x: i, y: j, radius: 4, draw: grave });
+            }
         }
     }
 
@@ -208,12 +215,14 @@
         grassFence(3, 3, 57, 26, 4);
         routePath(trailSand, 4, 31, 31, 31, 13, 12, 13);
         routePath(trailSand, 4, 31, 13, 52, 13);
-        graveRows(8, 7, 45, 4);
-        graveRows(9, 20, 18, 6);
-        graveRows(37, 20, 15, 6);
+        const signs = [];
+        graveRows(signs, 8, 7, 45, 4);
+        graveRows(signs, 9, 20, 18, 6);
+        graveRows(signs, 37, 20, 15, 6);
         trees(7, 24, 56, 24, 5, 7, 58, 6);
         oval(31, 13, 4, 4, "#858f85");
         r(30, 11, 3, 4, "#d6d2b3");
+        return { signs };
     });
 
     illustrate(["overmap_special/cemetery_religious", "city_building/cemetery_religious_city"], () => {
@@ -222,13 +231,23 @@
         routePath("#c4ad86", 3, 8, 35, 56, 35);
         gable(24, 8, 16, 19, "stone");
         gable(21, 15, 22, 7, "stone");
-        r(31, 12, 2, 9, bone);
-        dash(28, 15, 8, bone);
+        const signs = [
+            {
+                x: 32,
+                y: 16,
+                radius: 5,
+                draw: (x, y) => {
+                    r(x - 1, y - 4, 2, 9, bone);
+                    dash(x - 4, y - 1, 8, bone);
+                },
+            },
+        ];
         for (const x of [8, 39]) {
-            graveRows(x, 14, 16, 17);
-            graveRows(x, 43, 17, 15);
+            graveRows(signs, x, 14, 16, 17);
+            graveRows(signs, x, 43, 17, 15);
         }
         trees(6, 7, 57, 7, 8, 56, 56, 56);
+        return { signs };
     });
 
     illustrate("overmap_special/Drive-in Theater", () => {
@@ -258,28 +277,65 @@
         trough(x + 4, y + 3, 10);
     }
 
-    function dairyNorth(x, y) {
+    function dairyNorth(signs, x, y) {
         routePath(gravel, 7, x + 31, y, x + 31, y + 32);
-        twoSilos(x + 4, y + 6);
-        barn(x + 38, y + 5, 21, 19);
-        livestockPen(x + 4, y + 17, 19, 12);
+        // Compact silos above the pen. Each turns around its own center.
+        for (const dx of [9, 21]) {
+            signs.push({
+                x: x + dx,
+                y: y + 9,
+                draw(a, b) {
+                    oval(a, b + 6, 5, 2, deep);
+                    tile(a - 4, b - 4, 9, 11, "#96acaa");
+                    r(a - 2, b - 3, 1, 9, cold);
+                    for (const dy of [-3, 1, 4]) dash(a - 3, b + dy, 7, slate);
+                    poly(ink, a - 5, b - 3, a, b - 8, a + 5, b - 3);
+                    poly(rust, a - 3, b - 4, a, b - 7, a + 3, b - 4);
+                },
+            });
+        }
+        dairyBarn(signs, x + 48, y + 15, -1, "brick");
+        livestockPen(x + 3, y + 19, 22, 11);
     }
 
-    function dairySouth(x, y) {
+    function dairyBarn(signs, x, y, side, palette) {
+        // The entry faces the drive even when the gable stays upright.
+        r(side < 0 ? x - 16 : x + 9, y - 3, 8, 6, gravel);
+        tile(x + side * 11 - 1, y - 4, 3, 8, gold);
+        signs.push({
+            x,
+            y,
+            draw(a, b) {
+                gable(a - 9, b - 9, 19, 19, palette);
+                barnMark(a, b);
+            },
+        });
+    }
+
+    function dairySouth(signs, x, y) {
         routePath(gravel, 7, x + 31, y, x + 31, y + 31);
-        barn(x + 5, y + 4, 19, 19, "clay");
+        dairyBarn(signs, x + 15, y + 13, 1, "clay");
         livestockPen(x + 39, y + 5, 21, 22);
         trough(x + 12, y + 26, 12);
     }
 
-    function twoSilos(x, y) {
-        grainSilo(x + 4, y - 5);
-        grainSilo(x + 17, y - 1);
+    function twoSilos(signs, x, y) {
+        signs.push({
+            x: x + 11,
+            y: y + 7,
+            radius: 15,
+            draw(a, b) {
+                grainSilo(a - 7, b - 12);
+                grainSilo(a + 6, b - 8);
+            },
+        });
     }
 
     illustrate("overmap_special/Dairy Farm", () => {
-        dairyNorth(0, 0);
-        dairySouth(0, 32);
+        const signs = [];
+        dairyNorth(signs, 0, 0);
+        dairySouth(signs, 0, 32);
+        return { signs };
     });
 
     function farmstead(x, y) {
@@ -296,17 +352,18 @@
     illustrate("overmap_special/Farm", () => farmstead(0, 0));
 
     illustrate("overmap_special/Farm_2side", () => {
+        const signs = [];
         routePath(trailSand, 8, 44, 64, 44, 27, 21, 27, 21, 19);
         barn(8, 9, 22, 17);
         barn(35, 6, 22, 18, "clay");
         barn(5, 35, 24, 18, "sand");
         livestockPen(34, 34, 26, 24);
-        twoSilos(69, 44);
+        twoSilos(signs, 69, 44);
         dirtRows(68, 6, 53, 28, "#9d8a5d");
         dirtRows(97, 36, 25, 25);
         routePath(trailSand, 7, 44, 96, 44, 132, 27, 132, 27, 157, 106, 157);
         farmHome(32, 96, "n", "sand");
-        orchard(5, 103, 21, 42);
+        orchard(signs, 5, 103, 21, 42);
         dirtRows(66, 99, 57, 54, "#a99965");
         dirtRows(5, 165, 57, 52, "#9c885c");
         dirtRows(66, 165, 57, 52, "#a59562");
@@ -319,6 +376,7 @@
             const width = x === 5 && y === 103 ? 21 : 56;
             grassFence(x - 1, y - 2, width + 2, y === 99 ? 56 : y === 103 ? 44 : 54);
         }
+        return { signs };
     });
 
     function abandonedDrive(x, y, entrance) {
@@ -339,18 +397,19 @@
     illustrate(
         "overmap_special/farm_abandoned",
         ({ cells }) => {
+            const signs = [];
             for (const { key, x, y } of cells) {
                 if (key === "forest_aban1") {
                     for (const [dx, dy] of [
-                        [5, 6],
+                        [7, 7],
                         [16, 10],
-                        [26, 7],
+                        [24, 7],
                         [7, 19],
                         [20, 23],
-                        [28, 19],
-                        [11, 28],
+                        [24, 17],
+                        [11, 24],
                     ])
-                        tree(x + dx, y + dy, 1);
+                        signs.push({ x: x + dx, y: y + dy, radius: 7, draw: (x, y) => tree(x, y, 1) });
                 }
                 if (key === "dirtroad1_aban1" || key === "dirtroad2_aban1")
                     abandonedDrive(x, y, key === "dirtroad1_aban1");
@@ -376,6 +435,7 @@
                     trees(x + 23, y + 23);
                 }
             }
+            return { signs };
         },
         { modules: ["forest_aban1", "dirtroad2_aban1"] },
     );
@@ -420,14 +480,17 @@
     illustrate("overmap_special/farm_horse", () => horseFarm(0, 0));
 
     illustrate("overmap_special/farm_lot_forest", () => {
+        const signs = [];
         dirtRows(4, 6, 57, 115);
         grassFence(2, 3, 60, 121);
         lot(26, 56, 39, 9, trailSand);
-        twoSilos(103, 13);
+        twoSilos(signs, 103, 13);
         farmHome(96, 64, "w");
+        return { signs };
     });
 
     illustrate("overmap_special/Farm_stills", () => {
+        const signs = [];
         routePath(trailSand, 7, 50, 0, 50, 62, 32, 62, 32, 94);
         routePath(trailSand, 5, 50, 59, 71, 59);
         for (const y of [4, 34, 64]) vineyard(3, y, 25, 29);
@@ -435,44 +498,50 @@
         barn(36, 35, 22, 15, "sand");
         tank(42, 54, 4);
         tank(52, 54, 3);
-        orchard(36, 66, 26, 26);
+        orchard(signs, 36, 66, 26, 26);
         dirtRows(67, 4, 56, 44, "#a19461");
         dirtRows(67, 52, 56, 40, "#9b895c");
         grassFence(2, 3, 123, 90);
+        return { signs };
     });
 
     illustrate("overmap_special/St_Johns_farm", () => {
+        const signs = [];
         grassFence(3, 4, 121, 87);
-        orchard(6, 8, 38, 29);
-        orchard(6, 69, 48, 22);
+        orchard(signs, 6, 8, 38, 29);
+        orchard(signs, 6, 69, 48, 22);
         routePath(gravel, 8, 68, 96, 77, 70, 67, 59, 53, 58, 49, 32, 50, 17);
         routePath(gravel, 6, 66, 48, 112, 48, 112, 34);
         barn(83, 12, 34, 18, "clay");
         barn(89, 73, 27, 13, "clay");
         farmHome(17, 39, "n", "red");
-        twoSilos(59, 15);
+        twoSilos(signs, 59, 15);
         livestockPen(70, 50, 44, 17);
         trees(120, 69, 120, 81, 119, 39, 54, 77);
+        return { signs };
     });
 
     illustrate("overmap_special/Isherwood Farms", () => {
+        const signs = [];
         farmHome(128, 128, "n", "sand");
         horseFarm(16 * 32, 7 * 32);
         farmstead(10 * 32, 18 * 32);
-        dairyNorth(25 * 32, 20 * 32);
+        dairyNorth(signs, 25 * 32, 20 * 32);
         routePath(gravel, 7, 25 * 32 + 31, 21 * 32, 25 * 32 + 31, 22 * 32);
         livestockPen(25 * 32 + 4, 21 * 32 + 4, 20, 22);
         barn(26 * 32 + 6, 21 * 32 + 7, 19, 17, "sand");
-        dairySouth(25 * 32, 22 * 32);
+        dairySouth(signs, 25 * 32, 22 * 32);
         barn(25 * 32 + 6, 24 * 32 + 7, 21, 18, "clay");
         hall(24 * 32 + 7, 22 * 32 + 8, 17, 16, "stone", "");
+        return { signs };
     });
 
     illustrate("overmap_special/ranch_camp", () => {
+        const signs = [];
         featurePond(240, 48, 11, 9);
         routePath(gravel, 8, 113, 288, 113, 254, 111, 235, 143, 235);
         routePath(gravel, 6, 111, 235, 80, 235, 79, 208);
-        twoSilos(68, 203);
+        twoSilos(signs, 68, 203);
         barn(67, 229, 24, 17, "brick");
         barn(101, 227, 23, 17, "sand");
         farmHome(128, 224, "w", "clay");
@@ -486,6 +555,7 @@
             [83, 258],
         ])
             trees(x, y);
+        return { signs };
     });
 
     illustrate(
@@ -508,8 +578,67 @@
         { modules: ["house_farm", "yard"] },
     );
 
-    illustrate("overmap_special/golf course", () => {
-        lot(3, 3, 92, 89, "#55705a");
+    illustrate("overmap_special/nature trail", () => {
+        // The north entrance forks into a loop. Both branches cross the cell boundary.
+        lot(0, 0, 64, 32, "#385445");
+        routePath(trailSand, 4, 16, 0, 16, 7, 20, 12, 38, 12, 46, 18);
+        routePath(trailSand, 4, 16, 7, 9, 17, 9, 24, 20, 27, 28, 22, 38, 22, 46, 18);
+        routePath(trailSand, 3, 46, 18, 52, 8, 57, 9, 59, 15);
+        routePath(trailSand, 3, 46, 18, 48, 26, 55, 26);
+        const signs = [
+            [6, 8], [6, 26], [18, 19], [26, 7], [34, 17], [39, 7],
+            [43, 27], [46, 8], [56, 19], [59, 27],
+        ].map(([x, y], i) => ({ x, y, radius: 7, draw: (a, b) => tree(a, b, i % 2) }));
+        return { signs };
+    });
+
+    illustrate("overmap_special/State Park", ({ w, h }) => {
+        lot(0, 0, w, h, meadow);
+        weatheredGround(29, 32, 29, 31, ["#4c6652", "#4f6953", "#526d57"]);
+        for (const [x, y, rx, ry] of [
+            [9, 9, 8, 6],
+            [21, 24, 8, 7],
+            [9, 54, 10, 8],
+            [41, 58, 6, 5],
+        ]) {
+            oval(x, y, rx, ry, "#405e4d");
+        }
+        // The visitor lot connects to the road on the north side. The trails
+        // join across each of the four mapgen cells and circle the pond.
+        r(44, 0, 8, 10, pave);
+        r(37, 6, 23, 20, pave);
+        dash(38, 7, 6, "#92988d");
+        dash(52, 7, 7, "#92988d");
+        for (const y of [11, 16, 21]) {
+            dash(52, y, 7, chalk);
+            if (y < 21) dash(38, y, 6, chalk);
+        }
+        hall(40, 20, 9, 6, "pine", "s");
+        routePath(trailSand, 4, 39, 16, 32, 15, 25, 16, 17, 21, 12, 26, 11, 32);
+        routePath(trailSand, 4, 11, 32, 13, 40, 10, 45, 16, 53, 32, 50);
+        routePath(trailSand, 4, 48, 25, 48, 32, 46, 39, 40, 42, 36, 46, 32, 50);
+        routePath(trailSand, 4, 32, 50, 37, 56, 47, 61, 55, 59, 60, 53, 58, 44, 53, 40, 46, 39);
+        featurePond(49, 50, 6, 6);
+        lot(18, 39, 9, 7, gravel);
+        hall(19, 40, 7, 5, "sand", "s");
+        routePath(trailSand, 3, 22, 44, 22, 50, 18, 53);
+        const signs = [
+            [9, 10],
+            [21, 24],
+            [23, 8],
+            [9, 55],
+            [22, 56],
+            [40, 55],
+        ].map(([x, y], i) => ({ x, y, radius: 7, draw: (x, y) => tree(x, y, i % 2) }));
+        return { signs };
+    });
+
+    illustrate("overmap_special/golf course", ({ w, h }) => {
+        lot(0, 0, w, h, meadow);
+        weatheredGround(47, 47, 47, 46, ["#4e6751", "#55705a", "#55705a"]);
+        const flags = [];
+        // Leave space for the upright flag even when its tile turns.
+        const fitFlag = (n) => 32 * Math.floor(n / 32) + Math.min(23, Math.max(8, n % 32));
         routePath(
             gravel,
             4,
@@ -538,23 +667,40 @@
             [24, 30, 10, 22],
             [48, 33, 9, 25],
             [76, 38, 12, 23],
-            [36, 64, 16, 7],
+            [40, 59, 16, 7],
             [85, 78, 11, 9],
         ]) {
             oval(x, y, w + 2, h + 2, "#657e59");
             oval(x, y, w, h, "#7a915f");
             oval(x, y - h / 2, w - 2, 5, "#a3b875");
             oval(x + w - 1, y + 4, 4, 6, "#b39b6e");
-            const flag = Math.round(y - h / 2);
-            r(x, flag - 5, 1, 6, bone);
-            poly("#e48d60", x + 1, flag - 5, x + 6, flag - 4, x + 1, flag - 2);
+            flags.push({ x: fitFlag(x), y: fitFlag(Math.round(y - h / 2)), draw: golfFlag });
         }
         featurePond(13, 18, 6, 7);
         stalls(98, 3, 28, 27);
+        r(109, 0, 7, 8, pave);
         hall(99, 35, 24, 25, "clay", "n");
+        r(106, 34, 10, 4, ink);
+        r(107, 35, 8, 2, gold);
         lot(98, 60, 28, 9, "#978d70");
-        trees(8, 7, 8, 53, 19, 78, 65, 65, 92, 56, 92, 86, 115, 78);
+        const trees = [
+            [8, 8],
+            [8, 53],
+            [19, 78],
+            [72, 72],
+            [87, 55],
+            [87, 86],
+            [115, 78],
+        ].map(([x, y]) => ({ x, y, radius: 7, draw: deciduous }));
+        return { signs: [...trees, ...flags] };
     });
+
+    function golfFlag(x, y) {
+        r(x - 1, y - 6, 3, 8, ink);
+        r(x, y - 5, 1, 6, bone);
+        poly(ink, x + 1, y - 7, x + 7, y - 5, x + 1, y - 2);
+        poly("#e48d60", x + 1, y - 6, x + 6, y - 5, x + 1, y - 3);
+    }
 
     function lodge() {
         routePath(gravel, 6, 63, 20, 43, 20, 34, 12);
@@ -619,7 +765,7 @@
         gable(73, 76, 15, 11, "clay");
         gable(133, 86, 12, 10, "sand");
         gable(126, 151, 14, 7, "stone");
-        for (const [x, y, c] of [
+        const signs = [
             [78, 101, "#af8a62"],
             [94, 101, "#739480"],
             [87, 126, "#b57455"],
@@ -627,17 +773,22 @@
             [139, 121, "#66918d"],
             [117, 127, "#be9066"],
             [112, 152, "#7c947c"],
-        ])
-            campTent(x, y, c);
+        ].map(([x, y, color]) => ({ x, y, radius: 9, draw: (x, y) => campTent(x, y, color) }));
         for (const [x, y] of [
             [82, 102],
             [108, 130],
             [134, 106],
             [126, 123],
-        ]) {
-            oval(x, y + 5, 3, 2, "#1b3333");
-            r(x, y + 5, 1, 1, "#e39c5b");
-        }
+        ])
+            signs.push({
+                x,
+                y: y + 5,
+                radius: 3,
+                draw: (x, y) => {
+                    oval(x, y, 3, 2, "#1b3333");
+                    r(x, y, 1, 1, "#e39c5b");
+                },
+            });
         trees(
             67,
             69,
@@ -664,6 +815,7 @@
             97,
             152,
         );
+        return { signs };
     });
 
     function lagoon(x, y, w, h) {
@@ -814,16 +966,27 @@
         oval(69, 33, 8, 6, "#3e626f");
         r(64, 30, 3, 4, gold);
         r(73, 34, 3, 4, rust);
-        oval(34, 39, 9, 8, deep);
-        for (let i = 0; i < 8; i++) {
-            const angle = (Math.PI * i) / 4;
-            const x = 34 + 7 * Math.cos(angle);
-            const y = 39 + 6 * Math.sin(angle);
-            line(34, 39, x, y, "#b5b9a3");
-            r(x - 1, y - 1, 3, 3, i % 2 ? "#d28466" : "#8cb7aa");
-        }
-        oval(34, 39, 2, 2, bone);
         trees(10, 34, 13, 47, 81, 53, 86, 51);
+        return {
+            signs: [
+                {
+                    x: 34,
+                    y: 39,
+                    radius: 9,
+                    draw: (x, y) => {
+                        oval(x, y, 9, 8, deep);
+                        for (let i = 0; i < 8; i++) {
+                            const angle = (Math.PI * i) / 4;
+                            const u = x + 7 * Math.cos(angle);
+                            const v = y + 6 * Math.sin(angle);
+                            line(x, y, u, v, "#b5b9a3");
+                            r(u - 1, v - 1, 3, 3, i % 2 ? "#d28466" : "#8cb7aa");
+                        }
+                        oval(x, y, 2, 2, bone);
+                    },
+                },
+            ],
+        };
     });
 
     illustrate("city_building/stadium", () => {

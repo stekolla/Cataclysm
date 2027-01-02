@@ -146,7 +146,6 @@
             for (const y of [105, 117, 196, 211, 226]) for (const x of [48, 87, 194, 232]) ac(x, y);
             for (const x of [66, 76, 214, 226]) ac(x, 84);
             for (const x of [42, 54, 206, 237]) planter(x, 60, 10, 4);
-            badge(225, 204, "food", "#995f40");
             for (const x of [203, 218, 233]) {
                 r(x, 275, 11, 12, tar);
                 dash(x + 1, 275, 8, gold);
@@ -159,6 +158,11 @@
                 dash(x, 307, 8, amber);
             }
             r(189, 299, 35, 10, tar);
+            return {
+                signs: [
+                    { x: 225, y: 204, radius: 7, draw: (x, y) => badge(x, y, "food", "#995f40") },
+                ],
+            };
         },
         { include: (key) => names[key] !== "road" },
     );
@@ -246,8 +250,6 @@
             poly("#526375", x + 1, 15, x + 5, 4, x + 10, 15, x + 5, 17);
             dash(x + 4, 10, 4, gold);
         }
-        r(31, 14, 2, 11, gold);
-        dash(28, 17, 8, gold);
         for (const y of [26, 30, 34, 43]) {
             r(19, y, 2, 3, "#c19578");
             r(43, y, 2, 3, "#c19578");
@@ -256,6 +258,19 @@
             lawnTree(x, 28);
             lawnTree(x, 53);
         }
+        return {
+            signs: [
+                {
+                    x: 32,
+                    y: 19,
+                    radius: 6,
+                    draw: (x, y) => {
+                        r(x - 1, y - 5, 2, 11, gold);
+                        dash(x - 4, y - 2, 8, gold);
+                    },
+                },
+            ],
+        };
     });
 
     illustrate("city_building/city_block_2", () => {
@@ -563,11 +578,13 @@
         stalls(2, 33, 28, 28);
         hall(2, 3, 27, 25, "night", "");
         entry(6, 23, 20, 10, "#8ea9a7");
-        badge(16, 13, "shield", "#3b5e85");
         r(9, 28, 14, 2, stonework);
         for (let x = 11; x < 22; x += 3) dash(x, 28, 2, silver);
         lawnTree(4, 61);
         lawnTree(28, 61);
+        return {
+            signs: [{ x: 16, y: 13, radius: 7, draw: (x, y) => badge(x, y, "shield", "#3b5e85") }],
+        };
     });
 
     illustrate("city_building/town_hall", () => {

@@ -42,13 +42,6 @@ function grainSilo(x, y) {
         () => {
             base(lawn);
             r(14, 0, 4, 13, path);
-            for (let [x, y] of [
-                [5, 9],
-                [25, 8],
-                [26, 28],
-                [5, 28],
-            ])
-                tree(x, y);
             roof(6, 10, 20, 14, "clay");
             tile(19, 11, 4, 5, slate);
             dash(20, 12, 2, silver);
@@ -56,8 +49,9 @@ function grainSilo(x, y) {
             dash(11, 9, 10, amber);
             tile(12, 7, 8, 3, gold);
             for (let x of [8, 11, 14]) dash(x, 25, 2, wood);
+            return pineFrames([5, 8], [26, 8], [26, 26], [5, 26]);
         },
-        { rotates: true },
+        { rotates: true, directional: true },
     );
     const { mask, cover } = roofMask();
     cover(6, 10, 20, 14);
@@ -120,20 +114,10 @@ function grainSilo(x, y) {
             base(lawn);
             r(14, 0, 5, 32, path);
             r(3, 20, 26, 12, pave);
-            for (let [x, y] of [
-                [5, 8],
-                [26, 9],
-                [5, 18],
-                [26, 18],
-            ])
-                tree(x, y);
             tile(12, 22, 8, 3, gold);
-            const ground = grid;
-            return seq(4).map((d) => {
-                grid = turnSiteGrid(
-                    ground.map((row) => row.slice()),
-                    d,
-                );
+            const frames = pineFrames([5, 8], [26, 9], [5, 18], [26, 18]);
+            return frames.map((frame) => {
+                grid = frame;
                 r(14, 4, 4, 21, ink);
                 r(15, 5, 2, 20, wood);
                 for (let [y, d] of [
@@ -207,11 +191,6 @@ function grainSilo(x, y) {
             { rotates: true, directional: true },
         );
     }
-    barnLot("farm_3 farm_3_internal farm_3_frontage desolatebarn barn_aban1", () => r(13, 27, 6, 5, path));
-    barnLot("2farm_4", () => r(13, 26, 19, 4, path));
-    barnLot("2farm_3", () => {
-        r(0, 26, 18, 4, path);
-        r(12, 26, 6, 6, path);
-    });
-    barnLot("2farm_8", () => r(13, 26, 19, 4, path));
+    // Fixed farms have their own continuous drives and fences in countryside.js.
+    barnLot("farm_3_internal desolatebarn", () => r(13, 27, 6, 5, path));
 }

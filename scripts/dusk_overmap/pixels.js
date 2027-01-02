@@ -216,6 +216,15 @@ function add(names, draw, { directional = false, ...spec } = {}) {
     const fg = directional ? frames.map((frame) => compileSprite(names, frame)) : compileSprite(names, grid);
     tiles.push({ id: ids.length === 1 ? ids[0] : ids, fg, rotates: false, ...spec });
 }
+// Turn a single lot while keeping its raised details upright.
+function uprightFrames(signs) {
+    const ground = grid;
+    return seq(4).map((turns) => {
+        grid = turnSiteGrid(ground, turns).map((row) => row.slice());
+        for (const sign of signs) drawSiteSign(turnSiteSign(sign, turns));
+        return grid;
+    });
+}
 function compileSprite(names, grid) {
     const content = JSON.stringify(grid);
     if (!grid.some((row) => row.some(Boolean))) throw Error(names);

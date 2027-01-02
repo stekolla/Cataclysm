@@ -41,6 +41,7 @@ PARTS = (
     "large_sites",
     "rural",
     "sample",
+    "landscape",
     "elevation",
     "export",
 )
@@ -83,7 +84,7 @@ def generate(work, data):
         source / "tile_info.json",
         [
             {"width": 32, "height": 32},
-            {"atlas.png": {"sprites_across": 64}},
+            {"atlas.png": {"sprites_across": 96}},
             {"notes.png": {"sprites_across": 64}},
         ],
     )

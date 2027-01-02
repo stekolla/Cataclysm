@@ -193,7 +193,7 @@
     });
 
     facility(
-        "2silos 2silos_internal 2silos_rear_fenced 2silos_rear_walk 2farm_6",
+        "2silos 2silos_internal 2silos_rear_fenced 2silos_rear_walk",
         () => {
             base(lawn);
             r(12, 0, 7, 30, approach);
@@ -209,10 +209,12 @@
         "ws_fire_lookout_tower_base",
         () => {
             base(meadow);
-            tree(5, 26);
-            tree(27, 16);
         },
-        () => {
+        (d) => {
+            for (const anchor of [{ x: 5, y: 26 }, { x: 26, y: 16 }]) {
+                const { x, y } = turnSiteSign(anchor, d);
+                tree(x, y);
+            }
             for (const x of [8, 23]) beam(16, 9, x, 25, "#a7825e", 2);
             beam(9, 24, 21, 13, "#c1925f");
             beam(22, 24, 11, 13, "#c1925f");
@@ -555,8 +557,6 @@
                     lot(4, 4, 24, 22, cement);
                     stalls(18, 25, 11, 6);
                 } else {
-                    tree(5, 10);
-                    tree(27, 10);
                     for (const [x, y] of [
                         [3, 19],
                         [8, 12],
@@ -568,13 +568,20 @@
                         r(x + 1, y - 1, 1, 2, pine);
                     }
                 }
+            },
+            (d) => {
+                if (!isShop)
+                    for (const a of [5, 26]) {
+                        const { x, y } = turnSiteSign({ x: a, y: 10 }, d);
+                        tree(x, y);
+                    }
                 r(6, 7, 4, 22, ink);
                 r(7, 8, 2, 20, bone);
                 tile(4, 9, 24, 4, bone);
                 for (const x of [13, 23]) r(x, 13, 1, 3, ink);
                 tile(10, 15, 17, 12, ink);
+                sign(18, 21, isShop ? shop : residence, { W: bone, B: cyan, R: red });
             },
-            signAt(18, 21, isShop ? shop : residence, { W: bone, B: cyan, R: red }),
         );
     }
 
@@ -666,10 +673,8 @@
         signAt(16, 14, skull, { W: bone, G: green, K: ink }),
     );
 
-    facility("derelict_property", () => {
+    replaceArt("derelict_property", () => {
         base(lawn);
-        tree(4, 11);
-        tree(26, 24);
         r(7, 8, 18, 17, "#67584b");
         line(7, 8, 7, 22, ink, 2);
         line(7, 8, 19, 8, "#a3896b", 2);
@@ -681,7 +686,8 @@
             [21, 10],
         ])
             dash(x, y, 3, moss);
-    });
+        return pineFrames([5, 11], [26, 24]);
+    }, { rotates: true, directional: true });
 
     const robot =
         ".....YY...../.....YY...../.BBBBBBBBBB./.BBBBBBBBBB./BB........BB/BB.WW..WW.BB/BB.WW..WW.BB/BB........BB/.BBBBBBBBBB./.BBBBBBBBBB./...B....B...";
@@ -826,29 +832,38 @@
         );
     }
 
-    facilitySheet(["vending_park_1", "vending_park_2"], 2, () => {
-        lot(0, 0, 64, 32, lawn);
-        r(6, 3, 52, 24, cement);
-        for (const [x, color] of [
-            [12, red],
-            [34, cyan],
-        ]) {
-            tile(x, 2, 18, 21, color);
-            r(x + 2, 4, 11, 13, ink);
+    function vendingMachine(x, y, color) {
+        at(x - 9, y - 12, () => {
+            tile(0, 2, 18, 21, color);
+            r(2, 4, 11, 13, ink);
             for (const y of [5, 10])
                 for (const dx of [3, 6, 9]) {
-                    r(x + dx, y, 2, 4, [gold, bone, red][dx / 3 - 1]);
-                    dash(x + dx, y + 1, 2, ink);
+                    r(dx, y, 2, 4, [gold, bone, red][dx / 3 - 1]);
+                    dash(dx, y + 1, 2, ink);
                 }
-            tile(x + 13, 6, 4, 8, ink);
-            dash(x + 14, 7, 2, green);
-            dash(x + 14, 10, 2, bone);
-            tile(x + 2, 19, 11, 3, ink);
-            dash(x + 3, 19, 9, silver);
-        }
-        for (const x of [5, 58]) tree(x, 25);
-        entrance(27, 3, 0, cement);
-    });
+            tile(13, 6, 4, 8, ink);
+            dash(14, 7, 2, green);
+            dash(14, 10, 2, bone);
+            tile(2, 19, 11, 3, ink);
+            dash(3, 19, 9, silver);
+        });
+    }
+    illustrate(
+        "city_building/vending_park",
+        () => {
+            r(6, 3, 52, 24, cement);
+            entrance(32, 3, 0, cement);
+            return {
+                signs: [
+                    { x: 19, y: 14, draw: (x, y) => vendingMachine(x, y, red) },
+                    { x: 44, y: 14, draw: (x, y) => vendingMachine(x, y, cyan) },
+                    { x: 7, y: 24, draw: tree },
+                    { x: 56, y: 24, draw: tree },
+                ],
+            };
+        },
+        { redraw: true },
+    );
 
     facility(
         "lighthouse_ground",
@@ -962,22 +977,28 @@
         ["mil_blacksite_1_1", 16, 16],
         ["military_technology_development_center_ground_33", 26, 18],
     ];
-    const originalNames = new Set(anchors.map(([key]) => unique.get(key).fg));
+    // An insignia may sit on an already directional drawing (e.g. the helipad).
+    const originalNames = new Set(anchors.flatMap(([key]) => unique.get(key).fg));
     const originals = new Map();
     for (const [pixels, name] of compiled)
         if (originalNames.has(name)) originals.set(name, JSON.parse(pixels));
     for (const [key, x, y] of anchors) {
-        const original = originals.get(unique.get(key).fg);
-        facility(
+        const { fg } = unique.get(key);
+        const star = signAt(x, y, insignia, { Y: gold });
+        replaceArt(
             key,
-            () => {
-                grid = original;
-            },
-            signAt(x, y, insignia, { Y: gold }),
+            () =>
+                seq(4).map((d) => {
+                    const frame = Array.isArray(fg) ? originals.get(fg[d]) : turnSiteGrid(originals.get(fg), d);
+                    grid = frame.map((row) => row.slice());
+                    star(d);
+                    return grid;
+                }),
+            { rotates: true, directional: true },
         );
     }
     replaceArt("fungal_tower", () => {
-        base("#494553");
+        fungalGround();
         const cap = "#bf92eb",
             gill = "#ecdcb8",
             stem = "#82c5ba";
@@ -991,15 +1012,6 @@
         ]) {
             line(15, 21, x, y, "#856a99", 2);
             oval(x, y, 2, 1, cap);
-        }
-        for (const [x, y] of [
-            [5, 6],
-            [26, 10],
-            [3, 14],
-            [23, 3],
-            [27, 16],
-        ]) {
-            r(x, y, 2, 2, stem);
         }
         for (let j = 0; j < 16; j++) {
             const w = 3 + Math.floor((j * j) / 64);
