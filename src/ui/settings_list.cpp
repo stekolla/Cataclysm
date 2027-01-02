@@ -513,7 +513,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
             const auto has_value =
                 !is_heading && !group && !std::holds_alternative<action>(entry.value);
             const auto foreground =
-                is_heading ? c_light_gray
+                is_heading ? menu_style::section_color()
                 : enabled  ? menu_style::text()
                            : menu_style::disabled();
             const auto color =
@@ -521,8 +521,10 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
                 : selected          ? hilite(c_light_gray)
                                     : foreground;
             if (selected) {
-                mvwprintz(window, point(controls_pane.interior.x, y), menu_style::selected(),
-                          ">" + std::string(controls.width, ' '));
+                menu_style::draw_selection(window, point(controls.x + 1, y), controls.width - 1);
+                mvwputch(window, point(controls_pane.interior.x, y), menu_style::selected(), '>');
+            } else if (is_heading) {
+                menu_style::fill_row(window, point(controls.x, y), controls.width, foreground);
             }
             const auto indent = entry.parent || (layout_.detail_pane && !is_heading) ? 2 : 0;
             const auto label = group ? (group->expanded ? "- " : "+ ") + entry.label : entry.label;

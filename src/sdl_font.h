@@ -47,6 +47,10 @@ public:
         const SDL_Renderer_Ptr& renderer, const GeometryRenderer_Ptr& geometry,
         unsigned char line_id, point p, unsigned char color) const;
 
+    void draw_grid_lines(
+        const SDL_Renderer_Ptr& renderer, const GeometryRenderer_Ptr& geometry,
+        unsigned char line_id, point p, SDL_Color color, int vertical_width) const;
+
     /// Try to load a font by typeface (Bitmap or Truetype).
     static std::unique_ptr<Font> load_font(
         SDL_Renderer_Ptr& renderer, SDL_PixelFormat format, const std::string& typeface,

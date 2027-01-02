@@ -143,6 +143,13 @@ Gameplay screens own content and interactions. Shared presentation primitives ow
 geometry, titles, borders, dividers, padding, and footer placement. Do not reconstruct geometry
 or draw the same frame cells again in individual screens.
 
+Use the existing rows for emphasis. For a custom list, call `menu_style::draw_selection` before
+printing the focused row with `menu_style::selected()`. Pass the content origin and width. The
+marker uses a blank cell immediately to the left when available. Keep status symbols and
+keybindings visible. Use `menu_style::draw_section` for an inline section label or wrap the
+label with `text_viewport::section_heading` before folding it for `text_viewport::draw`.
+Keep that markup local to the viewport. These treatments need no extra padding or rows.
+
 1. Measure wrapped hints with `format_action_hints` and `menu_text_width`. Reserve the maximum
    across normal focus states so changing the selected entry does not move the footer. The
    formatter uses the input context's localized display names; don't substitute key names in

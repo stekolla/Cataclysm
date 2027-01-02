@@ -871,7 +871,7 @@ void review_details() {
         .sections =
             {
                 {_("Starting circumstances"), _("Evacuee\nShelter")},
-                {_("Skills"), _("Mechanics: 5\nElectronics: 3"), true},
+                {_("Skills"), _("<color_light_blue>Mechanics: 5</color>\nElectronics: 3"), true},
                 {_("Backgrounds"), _("Outdoor Enthusiast\nAmateur Mechanic")},
                 {_("Equipment"), sample_paragraphs(12), true},
                 {_("Notes"), sample_paragraphs(6)},
@@ -1025,9 +1025,12 @@ void hierarchical_catalogue() {
             const auto& node = tree.at(i);
             const point from(list.x, list.y + i - offset);
             const auto color = node.group || entries[node.entry].available ? c_white : c_light_gray;
-            if (i == tree.selected()) { ui.set_cursor(window, from); }
+            if (i == tree.selected()) {
+                ui.set_cursor(window, from);
+                menu_style::draw_selection(window, from, list.width);
+            }
             trim_and_print(
-                window, from, list.width, i == tree.selected() ? hilite(color) : color,
+                window, from, list.width, i == tree.selected() ? menu_style::selected() : color,
                 node.group ? node.heading(list.width) : node.prefix() + entries[node.entry].label);
         }
         text_viewport::draw_overflow(window, list_pane.scrollbar, tree.rows(), offset);

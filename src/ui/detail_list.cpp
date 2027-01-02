@@ -454,14 +454,17 @@ auto detail_list::run_menu(const page_host* host) -> result {
             for (int row = 0; row < list_rows_ && row + list_offset_ < count; ++row) {
                 const auto& rendered = rows[row + list_offset_];
                 if (rendered.entry_index < 0) {
-                    trim_and_print(window, point(list.x, list.y + row), list.width, c_light_gray,
-                                   rendered.heading);
+                    menu_style::draw_section(
+                        window, point(list.x, list.y + row), list.width, rendered.heading);
                     continue;
                 }
                 const auto& entry = entries[rendered.entry_index];
                 const bool selected = entry.id == selected_id();
                 nc_color color = entry.muted ? menu_style::disabled() : entry.color;
-                if (selected) { color = hilite(entry.muted ? c_light_gray : color); }
+                if (selected) {
+                    menu_style::draw_selection(window, point(list.x, list.y + row), list.width);
+                    color = entry.muted ? h_light_gray : menu_style::selected();
+                }
                 std::string prefix = selected ? "> " : "  ";
                 if (grouped) { prefix += " "; }
                 if (layout_.indicators == selection_mode::single) {

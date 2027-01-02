@@ -5,6 +5,7 @@
 #include "string_formatter.h"
 #include "string_utils.h"
 #include "translations.h"
+#include "ui/text_viewport.h"
 
 #include <algorithm>
 #include <set>
@@ -91,7 +92,7 @@ inline void append_tools(
     std::vector<std::string>& lines, int width, const requirement_data& req, int batch = 1,
     bool show_all = true) {
     if (req.get_qualities().empty() && req.get_tools().empty()) { return; }
-    lines.push_back(colorize(_("Tools"), c_white));
+    lines.push_back(text_viewport::section_heading(_("Tools")));
     append_requirements(lines, width, req.get_qualities(), 1, {}, show_all);
     append_requirements(lines, width, req.get_tools(), batch, {}, show_all);
     lines.emplace_back();
@@ -102,7 +103,7 @@ inline void append_components(
     const std::string& heading, int batch = 1, const std::string& highlight = {},
     bool show_all = true) {
     if (req.get_components().empty()) { return; }
-    lines.push_back(colorize(heading, c_white));
+    lines.push_back(text_viewport::section_heading(heading));
     append_requirements(lines, width, req.get_components(), batch, highlight, show_all);
     lines.emplace_back();
 }

@@ -1,14 +1,45 @@
 #include "ui/menu_style.h"
 
+#include "ui/grid_storage.h"
 #include "ui/tab_navigation.h"
 
 #include <cstdint>
 
 namespace menu_style {
 
+auto frame_color(nc_color color) -> nc_color {
+    return color == BORDER_COLOR ? game_ui::paint_color(game_ui::grid_paint::frame) : color;
+}
+auto title_color() -> nc_color { return game_ui::paint_color(game_ui::grid_paint::title).bold(); }
+auto heading_color() -> nc_color {
+    return game_ui::paint_color(game_ui::grid_paint::heading).bold();
+}
+auto section_color() -> nc_color {
+    return game_ui::paint_color(game_ui::grid_paint::section).bold();
+}
+void fill_row(const text_grid& window, point at, int width, nc_color color) {
+    if (width > 0) { window.print(at, color, std::string(width, ' ')); }
+}
+void draw_selection(const text_grid& window, point at, int width) {
+    if (width <= 0) { return; }
+    const auto gutter = at - point_east;
+    const auto* pad = window.cell_at(gutter);
+    if (pad && pad->ch == " ") {
+        window.print(gutter, game_ui::paint_color(game_ui::grid_paint::marker).bold(), " ");
+    }
+    fill_row(window, at, width, selected());
+}
+void draw_section(
+    const text_grid& window, point at, int width, const std::string& label,
+    report_color_error errors) {
+    fill_row(window, at, width, section_color());
+    trim_and_print(window, at, width, section_color(), label, errors);
+}
+
 void draw_menu_tabs(
     const text_grid& window, const menu_layout& layout, const tab_navigation& tabs,
     nc_color frame) {
+    frame = frame_color(frame);
     const auto& region = layout.tabs;
     if (region.height == 0) { return; }
 
@@ -62,8 +93,8 @@ void draw_menu_tabs(
         mvwputch(window, point(right, region.y), frame, LINE_OOXX);
         mvwputch(window, point(left, region.y + 1), frame, LINE_XOXO);
         mvwputch(window, point(right, region.y + 1), frame, LINE_XOXO);
-        trim_and_print(window, point(left + 1, region.y + 1), width,
-                       selected ? h_light_gray : c_light_gray, label);
+        trim_and_print(
+            window, point(left + 1, region.y + 1), width, selected ? h_white : c_light_gray, label);
         for (int x = left + 1; x < right; ++x) {
             mvwputch(window, point(x, region.y), frame, LINE_OXOX);
             if (selected) { mvwputch(window, point(x, baseline), c_black, ' '); }

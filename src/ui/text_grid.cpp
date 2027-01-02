@@ -48,7 +48,13 @@ void text_grid::present() const {
 }
 void text_grid::set_color(const nc_color& style) const {
     if (!cells) { return; }
-    const auto pair = game_ui::color_pairs[style.to_color_pair_index()];
+    const int index = style.to_color_pair_index();
+    const auto pair = game_ui::color_pairs[index];
+    using game_ui::grid_paint;
+    cells->paint =
+        index >= static_cast<int>(grid_paint::frame) && index <= static_cast<int>(grid_paint::marker)
+            ? static_cast<grid_paint>(index)
+            : grid_paint::normal;
     cells->FG = static_cast<game_ui::base_color>(pair.FG + (style.is_bold() ? 8 : 0));
     cells->BG = static_cast<game_ui::base_color>(pair.BG + (style.is_blink() ? 8 : 0));
 }
@@ -56,6 +62,7 @@ void text_grid::reset_color() const {
     if (!cells) { return; }
     cells->FG = static_cast<game_ui::base_color>(8);
     cells->BG = game_ui::black;
+    cells->paint = game_ui::grid_paint::normal;
 }
 void text_grid::print(point at, const std::string& text) const {
     if (cells) { cells->print(at, text); }

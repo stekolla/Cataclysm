@@ -12,6 +12,25 @@
 #include <array>
 #include <utility>
 
+auto sectioned_summary::fold_sections(
+    const std::vector<section>& sections, const menu_style::menu_layout& layout) -> columns {
+    columns result;
+    for (const auto& section : sections) {
+        if (section.body.empty()) { continue; }
+        const int column = layout.panes.size() > 1 && section.right;
+        auto& lines = result[column];
+        if (!lines.empty()) { lines.emplace_back(); }
+        for (const auto& line : foldstring(section.heading, layout.panes[column].content.width)) {
+            lines.push_back(text_viewport::section_heading(line));
+        }
+        auto body = section.body;
+        while (body.ends_with('\n')) { body.pop_back(); }
+        auto folded = foldstring(body, layout.panes[column].content.width);
+        for (auto& line : folded) { lines.push_back(std::move(line)); }
+    }
+    return result;
+}
+
 auto sectioned_summary::run(const page& content) -> std::string {
     input_context input(content.context);
     input.register_updown();
@@ -31,7 +50,7 @@ auto sectioned_summary::run(const page& content) -> std::string {
 
     text_grid window;
     ui_adaptor ui;
-    std::array<std::vector<std::string>, 2> columns;
+    sectioned_summary::columns columns;
     std::vector<std::string> subtitle;
     int offset = 0;
     int total = 0;
@@ -84,21 +103,7 @@ auto sectioned_summary::run(const page& content) -> std::string {
             adaptor.position_from_window(window);
             return;
         }
-        columns = {};
-        for (const auto& section : content.sections) {
-            if (section.body.empty()) { continue; }
-            const int column = split && section.right;
-            auto& lines = columns[column];
-            if (!lines.empty()) { lines.emplace_back(); }
-            for (const auto& line :
-                 foldstring(section.heading, layout->panes[column].content.width)) {
-                lines.push_back(colorize(line, menu_style::text()));
-            }
-            auto body = section.body;
-            while (body.ends_with('\n')) { body.pop_back(); }
-            auto folded = foldstring(body, layout->panes[column].content.width);
-            for (auto& line : folded) { lines.push_back(std::move(line)); }
-        }
+        columns = fold_sections(content.sections, *layout);
         total = std::max(columns[0].size(), columns[1].size() + (split ? preview_rows : 0));
         if (compact) {
             spec.max_content_rows = std::max(1, total);

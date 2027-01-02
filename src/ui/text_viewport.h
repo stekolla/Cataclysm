@@ -2,13 +2,23 @@
 
 #include "output.h"
 #include "point.h"
+#include "ui/menu_style.h"
 #include "ui/pane_layout.h"
 
 #include <algorithm>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace text_viewport {
+// The existing color envelope survives foldstring without taking up display cells.
+// Consume this viewport-only role before the regular color parser sees it.
+inline constexpr std::string_view section_open = "<color_menu_section>";
+inline constexpr std::string_view section_close = "</color>";
+inline auto section_heading(const std::string& label) -> std::string {
+    return std::string(section_open) + label + std::string(section_close);
+}
+
 inline auto max_offset(int lines, int rows) -> int { return std::max(0, lines - rows); }
 
 inline void scroll(int& offset, int delta, int lines, int rows) {
@@ -42,7 +52,17 @@ inline void draw(
     bool show_scrollbar = true) {
     const int count = lines.size();
     for (int row = 0; row < rows && offset + row < count; ++row) {
-        trim_and_print(window, origin + point(0, row), width, color, lines[offset + row], errors);
+        const auto& line = lines[offset + row];
+        const auto at = origin + point(0, row);
+        if (line.starts_with(section_open) && line.ends_with(section_close)) {
+            menu_style::draw_section(
+                window, at, width,
+                line.substr(section_open.size(),
+                            line.size() - section_open.size() - section_close.size()),
+                errors);
+        } else {
+            trim_and_print(window, at, width, color, line, errors);
+        }
     }
     if (show_scrollbar) {
         draw_overflow(window, {origin.x + width + scrollbar_gap, origin.y, 1, rows}, count, offset);

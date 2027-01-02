@@ -12,6 +12,7 @@
 #include "string_utils.h"
 #include "translations.h"
 #include "ui/detail_list.h"
+#include "ui/text_viewport.h"
 
 #include <algorithm>
 #include <optional>
@@ -53,10 +54,10 @@ auto mission_details(const mission& job, const npc* giver) -> std::string {
         objective =
             replace_all(objective, "<reward_count:" + id.str() + ">", std::to_string(count));
     }
-    details += "\n" + std::string(_("Objective")) + "\n"
+    details += "\n" + text_viewport::section_heading(_("Objective")) + "\n"
              + (objective.empty() ? _("No objective details recorded.") : objective) + "\n";
 
-    details += "\n" + std::string(_("Reward")) + "\n";
+    details += "\n" + text_viewport::section_heading(_("Reward")) + "\n";
     const auto& authored_reward = job.get_type().reward_description;
     if (!authored_reward.empty()) {
         details += authored_reward.translated() + "\n";
@@ -73,13 +74,14 @@ auto mission_details(const mission& job, const npc* giver) -> std::string {
         if (!giver || giver->get_dimension() != job.get_target_dimension()
             || giver->abs_omt_pos() != *destination) {
             const auto location = known_mission_location(*destination, job.get_target_dimension());
-            details += "\n" + std::string(_("Destination")) + "\n";
+            details += "\n" + text_viewport::section_heading(_("Destination")) + "\n";
             details += location.empty() ? _("Location undiscovered") : location;
             details += "\n";
         }
     }
     if (giver) {
-        details += "\n" + std::string(_("Return to")) + "\n" + giver->disp_name();
+        details +=
+            "\n" + text_viewport::section_heading(_("Return to")) + "\n" + giver->disp_name();
         if (!giver_location.empty()) { details += string_format(_(" (%s)"), giver_location); }
         details += "\n";
     }

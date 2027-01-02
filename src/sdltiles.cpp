@@ -1970,11 +1970,32 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
 
             // Blue serves as both ink and selection fill. Keep the full blue for
             // inverse text, and tint the dark canvas for colored text on blue.
-            const auto background =
+            auto background =
                 cell.BG == game_ui::blue && cell.FG != game_ui::black
                     ? mix_colors(color_as_sdl(game_ui::black), color_as_sdl(game_ui::blue), 25)
                     : color_as_sdl(cell.BG);
 
+            using game_ui::grid_paint;
+            switch (cell.paint) {
+                case grid_paint::title:
+                    background = {16, 43, 57, 255};
+                    break;
+                case grid_paint::heading:
+                    background = {21, 49, 65, 255};
+                    break;
+                case grid_paint::section:
+                    background = {16, 41, 53, 255};
+                    break;
+                case grid_paint::marker:
+                    geometry->rect(
+                        renderer, point(drawx, drawy), font->width, font->height, background);
+                    geometry->rect(
+                        renderer, point(drawx + font->width - std::max(1, font->width / 3), drawy),
+                        std::max(1, font->width / 3), font->height, color_as_sdl(cell.FG));
+                    continue;
+                default:
+                    break;
+            }
             // Spaces are used a lot, so this does help noticeably
             if (cell.ch == space_string) {
                 geometry
@@ -2045,7 +2066,10 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
             }
             geometry
                 ->rect(renderer, point(drawx, drawy), font->width * cw, font->height, background);
-            if (use_draw_ascii_lines_routine) {
+            if (cell.paint == grid_paint::frame && use_draw_ascii_lines_routine) {
+                font->draw_grid_lines(
+                    renderer, geometry, uc, point(drawx, drawy), SDL_Color{54, 85, 96, 255}, 1);
+            } else if (use_draw_ascii_lines_routine) {
                 font->draw_ascii_lines(renderer, geometry, uc, point(drawx, drawy), FG);
             } else {
                 font->OutputChar(renderer, geometry, cell.ch, point(drawx, drawy), FG);

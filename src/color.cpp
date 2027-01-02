@@ -6,6 +6,7 @@
 #include "rng.h"
 #include "string_formatter.h"
 #include "translations.h"
+#include "ui/grid_paint.h"
 #include "ui/text_grid.h"
 
 #include <algorithm> // for std::count
@@ -414,6 +415,11 @@ void init_colors() {
     set_color_pair(69, blue, cyan);
     set_color_pair(70, magenta, cyan);
     set_color_pair(71, cyan, cyan);
+    set_color_pair(static_cast<short>(grid_paint::frame), white, black);
+    set_color_pair(static_cast<short>(grid_paint::title), white, black);
+    set_color_pair(static_cast<short>(grid_paint::heading), cyan, black);
+    set_color_pair(static_cast<short>(grid_paint::section), cyan, black);
+    set_color_pair(static_cast<short>(grid_paint::marker), yellow, black);
 
     all_colors.load_default();
 

@@ -4,6 +4,7 @@
 #include "ui/pane_layout.h"
 #include "ui/text_grid.h"
 
+#include <array>
 #include <functional>
 #include <string>
 #include <vector>
@@ -14,6 +15,11 @@ struct section {
     std::string body;
     bool right = false;
 };
+
+// Fold into the host's one or two panes without taking over its frame or input loop.
+using columns = std::array<std::vector<std::string>, 2>;
+auto fold_sections(const std::vector<section>& sections, const menu_style::menu_layout& layout)
+    -> columns;
 
 struct action {
     action_hint hint;

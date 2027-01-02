@@ -436,7 +436,7 @@ static auto construction_details(
             }
         }
         if (!con.required_skills.empty()) {
-            add(colorize(_("Required skills"), c_white));
+            add(text_viewport::section_heading(_("Required skills")));
             for (const auto& [skill, level] : con.required_skills) {
                 add("  "
                     + catalogue::
@@ -636,8 +636,12 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
                 if (!blueprint && !it->second) { color = c_light_gray; }
                 title = node.prefix() + (is_favorite(group) ? "* " : "") + group->name();
             }
-            if (highlight) { ui.set_cursor(w_con, origin); }
-            trim_and_print(w_con, origin, list.width, highlight ? hilite(color) : color, title);
+            if (highlight) {
+                ui.set_cursor(w_con, origin);
+                menu_style::draw_selection(w_con, origin, list.width);
+            }
+            trim_and_print(
+                w_con, origin, list.width, highlight ? menu_style::selected() : color, title);
         }
         if (tree.rows() == 0) {
             trim_and_print(w_con, menu_style::origin(list), list.width, c_light_gray,

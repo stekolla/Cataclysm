@@ -435,11 +435,14 @@ class browser: private inventory_browser::tabbed_frame {
                                    string_format("%8s", bulk));
                 }
             };
+        const auto heading = menu_style::heading_color();
+        menu_style::
+            fill_row(frame, point(pane.interior.x, pane.heading.y), pane.interior.width, heading);
         trim_and_print(
-            frame, point(area.x, pane.heading.y), name_width, c_white,
+            frame, point(area.x, pane.heading.y), name_width, heading,
             string_format(vgettext(" %d stack · %s ", " %d stacks · %s ", tree.count()),
                           tree.count(), orders[static_cast<int>(sort)]));
-        columns(pane.heading.y, weight_units(), volume_units_abbr(), c_white);
+        columns(pane.heading.y, weight_units(), volume_units_abbr(), heading);
         tree.scroll_to_focus(offset, page);
         if (!tree.rows()) {
             trim_and_print(frame, menu_style::origin(area), area.width, c_light_gray,
@@ -451,9 +454,11 @@ class browser: private inventory_browser::tabbed_frame {
             const bool focused = i == tree.selected();
             if (focused) {
                 ui.set_cursor(frame, pos);
-                mvwprintz(frame, pos, h_white, std::string(area.width, ' '));
+                menu_style::draw_selection(frame, pos, area.width);
+            } else if (node.group) {
+                menu_style::fill_row(frame, pos, area.width, menu_style::section_color());
             }
-            auto color = c_light_cyan;
+            auto color = menu_style::section_color();
             std::string label;
             if (node.group) {
                 label = node.prefix() + string_format("%s (%d)", node.label, node.count);
@@ -479,10 +484,14 @@ class browser: private inventory_browser::tabbed_frame {
                 }
             }
             const auto& sum = node.group ? groups.at(node.id) : rows[node.entry].size;
-            trim_and_print(frame, pos, name_width, focused ? h_white : color,
+            trim_and_print(frame, pos, name_width, focused ? menu_style::selected() : color,
                            focused ? remove_color_tags(label) : label);
-            columns(pos.y, string_format("%.2f", convert_weight(sum.weight)),
-                    format_volume(sum.volume), focused ? h_white : c_light_gray);
+            columns(
+                pos.y, string_format("%.2f", convert_weight(sum.weight)), format_volume(sum.volume),
+                focused ? menu_style::selected()
+                : node.group
+                    ? menu_style::section_color()
+                    : c_light_gray);
         }
         if (tree.rows() > page) {
             scrollbar()

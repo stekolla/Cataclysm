@@ -778,8 +778,8 @@ void uilist::show(ui_adaptor& ui) {
         if (fei < rendered_count) {
             const auto& [ei, heading] = rendered_rows[fei];
             if (heading) {
-                trim_and_print(window, point(pad_left + 2, estart + si), pad_size - 2, c_light_gray,
-                               _color_error, "%s", *heading);
+                menu_style::draw_section(
+                    window, point(pad_left + 2, estart + si), pad_size - 2, *heading, _color_error);
                 continue;
             }
             nc_color co;
@@ -802,7 +802,11 @@ void uilist::show(ui_adaptor& ui) {
                 hk_co = entries[ei].enabled ? hotkey_color : co;
             }
 
-            mvwprintz(window, point(pad_left + 1, estart + si), co, padspaces);
+            if (ei == selected && co == menu_style::selected() && pad_size > 1) {
+                menu_style::draw_selection(window, point(pad_left + 2, estart + si), pad_size - 1);
+            } else {
+                mvwprintz(window, point(pad_left + 1, estart + si), co, padspaces);
+            }
             if (entries[ei].hotkey >= 33 && entries[ei].hotkey < 126) {
                 mvwprintz(window, point(pad_left + 2, estart + si), hk_co, "%c", entries[ei].hotkey);
             }

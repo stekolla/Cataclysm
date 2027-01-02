@@ -389,7 +389,7 @@ static std::vector<std::string> recipe_info(
     oss << "\n\n";
     const bool primary_skill = !recp.skill_used.is_null() && recp.difficulty > 0;
     if (primary_skill || !recp.required_skills.empty()) {
-        oss << colorize(_("Required skills"), c_white) << "\n";
+        oss << text_viewport::section_heading(_("Required skills")) << "\n";
         const auto skill_line = [&](const skill_id& skill, int needed) {
             oss << "  "
                 << catalogue::
@@ -447,7 +447,7 @@ static std::vector<std::string> recipe_info(
 
     oss = std::ostringstream();
     if (recp.has_byproducts()) {
-        oss << colorize(_("Byproducts"), c_white) << "\n";
+        oss << text_viewport::section_heading(_("Byproducts")) << "\n";
         for (const std::pair<const itype_id, int>& bp : recp.byproducts) {
             const itype* t = &*bp.first;
             int amount = bp.second * batch_size;
@@ -800,10 +800,15 @@ const recipe* select_crafting_recipe(
             const int i = node.entry;
             const point print_from(recipes.x, recipes.y + y - recipe_scroll_window_min);
             const bool highlight = y == tree.selected();
-            if (highlight) { ui.set_cursor(w_data, print_from); }
+            if (highlight) {
+                ui.set_cursor(w_data, print_from);
+                menu_style::draw_selection(w_data, print_from, max_recipe_name_width);
+            }
             if (node.group) {
-                trim_and_print(w_data, print_from, max_recipe_name_width,
-                               highlight ? h_white : c_white, node.heading(max_recipe_name_width));
+                trim_and_print(
+                    w_data, print_from, max_recipe_name_width,
+                    highlight ? menu_style::selected() : c_white,
+                    node.heading(max_recipe_name_width));
                 continue;
             }
             std::string tmp_name;
@@ -824,7 +829,7 @@ const recipe* select_crafting_recipe(
                          '+');
             }
             trim_and_print(w_data, print_from, max_recipe_name_width - (rcp_read ? 0 : 2),
-                           highlight ? hilite(col) : col, tmp_name);
+                           highlight ? menu_style::selected() : col, tmp_name);
         }
 
         const int batch_size = batch ? line + 1 : 1;

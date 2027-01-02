@@ -1,6 +1,7 @@
 #pragma once
 
 #include "point.h"
+#include "ui/grid_paint.h"
 
 #include <string>
 #include <utility>
@@ -15,6 +16,7 @@ struct text_cell {
     std::string ch = " ";
     game_ui::base_color FG{};
     game_ui::base_color BG{};
+    game_ui::grid_paint paint{};
 
     text_cell() = default;
     explicit text_cell(std::string glyph): ch(std::move(glyph)) {}
@@ -32,6 +34,7 @@ struct grid_storage {
     int height;
     game_ui::base_color FG = static_cast<game_ui::base_color>(8);
     game_ui::base_color BG{};
+    game_ui::grid_paint paint{};
     point cursor = point_zero;
     std::vector<text_row> line;
 

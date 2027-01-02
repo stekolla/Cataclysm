@@ -84,7 +84,12 @@ std::unique_ptr<Font> Font::load_font(
 void Font::draw_ascii_lines(
     const SDL_Renderer_Ptr& renderer, const GeometryRenderer_Ptr& geometry, unsigned char line_id,
     point p, unsigned char color) const {
-    SDL_Color sdl_color = palette[color];
+    draw_grid_lines(renderer, geometry, line_id, p, palette[color], 2);
+}
+
+void Font::draw_grid_lines(
+    const SDL_Renderer_Ptr& renderer, const GeometryRenderer_Ptr& geometry, unsigned char line_id,
+    point p, SDL_Color sdl_color, int vertical_width) const {
     switch (line_id) {
         // box bottom/top side (horizontal line)
         case LINE_OXOX_C:
@@ -93,48 +98,52 @@ void Font::draw_ascii_lines(
             break;
         // box left/right side (vertical line)
         case LINE_XOXO_C:
-            geometry
-                ->vertical_line(renderer, p + point((width / 2), 0), p.y + height, 2, sdl_color);
+            geometry->vertical_line(
+                renderer, p + point((width / 2), 0), p.y + height, vertical_width, sdl_color);
             break;
         // box top left
         case LINE_OXXO_C:
             geometry->horizontal_line(
                 renderer, p + point((width / 2), (height / 2)), p.x + width, 1, sdl_color);
             geometry->vertical_line(
-                renderer, p + point((width / 2), (height / 2)), p.y + height, 2, sdl_color);
+                renderer, p + point((width / 2), (height / 2)), p.y + height, vertical_width,
+                sdl_color);
             break;
         // box top right
         case LINE_OOXX_C:
             geometry->horizontal_line(
                 renderer, p + point(0, (height / 2)), p.x + (width / 2), 1, sdl_color);
             geometry->vertical_line(
-                renderer, p + point((width / 2), (height / 2)), p.y + height, 2, sdl_color);
+                renderer, p + point((width / 2), (height / 2)), p.y + height, vertical_width,
+                sdl_color);
             break;
         // box bottom right
         case LINE_XOOX_C:
             geometry->horizontal_line(
                 renderer, p + point(0, (height / 2)), p.x + (width / 2), 1, sdl_color);
             geometry->vertical_line(
-                renderer, p + point((width / 2), 0), p.y + (height / 2) + 1, 2, sdl_color);
+                renderer, p + point((width / 2), 0), p.y + (height / 2) + 1, vertical_width,
+                sdl_color);
             break;
         // box bottom left
         case LINE_XXOO_C:
             geometry->horizontal_line(
                 renderer, p + point((width / 2), (height / 2)), p.x + width, 1, sdl_color);
             geometry->vertical_line(
-                renderer, p + point((width / 2), 0), p.y + (height / 2) + 1, 2, sdl_color);
+                renderer, p + point((width / 2), 0), p.y + (height / 2) + 1, vertical_width,
+                sdl_color);
             break;
         // box bottom north T (left, right, up)
         case LINE_XXOX_C:
             geometry
                 ->horizontal_line(renderer, p + point(0, (height / 2)), p.x + width, 1, sdl_color);
             geometry->vertical_line(
-                renderer, p + point((width / 2), 0), p.y + (height / 2), 2, sdl_color);
+                renderer, p + point((width / 2), 0), p.y + (height / 2), vertical_width, sdl_color);
             break;
         // box bottom east T (up, right, down)
         case LINE_XXXO_C:
-            geometry
-                ->vertical_line(renderer, p + point((width / 2), 0), p.y + height, 2, sdl_color);
+            geometry->vertical_line(
+                renderer, p + point((width / 2), 0), p.y + height, vertical_width, sdl_color);
             geometry->horizontal_line(
                 renderer, p + point((width / 2), (height / 2)), p.x + width, 1, sdl_color);
             break;
@@ -143,26 +152,27 @@ void Font::draw_ascii_lines(
             geometry
                 ->horizontal_line(renderer, p + point(0, (height / 2)), p.x + width, 1, sdl_color);
             geometry->vertical_line(
-                renderer, p + point((width / 2), (height / 2)), p.y + height, 2, sdl_color);
+                renderer, p + point((width / 2), (height / 2)), p.y + height, vertical_width,
+                sdl_color);
             break;
         // box X (left down up right)
         case LINE_XXXX_C:
             geometry
                 ->horizontal_line(renderer, p + point(0, (height / 2)), p.x + width, 1, sdl_color);
-            geometry
-                ->vertical_line(renderer, p + point((width / 2), 0), p.y + height, 2, sdl_color);
+            geometry->vertical_line(
+                renderer, p + point((width / 2), 0), p.y + height, vertical_width, sdl_color);
             break;
         // box bottom west T (left, down, up)
         case LINE_XOXX_C:
-            geometry
-                ->vertical_line(renderer, p + point((width / 2), 0), p.y + height, 2, sdl_color);
+            geometry->vertical_line(
+                renderer, p + point((width / 2), 0), p.y + height, vertical_width, sdl_color);
             geometry->horizontal_line(
                 renderer, p + point(0, (height / 2)), p.x + (width / 2), 1, sdl_color);
             break;
         // right double and vertical single
         case LINE_XDXO_C:
-            geometry
-                ->vertical_line(renderer, p + point((width / 2), 0), p.y + height, 2, sdl_color);
+            geometry->vertical_line(
+                renderer, p + point((width / 2), 0), p.y + height, vertical_width, sdl_color);
             geometry->horizontal_line(
                 renderer, p + point((width / 2), (height / 3)), p.x + width, 1, sdl_color);
             geometry->horizontal_line(
@@ -173,14 +183,15 @@ void Font::draw_ascii_lines(
             geometry
                 ->horizontal_line(renderer, p + point(0, (height / 2)), p.x + width, 1, sdl_color);
             geometry->vertical_line(
-                renderer, p + point((width / 3), 0), p.y + (height / 2), 2, sdl_color);
+                renderer, p + point((width / 3), 0), p.y + (height / 2), vertical_width, sdl_color);
             geometry->vertical_line(
-                renderer, p + point((width * 2 / 3), 0), p.y + (height / 2), 2, sdl_color);
+                renderer, p + point((width * 2 / 3), 0), p.y + (height / 2), vertical_width,
+                sdl_color);
             break;
         // left double and vertical single
         case LINE_XOXD_C:
-            geometry
-                ->vertical_line(renderer, p + point((width / 2), 0), p.y + height, 2, sdl_color);
+            geometry->vertical_line(
+                renderer, p + point((width / 2), 0), p.y + height, vertical_width, sdl_color);
             geometry->horizontal_line(
                 renderer, p + point(0, (height / 3)), p.x + (width / 2), 1, sdl_color);
             geometry->horizontal_line(
@@ -191,9 +202,11 @@ void Font::draw_ascii_lines(
             geometry
                 ->horizontal_line(renderer, p + point(0, (height / 2)), p.x + width, 1, sdl_color);
             geometry->vertical_line(
-                renderer, p + point((width / 3), (height / 2)), p.y + height, 2, sdl_color);
+                renderer, p + point((width / 3), (height / 2)), p.y + height, vertical_width,
+                sdl_color);
             geometry->vertical_line(
-                renderer, p + point((width * 2 / 3), (height / 2)), p.y + height, 2, sdl_color);
+                renderer, p + point((width * 2 / 3), (height / 2)), p.y + height, vertical_width,
+                sdl_color);
             break;
         default:
             break;

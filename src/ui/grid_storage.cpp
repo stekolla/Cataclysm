@@ -81,6 +81,7 @@ void grid_storage::print(point at, const std::string& text) {
             auto& cell = row.chars[cursor.x++];
             cell.FG = FG;
             cell.BG = BG;
+            cell.paint = paint;
             if (n == 0) {
                 cell.ch = glyph;
             } else {

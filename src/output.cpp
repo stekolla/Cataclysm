@@ -15,6 +15,7 @@
 #include "string_formatter.h"
 #include "string_input_popup.h"
 #include "ui/grid_renderer.h"
+#include "ui/menu_style.h"
 #include "ui/pane_layout.h"
 #include "ui/text_grid.h"
 #include "ui_manager.h"
@@ -488,39 +489,39 @@ void draw_custom_border(
 
     for (int j = pos.y; j < height + pos.y - 1; j++) {
         if (ls > 0) {
-            mvwputch(w, point(pos.x, j), c_light_gray, (ls > 1) ? ls : LINE_XOXO); // |
+            mvwputch(w, point(pos.x, j), FG, (ls > 1) ? ls : LINE_XOXO); // |
         }
 
         if (rs > 0) {
-            mvwputch(w, point(pos.x + width - 1, j), c_light_gray, (rs > 1) ? rs : LINE_XOXO); // |
+            mvwputch(w, point(pos.x + width - 1, j), FG, (rs > 1) ? rs : LINE_XOXO); // |
         }
     }
 
     for (int j = pos.x; j < width + pos.x - 1; j++) {
         if (ts > 0) {
-            mvwputch(w, point(j, pos.y), c_light_gray, (ts > 1) ? ts : LINE_OXOX); // --
+            mvwputch(w, point(j, pos.y), FG, (ts > 1) ? ts : LINE_OXOX); // --
         }
 
         if (bs > 0) {
-            mvwputch(w, point(j, pos.y + height - 1), c_light_gray,
+            mvwputch(w, point(j, pos.y + height - 1), FG,
                      (bs > 1) ? bs : LINE_OXOX); // --
         }
     }
 
     if (tl > 0) {
-        mvwputch(w, pos, c_light_gray, (tl > 1) ? tl : LINE_OXXO); // |^
+        mvwputch(w, pos, FG, (tl > 1) ? tl : LINE_OXXO); // |^
     }
 
     if (tr > 0) {
-        mvwputch(w, pos + point(-1 + width, 0), c_light_gray, (tr > 1) ? tr : LINE_OOXX); // ^|
+        mvwputch(w, pos + point(-1 + width, 0), FG, (tr > 1) ? tr : LINE_OOXX); // ^|
     }
 
     if (bl > 0) {
-        mvwputch(w, pos + point(0, -1 + height), c_light_gray, (bl > 1) ? bl : LINE_XXOO); // |_
+        mvwputch(w, pos + point(0, -1 + height), FG, (bl > 1) ? bl : LINE_XXOO); // |_
     }
 
     if (br > 0) {
-        mvwputch(w, pos + point(-1 + width, -1 + height), c_light_gray,
+        mvwputch(w, pos + point(-1 + width, -1 + height), FG,
                  (br > 1) ? br : LINE_XOOX); // _|
     }
 
@@ -932,7 +933,8 @@ input_event draw_item_info(const std::function<text_grid()>& init_window, item_i
             if (idx >= 0 && static_cast<size_t>(idx) < folded.size()) {
                 if (folded[idx] == "--") {
                     for (int x = 0; x < width + !data.use_full_win; x++) {
-                        mvwputch(win, point(text_x + x, line_num + line), c_dark_gray, LINE_OXOX);
+                        mvwputch(win, point(text_x + x, line_num + line), menu_style::frame_color(),
+                                 LINE_OXOX);
                     }
                 } else {
                     trim_and_print(
