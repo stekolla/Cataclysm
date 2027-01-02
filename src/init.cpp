@@ -79,7 +79,6 @@
 #include "overmap/overmap_connection.h"
 #include "overmap/overmap_location.h"
 #include "overmap/overmap_special.h"
-#include "panels.h"
 #include "perk.h"
 #include "platform/lifecycle_timing.h"
 #include "profession.h"
@@ -1015,7 +1014,6 @@ auto init::load_main_lua_scripts(cata::lua_state& state, const std::vector<mod_i
         cata::run_mod_main_script(state, mod);
         ++loaded;
     }
-    panel_manager::get_manager().sync_lua_panels();
     return loaded;
 }
 

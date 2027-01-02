@@ -108,6 +108,7 @@ struct tiles_redraw_info {
     grid_labels* grids = nullptr;
     std::optional<tripoint_abs_omt> zone;
     std::string zone_name;
+    bool terrain_only = false;
 };
 extern tiles_redraw_info redraw_info;
 #endif

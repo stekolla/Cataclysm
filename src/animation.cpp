@@ -704,14 +704,6 @@ void draw_cone_aoe(const tripoint_bub_ms&, const std::map<tripoint_bub_ms, doubl
 #endif
 } // namespace ranged
 
-bool minimap_requires_animation() {
-#if defined(TILES)
-    return tilecontext->minimap_requires_animation();
-#else
-    return false;
-#endif // TILES
-}
-
 bool terrain_requires_animation() {
 #if defined(TILES)
     return tilecontext->terrain_requires_animation();

@@ -192,10 +192,11 @@ directional movement. Pointer selection uses the projection of the selected map.
 The headless test backend skips world drawing.
 
 The [viewport](../../src/ui/map_viewport.h) uses logical pixels for drawing and scales
-the bounds for pointer events. The sidebar shifts the local origin by its width in text
-cells. Zoom changes the tile size. The right and bottom edges are outside the view.
+the bounds for pointer events. The [hybrid HUD](../../src/ui/hybrid_hud.h) reserves one
+row above the local view and two below. A left sidebar also shifts the origin by its
+width in text cells. Zoom changes the tile size. The right and bottom edges are outside the view.
 [SDL map drawing](../../src/sdltiles.cpp) uses the local camera for terrain and a separate
-cursor for the overmap. The pixel minimap draws directly into its sidebar rectangle.
+cursor for the overmap.
 
 After changing the layout, check the same tile by mouse and keyboard with the sidebar on
 each side. Pan the overmap, resize it, close it and check the local zoom. Cover the minimap
@@ -211,8 +212,16 @@ The [overmap renderer](../../src/sdltiles.cpp) loads a separate Dusk atlas with 
 terrain type IDs, connections, roads, weather, notes, path and mission markers. Favorite-item
 notes use a dedicated sprite key so artwork for terrain with the same ID stays intact. Explored terrain can
 use the low-light filter. Transparent overmap tiles can expose levels below them.
-The [pixel minimap](../../src/pixel_minimap.cpp) derives map colors separately.
-Changing the atlas alone does not recolor it. A character preview bypasses local
+
+The [sidebar](../../src/panels.cpp) gives spare rows to the message log when the minimap
+is hidden or space is tight. The minimap clips a terrain-only view of the same overmap
+atlas to the sidebar and restores the full map zoom after drawing. **Graphics → Minimap
+zoom** selects 32 or 16 pixels per overmap tile. **Show minimap** sets the saved preference.
+The **Toggle Minimap** action changes visibility during play. The player marker stays
+centered as the terrain scrolls. Visible creatures on the player's level share a glyph
+and count when they occupy the same display cell.
+
+A character preview bypasses local
 light sources. A [map editor preview](../../utilities/map-editor/frontend/src/renderer.ts)
 can check a footprint or seam, but cannot establish the player's sight or lighting.
 

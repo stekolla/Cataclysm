@@ -71,10 +71,10 @@ extern bool static_z_effect;
 extern bool overmap_transparency;
 
 /**
- * Whether to show the pixel minimap. Always false for headless tests,
+ * Whether to show the minimap. Always false for headless tests,
  * but can be toggled during game in sdl build.
  */
-extern bool pixel_minimap_option;
+extern bool minimap_visible;
 
 /**
  * Items on the map with at most this distance to the player are considered

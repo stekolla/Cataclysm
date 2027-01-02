@@ -34,7 +34,6 @@
 #include "overmap/omdata.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
-#include "panels.h"
 #include "pathfinding.h"
 #include "point.h"
 #include "sounds.h"
@@ -45,6 +44,7 @@
 #include "travel/travel_destination.h"
 #include "type_id.h"
 #include "ui/grid_renderer.h"
+#include "ui/hybrid_hud.h"
 #include "ui/look_around_state.h"
 #include "ui/nearby_browser.h"
 #include "ui/zone_editor.h"
@@ -630,34 +630,13 @@ auto game::look_around_state::show(
     if (show_window) {
         ui = std::make_unique<ui_adaptor>();
         ui->on_screen_resize([&](ui_adaptor& ui) {
-            int panel_width =
-                panel_manager::get_manager().get_current_layout().begin()->get_width();
-
-#if defined(TILES)
-            const int minimap_height_opt = get_option<int>("PIXEL_MINIMAP_HEIGHT");
-            const int minimap_height =
-                minimap_height_opt > 0 ? minimap_height_opt : panel_width / 2;
-            int height = pixel_minimap_option ? TERMY - minimap_height : TERMY;
-#else
-            int height = TERMY;
-#endif
-
-            // If particularly small, base height on panel width irrespective of other elements.
-            // Value here is attempting to get a square-ish result assuming 1x2 proportioned font.
-            if (height < panel_width / 2) { height = panel_width / 2; }
-
-            int la_y = 0;
-            int la_x = TERMX - panel_width;
-            std::string position = get_option<std::string>("LOOKAROUND_POSITION");
-            if (position == "left") {
-                if (get_option<std::string>("SIDEBAR_POSITION") == "right") {
-                    la_x = panel_manager::get_manager().get_width_left();
-                } else {
-                    la_x = panel_manager::get_manager().get_width_left() - panel_width;
-                }
-            }
-            int la_h = height;
-            int la_w = panel_width;
+            const auto la_w = hybrid_hud::sidebar_width();
+            const bool left = get_option<std::string>("LOOKAROUND_POSITION") == "left";
+            const auto la_x = left ? 0 : TERMX - la_w;
+            const auto la_y = hybrid_hud::top_rows;
+            const auto la_h =
+                TERMY - la_y - hybrid_hud::bottom_rows
+                - (left == (hybrid_hud::left_width() > 0) ? hybrid_hud::map_rows() : 0);
             w_info = text_grid(point(la_x, la_y), point(la_w, la_h));
 
             ui.position_from_window(w_info);
@@ -722,28 +701,21 @@ auto game::look_around_state::show(
             center_print(w_info, 0, c_white,
                          string_format(_("< <color_green>Look Around</color> >")));
 
-            std::string extended_descr_text = string_format(
-                _("%s - %s"), ctxt.get_desc("EXTENDED_DESCRIPTION"),
-                ctxt.get_action_name("EXTENDED_DESCRIPTION"));
-            std::string fast_scroll_text = string_format(
-                _("%s - %s"), ctxt.get_desc("TOGGLE_FAST_SCROLL"),
-                ctxt.get_action_name("TOGGLE_FAST_SCROLL"));
+            const int inside = w_info.width() - 2;
+            const int footer = w_info.height() - 1;
+            trim_and_print(w_info, point(1, footer - 1), inside, c_light_gray,
+                           _("[%s] Description"), ctxt.get_desc("EXTENDED_DESCRIPTION"));
+            trim_and_print(
+                w_info, point(1, footer), inside / 2, fast_scroll ? c_light_green : c_green,
+                _("[%s] Fast"), ctxt.get_desc("TOGGLE_FAST_SCROLL"));
 #if defined(TILES)
-            std::string pixel_minimap_text = string_format(
-                _("%s - %s"), ctxt.get_desc("toggle_pixel_minimap"),
-                ctxt.get_action_name("toggle_pixel_minimap"));
-#endif // TILES
+            trim_and_print(
+                w_info, point(1 + inside / 2, footer), inside - inside / 2,
+                minimap_visible ? c_light_green : c_green, _("[%s] Minimap"),
+                ctxt.get_desc("toggle_pixel_minimap"));
+#endif
 
-            center_print(w_info, w_info.height() - 2, c_light_gray, extended_descr_text);
-            mvwprintz(w_info, point(1, w_info.height() - 1), fast_scroll ? c_light_green : c_green,
-                      fast_scroll_text);
-#if defined(TILES)
-            right_print(w_info, w_info.height() - 1, 1,
-                        pixel_minimap_option ? c_light_green : c_green, pixel_minimap_text);
-#endif // TILES
-
-            // print current position
-            center_print(w_info, 1, c_white, string_format(_("Cursor At: (%d,%d,%d)"), lx, ly, lz));
+            trim_and_print(w_info, point(1, 1), inside, c_white, _("Cursor (%d,%d,%d)"), lx, ly, lz);
 
             int first_line = 2;
             const int last_line = w_info.height() - 3;
@@ -798,7 +770,6 @@ auto game::look_around_state::show(
         ::game_ui::invalidate_main_ui_adaptor();
         ui_manager::redraw();
 
-        if (pixel_minimap_option) { ctxt.set_timeout(125); }
 
         // Wait for input
         //  only specify a timeout here if "EDGE_SCROLL" is enabled
@@ -816,7 +787,7 @@ auto game::look_around_state::show(
         } else if (action == "TOGGLE_FAST_SCROLL") {
             fast_scroll = !fast_scroll;
         } else if (action == "toggle_pixel_minimap") {
-            session.toggle_pixel_minimap();
+            session.toggle_minimap();
 
             if (show_window && ui) { ui->mark_resize(); }
         } else if (action == "toggle_zone_overlay") {

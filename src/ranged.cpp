@@ -52,7 +52,6 @@
 #include "npc.h"
 #include "options.h"
 #include "output.h"
-#include "panels.h"
 #include "player.h"
 #include "player_activity.h"
 #include "point.h"
@@ -469,8 +468,7 @@ private:
     bool compact = false;
     // Tiny layout - when extremely short on space
     bool tiny = false;
-    // Narrow layout - to keep in theme with
-    // "compact" and "labels-narrow" sidebar styles.
+    // Use a narrow targeting window on compact displays.
     bool narrow = false;
     // Window
     text_grid w_target;
@@ -1980,11 +1978,9 @@ static int print_ranged_chance(
     const std::vector<confidence_rating>& confidence_config, double range, double target_size) {
     int window_width = w.width() - 2; // Window width minus borders.
     std::string display_type = get_option<std::string>("ACCURACY_DISPLAY");
-    std::string panel_type = panel_manager::get_manager().get_current_layout_id();
+    const bool narrow_window = w.width() <= 34;
     const int bars_pad = 3; // Padding for "bars" to fit moves_to_fire value.
-    if ((panel_type == "compact" || panel_type == "labels-narrow") && display_type != "numbers") {
-        window_width -= bars_pad;
-    }
+    if (narrow_window && display_type != "numbers") { window_width -= bars_pad; }
 
     std::string label_m = _("Moves");
     std::vector<std::string> t_aims(4), t_confidence(16);
@@ -1995,7 +1991,7 @@ static int print_ranged_chance(
     if (display_type != "numbers") {
         std::string symbols;
         int column_number = 1;
-        if (!(panel_type == "compact" || panel_type == "labels-narrow")) {
+        if (!narrow_window) {
             std::string label = _("Symbols:");
             w.print(point(column_number, line_number), label);
             column_number += utf8_width(label) + 1; // 1 for whitespace after 'Symbols:'
@@ -2014,7 +2010,7 @@ static int print_ranged_chance(
         }
         line_number++;
     }
-    if ((panel_type == "compact" || panel_type == "labels-narrow") && display_type == "numbers") {
+    if (narrow_window && display_type == "numbers") {
         std::string symbols = _(
             " <color_green>Great</color> - <color_light_gray>Normal</color>"
             " - <color_magenta>Graze</color> - <color_light_blue>Moves</color>");
@@ -2038,7 +2034,7 @@ static int print_ranged_chance(
         int moves_to_fire = cost_fun(type);
 
         auto hotkey = front_or(type.action.empty() ? "FIRE" : type.action, ' ');
-        if ((panel_type == "compact" || panel_type == "labels-narrow")) {
+        if (narrow_window) {
             if (display_type == "numbers") {
                 t_aims[aim_iter] = string_format("<color_dark_gray>%s:</color>", label);
                 t_confidence[(aim_iter * 4) + 3] =
@@ -2061,7 +2057,7 @@ static int print_ranged_chance(
         double confidence = confidence_estimate(range, target_size, current_dispersion);
 
         if (display_type == "numbers") {
-            if (panel_type == "compact" || panel_type == "labels-narrow") {
+            if (narrow_window) {
                 int last_chance = 0;
                 for (const confidence_rating& cr : confidence_config) {
                     int chance =
@@ -2107,7 +2103,7 @@ static int print_ranged_chance(
     }
 
     // Draw tables for compact Numbers display
-    if ((panel_type == "compact" || panel_type == "labels-narrow") && display_type == "numbers") {
+    if (narrow_window && display_type == "numbers") {
         const std::string divider = "|";
         int left_pad = 10, columns = 4;
         insert_table(w, left_pad, ++line_number, columns, c_light_gray, divider, true, t_confidence);
@@ -3050,9 +3046,7 @@ target_handler::trajectory target_ui::run() {
 
 void target_ui::init_window_and_input() {
     std::string display_type = get_option<std::string>("ACCURACY_DISPLAY");
-    std::string panel_type = panel_manager::get_manager().get_current_layout_id();
-    narrow = (panel_type == "compact" || panel_type == "labels-narrow");
-
+    narrow = TERMX < 100;
     int top = 0;
     int width;
     int height;

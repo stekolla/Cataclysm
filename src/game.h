@@ -228,9 +228,6 @@ private:
     auto delete_dimension(const dimension_id& dim_id, bool remove_zones) -> bool;
 
 public:
-    // when force_redraw is true, redraw all panel instead of just animated panels
-    // mostly used after UI updates
-    void draw_panels(bool force_draw = false);
     /**
      * Returns the location where the indicator should go relative to the reality bubble,
      * or nothing to indicate no indicator should be drawn.
@@ -581,7 +578,7 @@ public:
 
 
     void toggle_fullscreen();
-    void toggle_pixel_minimap();
+    void toggle_minimap();
     void reload_tileset(const std::function<void(std::string)>& out);
     void temp_exit_fullscreen();
     void reenter_fullscreen();
@@ -881,7 +878,6 @@ private:
     bool is_game_over(); // Returns true if the player quit or died
     void death_screen(); // Display our stats, "GAME OVER BOO HOO"
     void win_screen();   // Display our stats, "CONGRATULATIONS!"
-    void draw_minimap(); // Draw the 5x5 minimap
 private:
     //  int autosave_timeout();  // If autosave enabled, how long we should wait for user inaction
     //  before saving.
@@ -984,7 +980,6 @@ public:
     tripoint_bub_ms ter_view_p;
     std::optional<point> terrain_origin; // Terminal cells, set by the main UI layout.
     text_grid w_omlegend;
-    text_grid w_minimap;
 
     // View offset based on the driving speed (if any)
     // that has been added to u.view_offset,
@@ -1006,8 +1001,6 @@ public:
     /** Type of lighting condition overlay to display */
     int displaying_lighting_condition = 0;
 
-    bool show_panel_adm = false;
-    bool right_sidebar = false;
     bool fullscreen = false;
     bool was_fullscreen = false;
     bool auto_travel_mode = false;
@@ -1043,7 +1036,6 @@ private:
 
     shared_ptr_fast<player> u_shared_ptr;
 
-    text_grid w_minimap_ptr;
 
     friend auto show_nearby_browser(game& session) -> void;
     friend auto set_nearby_browser_monster_actions(game& session, bool enabled) -> void;

@@ -81,7 +81,6 @@ auto PATH_INFO::lastworld() -> std::string { return config_dir_value + "lastworl
 auto PATH_INFO::memorialdir() -> std::string { return memorialdir_value; }
 auto PATH_INFO::moddir() -> std::string { return datadir_value + "mods/"; }
 auto PATH_INFO::options() -> std::string { return options_value; }
-auto PATH_INFO::panel_options() -> std::string { return config_dir_value + "panel_options.json"; }
 auto PATH_INFO::preload() -> std::string { return config_dir_value + "preload.json"; }
 auto PATH_INFO::safemode() -> std::string { return config_dir_value + "safemode.json"; }
 auto PATH_INFO::distraction() -> std::string { return config_dir_value + "distraction.json"; }

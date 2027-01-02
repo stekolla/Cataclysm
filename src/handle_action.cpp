@@ -75,7 +75,6 @@
 #include "options.h"
 #include "output.h"
 #include "overmap/overmap_ui.h"
-#include "panels.h"
 #include "perk.h"
 #include "player.h"
 #include "player_activity.h"
@@ -392,12 +391,12 @@ input_context game::get_player_input(std::string& action) {
                 !SCT.vSCT.empty() && uquit != QUIT_WATCH && get_option<bool>("ANIMATION_SCT");
 
 #if defined(TILES)
-            // Tiles need the animation-aware loop so minimap and terrain animation state can be
+            // Tiles need the animation-aware loop so terrain animation state can be
             // checked.
             return true;
 #else
             // Otherwise we need to see if we actually should animate.
-            // Minimap and Terrain never animate in !TILES
+            // Terrain tiles never animate in !TILES
             return animate_weather || animate_sct || uquit == QUIT_WATCH;
 #endif
         }
@@ -461,11 +460,10 @@ input_context game::get_player_input(std::string& action) {
             auto needs_map_animation = false;
             {
                 ZoneScopedN("get_player_input_map_anim_check");
-                needs_map_animation = minimap_requires_animation() || terrain_requires_animation();
+                needs_map_animation = terrain_requires_animation();
             }
             if (needs_map_animation) {
-                // TODO: we redraw *everything* just to animate a couple blinking dots
-                //       on the minimap or a few tiles.
+                // TODO: we redraw *everything* just to animate a few tiles.
                 //       This is far from ideal, and can probably be done much cheaper
                 //       (update only part of the screen? draw static parts into a texture?)
                 invalidate_main_ui_adaptor();
@@ -2870,12 +2868,8 @@ bool game::handle_action() {
                 toggle_fullscreen();
                 break;
 
-            case ACTION_TOGGLE_PIXEL_MINIMAP:
-                toggle_pixel_minimap();
-                break;
-
-            case ACTION_TOGGLE_PANEL_ADM:
-                panel_manager::get_manager().show_adm();
+            case ACTION_TOGGLE_MINIMAP:
+                toggle_minimap();
                 break;
 
             case ACTION_RELOAD_TILESET:

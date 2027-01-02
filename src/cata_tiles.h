@@ -40,7 +40,6 @@ struct char_trait_data;
 using mutation = std::pair<const trait_id, char_trait_data>;
 class monster;
 class JsonObject;
-class pixel_minimap;
 class dynamic_atlas;
 class field;
 class item;
@@ -711,11 +710,6 @@ public:
 
     void display_vehicle(const vehicle_preview& preview, const text_grid& pane, int zoom);
 
-    /** Minimap functionality */
-    void draw_minimap(point dest, const tripoint_bub_ms& center, int width, int height);
-    bool minimap_requires_animation() const;
-    void reset_minimap();
-
 protected:
     /** How many rows and columns of tiles fit into given dimensions **/
     void get_window_tile_counts(int width, int height, int& columns, int& rows) const;
@@ -1198,7 +1192,6 @@ private:
     // Active warp hash for character rendering (0 if none)
     size_t active_warp_hash = TILESET_NO_WARP;
 
-    pimpl<pixel_minimap> minimap;
 
 public:
     std::string memory_map_mode = "color_pixel_sepia";

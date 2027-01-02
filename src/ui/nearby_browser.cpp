@@ -24,7 +24,6 @@
 #include "npc.h"
 #include "options.h"
 #include "output.h"
-#include "panels.h"
 #include "pathfinding.h"
 #include "point.h"
 #include "rot.h"
@@ -35,6 +34,7 @@
 #include "travel/travel_destination.h"
 #include "type_id.h"
 #include "ui/grid_renderer.h"
+#include "ui/hybrid_hud.h"
 #include "ui/look_around.h"
 #include "ui/menu_style.h"
 #include "ui/nearby_browser_state.h"
@@ -139,7 +139,7 @@ auto centerlistview(const tripoint_rel_ms& active_item_position, int ui_width) -
 
             // item/monster list UI is on the right, so get the difference between its width
             // and the width of the sidebar on the right (if any)
-            int sidebar_right_adjusted = ui_width - panel_manager::get_manager().get_width_right();
+            int sidebar_right_adjusted = ui_width - hybrid_hud::right_width();
             // if and only if that difference is greater than zero, use that as offset
             int right_offset = sidebar_right_adjusted > 0 ? sidebar_right_adjusted : 0;
 

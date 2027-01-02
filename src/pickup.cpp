@@ -30,7 +30,6 @@
 #include "options.h"
 #include "output.h"
 #include "overmap/overmapbuffer.h"
-#include "panels.h"
 #include "pickup_token.h"
 #include "player.h"
 #include "player_activity.h"
@@ -44,6 +43,7 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/hybrid_hud.h"
 #include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "units.h"
@@ -662,9 +662,9 @@ auto pick_up_from_items(
             pickupX = 0;
             std::string position = get_option<std::string>("PICKUP_POSITION");
             if (position == "left") {
-                pickupX = panel_manager::get_manager().get_width_left();
+                pickupX = hybrid_hud::left_width();
             } else if (position == "right") {
-                pickupX = TERMX - panel_manager::get_manager().get_width_right() - pickupW;
+                pickupX = TERMX - hybrid_hud::right_width() - pickupW;
             } else if (position == "overlapping") {
                 if (get_option<std::string>("SIDEBAR_POSITION") == "right") {
                     pickupX = TERMX - pickupW;

@@ -27,7 +27,6 @@ std::string lastworld();
 std::string memorialdir();
 std::string moddir();
 std::string options();
-std::string panel_options();
 std::string preload();
 std::string safemode();
 std::string shaders();

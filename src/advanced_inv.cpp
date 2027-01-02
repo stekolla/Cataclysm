@@ -24,7 +24,6 @@
 #include "messages.h"
 #include "options.h"
 #include "output.h"
-#include "panels.h"
 #include "player.h"
 #include "player_activity.h"
 #include "point.h"
@@ -35,6 +34,7 @@
 #include "type_id.h"
 #include "ui.h"
 #include "ui/action_hints.h"
+#include "ui/hybrid_hud.h"
 #include "ui/inventory_frame.h"
 #include "ui/menu_style.h"
 #include "ui_manager.h"
@@ -1108,14 +1108,10 @@ void advanced_inventory::display() {
     bool inspecting = false;
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& adaptor) {
-        auto& panels = panel_manager::get_manager();
         w_width =
             get_option<bool>("AIM_WIDTH")
                 ? TERMX
-                : std::min(
-                      TERMX,
-                      std::max(120,
-                               TERMX - 2 * (panels.get_width_right() + panels.get_width_left())));
+                : std::min(TERMX, std::max(120, TERMX - 2 * hybrid_hud::sidebar_width()));
         colstart = (TERMX - w_width) / 2;
         // Both panes are transfer targets. Inventory's narrower inspector layout doesn't apply.
         browser.layout = menu_style::calculate_menu_layout(

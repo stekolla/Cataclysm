@@ -143,7 +143,6 @@
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
 #include "overmap/regional_plan.h"
-#include "panels.h"
 #include "path_info.h"
 #include "pathfinding.h"
 #include "pickup.h"
@@ -183,6 +182,7 @@
 #include "ui.h"
 #include "ui/game_ui_constants.h"
 #include "ui/grid_renderer.h"
+#include "ui/hybrid_hud.h"
 #include "ui/look_around_state.h"
 #include "ui/nearby_browser_state.h"
 #include "ui/zone_editor_state.h"
@@ -523,8 +523,6 @@ void game::load_static_data() {
     DynamicDataLoader::get_instance();
     fullscreen = false;
     was_fullscreen = false;
-    show_panel_adm = false;
-    panel_manager::get_manager().init();
 
     // These functions do not load stuff from json.
     // The content they load/initialize is hardcoded into the program.
@@ -548,7 +546,7 @@ void game_ui::init_ui() {
 #if defined(TILES)
         // class variable to track the option being active
         // only set once, toggle action is used to change during game
-        pixel_minimap_option = get_option<bool>("PIXEL_MINIMAP");
+        minimap_visible = get_option<bool>("PIXEL_MINIMAP");
 #endif // TILES
     }
 
@@ -581,10 +579,10 @@ void game::toggle_fullscreen() {
 #endif
 }
 
-void game::toggle_pixel_minimap() {
+void game::toggle_minimap() {
 #if defined(TILES)
     clear_sdl_display_buffer_before_redraw();
-    pixel_minimap_option = !pixel_minimap_option;
+    minimap_visible = !minimap_visible;
     mark_main_ui_adaptor_resize();
 #endif // TILES
 }
@@ -3447,7 +3445,6 @@ input_context get_default_mode_input_context() {
     ctxt.register_action("toggle_pixel_minimap");
     ctxt.register_action("toggle_zone_overlay");
 #endif // TILES
-    ctxt.register_action("toggle_panel_adm");
     ctxt.register_action("reload_tileset");
     ctxt.register_action("toggle_auto_features");
     ctxt.register_action("toggle_auto_pulp_butcher");
@@ -3823,10 +3820,10 @@ shared_ptr_fast<ui_adaptor> game::create_or_get_main_ui_adaptor() {
         ui->on_screen_resize([this](ui_adaptor& ui) {
             // remove some space for the sidebar, this is the maximal space
             // (using standard font) that the terrain window can have
-            const int sidebar_left = panel_manager::get_manager().get_width_left();
-            const int sidebar_right = panel_manager::get_manager().get_width_right();
+            const int sidebar_left = hybrid_hud::left_width();
+            const int sidebar_right = hybrid_hud::right_width();
 
-            TERRAIN_WINDOW_HEIGHT = TERMY;
+            TERRAIN_WINDOW_HEIGHT = TERMY - hybrid_hud::top_rows - hybrid_hud::bottom_rows;
             TERRAIN_WINDOW_WIDTH = TERMX - (sidebar_left + sidebar_right);
             TERRAIN_WINDOW_TERM_WIDTH = TERRAIN_WINDOW_WIDTH;
             TERRAIN_WINDOW_TERM_HEIGHT = TERRAIN_WINDOW_HEIGHT;
@@ -3838,11 +3835,7 @@ shared_ptr_fast<ui_adaptor> game::create_or_get_main_ui_adaptor() {
             POSX = TERRAIN_WINDOW_WIDTH / 2;
             POSY = TERRAIN_WINDOW_HEIGHT / 2;
 
-            terrain_origin = point(sidebar_left, 0);
-
-            constexpr int MINIMAP_HEIGHT = 7;
-            constexpr int MINIMAP_WIDTH = MINIMAP_HEIGHT;
-            w_minimap = w_minimap_ptr = text_grid(point_zero, point(MINIMAP_WIDTH, MINIMAP_HEIGHT));
+            terrain_origin = point(sidebar_left, hybrid_hud::top_rows);
 
             ui.position_from_window(game_ui::screen);
         });
@@ -3940,69 +3933,8 @@ void game::draw(ui_adaptor&) {
 #if defined(TILES)
     draw_local_map();
 #endif
-    draw_panels(true);
+    hybrid_hud::draw(u);
 }
-
-void game::draw_panels(bool force_draw) {
-    ZoneScopedN("draw_panels");
-    static int previous_turn = -1;
-    const int current_turn = to_turns<int>(calendar::turn - calendar::turn_zero);
-    const bool draw_this_turn = current_turn > previous_turn || force_draw;
-    auto& mgr = panel_manager::get_manager();
-    int y = 0;
-    const bool sidebar_right = get_option<std::string>("SIDEBAR_POSITION") == "right";
-    int spacer = get_option<bool>("SIDEBAR_SPACERS") ? 1 : 0;
-    int log_height = 0;
-    for (const window_panel& panel : mgr.get_current_layout()) {
-        if (panel.get_height() != -2 && panel.toggle && panel.render()) {
-            log_height += panel.get_height() + spacer;
-        }
-    }
-    log_height = std::max(TERMY - log_height, 3);
-    for (const window_panel& panel : mgr.get_current_layout()) {
-        if (panel.render()) {
-            // height clamped to window height.
-            int h = std::min(panel.get_height(), TERMY - y);
-            if (h == -2) { h = log_height; }
-            h += spacer;
-            if (panel.toggle && panel.render() && h > 0) {
-                if (panel.always_draw || draw_this_turn) {
-                    panel.draw_at(u, point(sidebar_right ? TERMX - panel.get_width() : 0, y), h);
-                }
-                if (show_panel_adm) {
-                    const std::string panel_name = _(panel.get_name());
-                    const int panel_name_width = utf8_width(panel_name);
-                    auto label = text_grid(
-                        point(sidebar_right ? TERMX - panel.get_width() - panel_name_width - 1
-                                            : panel.get_width() + 1,
-                              y),
-                        point(panel_name_width, 1));
-                    label.clear();
-                    mvwprintz(label, point_zero, c_light_red, panel_name);
-                    label.present();
-                    label = text_grid(
-                        point(sidebar_right ? TERMX - panel.get_width() - 1 : panel.get_width(), y),
-                        point(1, h));
-                    label.clear();
-                    if (h == 1) {
-                        mvwputch(label, point_zero, c_light_red, LINE_OXOX);
-                    } else {
-                        mvwputch(label, point_zero, c_light_red, LINE_OXXX);
-                        for (int i = 1; i < h - 1; i++) {
-                            mvwputch(label, point(0, i), c_light_red, LINE_XOXO);
-                        }
-                        mvwputch(label, point(0, h - 1), c_light_red,
-                                 sidebar_right ? LINE_XXOO : LINE_XOOX);
-                    }
-                    label.present();
-                }
-                y += h;
-            }
-        }
-    }
-    previous_turn = current_turn;
-}
-
 
 bool game::is_in_viewport(const tripoint_bub_ms& p, int margin) const {
     const tripoint_rel_ms diff(u.bub_pos() + u.view_offset - p);
@@ -4058,103 +3990,6 @@ std::optional<tripoint_rel_ms> game::get_veh_dir_indicator_location(bool next) {
     float r = 10.0;
     return tripoint_rel_ms(
         static_cast<int>(r * face.x), static_cast<int>(r * face.y), u.bub_pos().z());
-}
-
-void game::draw_minimap() {
-
-    // Draw the box
-    w_minimap.clear();
-    draw_border(w_minimap);
-
-    const tripoint_abs_omt curs = u.abs_omt_pos();
-    const point_abs_omt curs2(curs.xy());
-    const tripoint_abs_omt targ = u.get_active_mission_target();
-    bool drew_mission = targ == overmap::invalid_tripoint;
-
-    for (int i = -2; i <= 2; i++) {
-        for (int j = -2; j <= 2; j++) {
-            const point_abs_omt om(curs2 + point(i, j));
-            nc_color ter_color;
-            tripoint_abs_omt omp(om, get_levz());
-            std::string ter_sym;
-            const bool seen = get_overmapbuffer(current_dimension_id_).seen(omp);
-            const bool vehicle_here = get_overmapbuffer(current_dimension_id_).has_vehicle(omp);
-            if (get_overmapbuffer(current_dimension_id_).has_note(omp)) {
-
-                const std::string& note_text = get_overmapbuffer(current_dimension_id_).note(omp);
-
-                const auto note_info = overmap_ui::get_note_display_info(note_text);
-                ter_color = std::get<1>(note_info);
-                ter_sym = std::string(1, std::get<0>(note_info));
-            } else if (!seen) {
-                ter_sym = " ";
-                ter_color = c_black;
-            } else if (vehicle_here) {
-                ter_color = c_cyan;
-                ter_sym = "c";
-            } else {
-                const oter_id& cur_ter = get_overmapbuffer(current_dimension_id_).ter(omp);
-                ter_sym = cur_ter->get_symbol();
-                if (get_overmapbuffer(current_dimension_id_).is_explored(omp)) {
-                    ter_color = c_dark_gray;
-                } else {
-                    ter_color = cur_ter->get_color();
-                }
-            }
-            if (!drew_mission && targ.xy() == omp.xy()) {
-                // If there is a mission target, and it's not on the same
-                // overmap terrain as the player character, mark it.
-                // TODO: Inform player if the mission is above or below
-                drew_mission = true;
-                if (i != 0 || j != 0) { ter_color = red_background(ter_color); }
-            }
-            if (i == 0 && j == 0) {
-                mvwputch_hi(w_minimap, point(3, 3), ter_color, ter_sym);
-            } else {
-                mvwputch(w_minimap, point(3 + i, 3 + j), ter_color, ter_sym);
-            }
-        }
-    }
-
-    // Print arrow to mission if we have one!
-    if (!drew_mission) {
-        double slope =
-            curs2.x() != targ.x()
-                ? static_cast<double>(targ.y() - curs2.y()) / (targ.x() - curs2.x())
-                : 4;
-
-        if (curs2.x() == targ.x() || std::fabs(slope) > 3.5) { // Vertical slope
-            if (targ.y() > curs2.y()) {
-                mvwputch(w_minimap, point(3, 6), c_red, "*");
-            } else {
-                mvwputch(w_minimap, point(3, 0), c_red, "*");
-            }
-        } else {
-            int arrowx = -1;
-            int arrowy = -1;
-            if (std::fabs(slope) >= 1.) { // y diff is bigger!
-                arrowy = targ.y() > curs2.y() ? 6 : 0;
-                arrowx = static_cast<int>(3 + 3 * (targ.y() > curs2.y() ? slope : (0 - slope)));
-                if (arrowx < 0) { arrowx = 0; }
-                if (arrowx > 6) { arrowx = 6; }
-            } else {
-                arrowx = targ.x() > curs2.x() ? 6 : 0;
-                arrowy = static_cast<int>(3 + 3 * (targ.x() > curs2.x() ? slope : -slope));
-                if (arrowy < 0) { arrowy = 0; }
-                if (arrowy > 6) { arrowy = 6; }
-            }
-            char glyph = '*';
-            if (targ.z() > u.bub_pos().z()) {
-                glyph = '^';
-            } else if (targ.z() < u.bub_pos().z()) {
-                glyph = 'v';
-            }
-
-            mvwputch(w_minimap, point(arrowx, arrowy), c_red, glyph);
-        }
-    }
-
-    w_minimap.present();
 }
 
 float game::natural_light_level(const int zlev) const {
@@ -4315,8 +4150,14 @@ void game::mon_info(const text_grid& w, int hor_padding) {
     // 6 8 2    0-7 are provide by direction_from()
     // 5 4 3    8 is used for local monsters (for when we explain them below)
 
-    const std::array<std::string, 8> dir_labels = {
-        {_("North:"), _("NE:"), _("East:"), _("SE:"), _("South:"), _("SW:"), _("West:"), _("NW:")}};
+    const auto compact = width <= 28;
+    const std::array<std::string, 8> dir_labels =
+        compact
+            ? std::array<std::string,
+                         8>{_("N"), _("NE"), _("E"), _("SE"), _("S"), _("SW"), _("W"), _("NW")}
+            : std::array<std::string, 8>{
+                  {_("North:"), _("NE:"), _("East:"), _("SE:"), _("South:"), _("SW:"), _("West:"),
+                   _("NW:")}};
     std::array<int, 8> widths;
     for (int i = 0; i < 8; i++) { widths[i] = utf8_width(dir_labels[i]); }
     std::array<int, 8> xcoords;
@@ -4325,7 +4166,7 @@ void game::mon_info(const text_grid& w, int hor_padding) {
     xcoords[1] = xcoords[3] = xcoords[2] = (width / 3) * 2;
     xcoords[5] = xcoords[6] = xcoords[7] = 0;
     // for the alignment of the 1,2,3 rows on the right edge
-    xcoords[2] -= utf8_width(_("East:")) - utf8_width(_("NE:"));
+    xcoords[2] -= widths[2] - widths[1];
     for (int i = 0; i < 8; i++) {
         nc_color c =
             unique_types[i].empty() && unique_mons[i].empty()
@@ -4336,7 +4177,7 @@ void game::mon_info(const text_grid& w, int hor_padding) {
 
     // Print the symbols of all monsters in all directions.
     for (int i = 0; i < 8; i++) {
-        point pr(xcoords[i] + widths[i] + 1, ycoords[i] + startrow);
+        point pr(xcoords[i] + widths[i] + (compact ? 2 : 1), ycoords[i] + startrow);
 
         // The list of symbols needs a space on each end.
         int symroom = (width / 3) - widths[i] - 2;
@@ -4397,9 +4238,8 @@ void game::mon_info(const text_grid& w, int hor_padding) {
         mons_at[mon.second.nearest_loc].emplace_back(mon.first, mon.second.cnt);
     }
 
-    // Start printing monster names on row 4. Rows 0-2 are for labels, and row 3
-    // is blank.
-    point pr(hor_padding, 4 + startrow);
+    // Leave a blank line after the compass when space permits.
+    point pr(hor_padding, (compact ? 3 : 4) + startrow);
 
     // Print monster names, starting with those at location 8 (nearby).
     for (int j = 8; j >= 0 && pr.y < maxheight; j--) {
@@ -9711,9 +9551,6 @@ void game::resize_reality_bubble_to(int new_size) {
     const auto discard_bubble_sized_state = []() {
         // Discard pathfinding objects sized for the old bubble.
         Pathfinding::clear_pool();
-#if defined(TILES)
-        if (tilecontext) { tilecontext->reset_minimap(); }
-#endif
     };
     if (reading_save) {
         discard_bubble_sized_state();

@@ -317,12 +317,8 @@ enum action_id : int {
     ACTION_ACTIONMENU,
     /** Open the item uses menu */
     ACTION_ITEMACTION,
-    /** Turn pixel minimap on/off */
-    ACTION_TOGGLE_PIXEL_MINIMAP,
-    /** Turn admin panel on/off */
-    ACTION_TOGGLE_PANEL_ADM,
-    /** panels management */
-    ACTION_PANEL_MGMT,
+    /** Toggle minimap visibility. Keep the saved binding ID. */
+    ACTION_TOGGLE_MINIMAP,
     /** Reload current tileset */
     ACTION_RELOAD_TILESET,
     /** Turn auto features on/off */

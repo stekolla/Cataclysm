@@ -56,7 +56,6 @@ bucketed_points bucket_by_distance(
     const tripoint_bub_ms& origin, const std::map<tripoint_bub_ms, double>& to_bucket);
 bucketed_points optimal_bucketing(const bucketed_points& buckets, size_t max_buckets);
 
-bool minimap_requires_animation();
 bool terrain_requires_animation();
 
 struct draw_sprite_line_options {

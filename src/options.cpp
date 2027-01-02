@@ -145,6 +145,7 @@ options_manager::options_manager() {
 #endif
 
     mMigrateOption = {
+        {"HEALTH_STYLE", {"HEALTH_STYLE", {{"bar_alt", "bar"}, {"bar_ascii", "bar"}}}},
         {"CITY_SIZE", {"CITY_SIZE", {{"0", "4"}, {"1", "4"}, {"2", "4"}, {"3", "4"}}}},
         {"COMPUTE_ACCELERATION",
          {"COMPUTE_ACCELERATION",
@@ -1533,8 +1534,6 @@ void options_manager::add_options_interface() {
         {
             {"number", translate_marker("Numerical")},
             {"bar", to_translation("health display style", "Bar")},
-            {"bar_alt", translate_marker("Bar (Alt)")},
-            {"bar_ascii", translate_marker("Bar (Old)")},
         },
         "bar");
 
@@ -1729,13 +1728,9 @@ void options_manager::add_options_interface() {
     add_empty_line();
 
     add("SIDEBAR_POSITION", interface, translate_marker("Sidebar position"),
-        translate_marker(
-            "Switch between sidebar on the left or on the right side.  Requires restart."),
+        translate_marker("Place the sidebar on the left or right side of the map."),
         //~ sidebar position
         {{"left", translate_marker("Left")}, {"right", translate_marker("Right")}}, "right");
-
-    add("SIDEBAR_SPACERS", interface, translate_marker("Draw sidebar spacers"),
-        translate_marker("If true, adds an extra space between sidebar panels."), false);
 
     add("LOG_FLOW", interface, translate_marker("Message log flow"),
         translate_marker("Where new log messages should show."),
@@ -1779,12 +1774,6 @@ void options_manager::add_options_interface() {
         translate_marker("How should confidence and steadiness be communicated to the player."),
         //~ aim bar style - bars or numbers
         {{"numbers", translate_marker("Numbers")}, {"bars", translate_marker("Bars")}}, "bars");
-
-    add("MORALE_STYLE", interface, translate_marker("Morale style"),
-        translate_marker("Morale display style in sidebar."),
-        {{"vertical", translate_marker("Vertical")},
-         {"horizontal", translate_marker("Horizontal")}},
-        "Vertical");
 
     add("AIM_WIDTH", interface, translate_marker("Full screen Advanced Inventory Manager"),
         translate_marker(
@@ -2061,58 +2050,17 @@ void options_manager::add_options_graphics() {
 
     add_empty_line();
 
-    add("PIXEL_MINIMAP", graphics, translate_marker("Pixel minimap"),
+    // Preserve the saved visibility preference and existing toggle binding.
+    add("PIXEL_MINIMAP", graphics, translate_marker("Show minimap"),
         translate_marker(
-            "If true, shows the pixel-detail minimap in game after the save is loaded.  Use the 'Toggle Pixel Minimap' action key to change its visibility during gameplay."),
+            "Show the minimap when the sidebar has enough space. Use Toggle Minimap to temporarily change visibility during play."),
         true, COPT_HEADLESS_HIDE);
 
-    add("PIXEL_MINIMAP_MODE", graphics, translate_marker("Pixel minimap drawing mode"),
-        translate_marker("Specified the mode in which the minimap drawn."),
-        {{"solid", translate_marker("Solid")},
-         {"squares", translate_marker("Squares")},
-         {"dots", translate_marker("Dots")}},
-        "dots", COPT_HEADLESS_HIDE);
-
-    get_option("PIXEL_MINIMAP_MODE").setPrerequisite("PIXEL_MINIMAP");
-
-    add("PIXEL_MINIMAP_BRIGHTNESS", graphics, translate_marker("Pixel minimap brightness"),
-        translate_marker("Overall brightness of pixel-detail minimap."), 10, 300, 100,
+    add("HYBRID_MINIMAP_ZOOM", graphics, translate_marker("Minimap zoom"),
+        translate_marker(
+            "Choose the overmap tile size in the hybrid sidebar. This leaves the full map zoom unchanged."),
+        {{"32", translate_marker("32 px")}, {"16", translate_marker("16 px")}}, "32",
         COPT_HEADLESS_HIDE);
-
-    get_option("PIXEL_MINIMAP_BRIGHTNESS").setPrerequisite("PIXEL_MINIMAP");
-
-    add("PIXEL_MINIMAP_HEIGHT", graphics, translate_marker("Pixel minimap height"),
-        translate_marker(
-            "Height of pixel-detail minimap, measured in terminal rows.  Set to 0 for default spacing."),
-        0, 100, 0, COPT_HEADLESS_HIDE);
-
-    get_option("PIXEL_MINIMAP_HEIGHT").setPrerequisite("PIXEL_MINIMAP");
-
-    add("PIXEL_MINIMAP_SCALE_TO_FIT", graphics, translate_marker("Scale pixel minimap"),
-        translate_marker(
-            "Scale pixel minimap to fit its surroundings.  May produce crappy results, especially in modes other than \"Solid\"."),
-        false, COPT_HEADLESS_HIDE);
-
-    get_option("PIXEL_MINIMAP_SCALE_TO_FIT").setPrerequisite("PIXEL_MINIMAP");
-
-    add("PIXEL_MINIMAP_RATIO", graphics, translate_marker("Maintain pixel minimap aspect ratio"),
-        translate_marker("Preserves the square shape of tiles shown on the pixel minimap."), true,
-        COPT_HEADLESS_HIDE);
-
-    get_option("PIXEL_MINIMAP_RATIO").setPrerequisite("PIXEL_MINIMAP");
-
-    add("PIXEL_MINIMAP_BEACON_SIZE", graphics, translate_marker("Creature beacon size"),
-        translate_marker("Controls how big the creature beacons are.  Value is in minimap tiles."),
-        1, 4, 2, COPT_HEADLESS_HIDE);
-
-    get_option("PIXEL_MINIMAP_BEACON_SIZE").setPrerequisite("PIXEL_MINIMAP");
-
-    add("PIXEL_MINIMAP_BLINK", graphics, translate_marker("Hostile creature beacon blink speed"),
-        translate_marker(
-            "Controls how fast the hostile creature beacons blink on the pixel minimap.  Value is multiplied by 200 ms.  Set to 0 to disable."),
-        0, 50, 10, COPT_HEADLESS_HIDE);
-
-    get_option("PIXEL_MINIMAP_BLINK").setPrerequisite("PIXEL_MINIMAP");
 
     add("ZOOM_STEP_COUNT", graphics, translate_marker("Zoom steps"),
         translate_marker("Number of steps between zoom levels."), 1, 7, 1, COPT_HEADLESS_HIDE);
@@ -3030,21 +2978,14 @@ void options_manager::show(bool ingame) {
 
     // Look for changes
     bool options_changed = false;
-    bool pixel_minimap_changed = false;
+
     bool force_tile_change = false;
     bool colored_lighting_changed = false;
 
     for (auto& iter : OPTIONS_OLD) {
         if (iter.second != OPTIONS[iter.first]) {
             options_changed = true;
-
-            if (iter.first == "PIXEL_MINIMAP_HEIGHT" || iter.first == "PIXEL_MINIMAP_RATIO"
-                || iter.first == "PIXEL_MINIMAP_MODE"
-                || iter.first == "PIXEL_MINIMAP_SCALE_TO_FIT") {
-                pixel_minimap_changed = true;
-
-            } else if (
-                iter.first == "STATICZEFFECT" || iter.first == "MEMORY_MAP_MODE"
+            if (iter.first == "STATICZEFFECT" || iter.first == "MEMORY_MAP_MODE"
                 || iter.first == "NIGHT_VISION_COLOR" || iter.first == "NIGHT_VISION_DEFAULT_COLOR"
                 || iter.first == "ENHANCED_NIGHT_VISION_COLOR"
                 || iter.first == "ENHANCED_NIGHT_VISION_DEFAULT_COLOR") {
@@ -3076,12 +3017,17 @@ void options_manager::show(bool ingame) {
                 }
                 g->reapply_zoom();
                 g->mark_main_ui_adaptor_resize();
-            } else if (ingame && pixel_minimap_option && pixel_minimap_changed) {
+            }
+            if (OPTIONS_OLD.at("PIXEL_MINIMAP") != OPTIONS.at("PIXEL_MINIMAP")) {
+                minimap_visible = OPTIONS.at("PIXEL_MINIMAP").value_as<bool>();
+            }
+            if (ingame
+                && (OPTIONS_OLD.at("SIDEBAR_POSITION") != OPTIONS.at("SIDEBAR_POSITION")
+                    || OPTIONS_OLD.at("PIXEL_MINIMAP") != OPTIONS.at("PIXEL_MINIMAP"))) {
                 g->mark_main_ui_adaptor_resize();
             }
 #else
             (void)force_tile_change;
-            (void)pixel_minimap_changed;
 #endif
             options_before_edit_ = nullptr;
             options_saved = save();
@@ -3150,7 +3096,9 @@ void options_manager::deserialize(JsonIn& jsin) {
         joOptions.allow_omitted_members();
 
         const auto stored_name = joOptions.get_string("name");
-        if (stored_name == "TILES" || stored_name == "OVERMAP_TILES" || stored_name == "USE_TILES"
+        if (stored_name == "MORALE_STYLE" || stored_name == "SIDEBAR_SPACERS"
+            || stored_name.starts_with("PIXEL_MINIMAP_") || stored_name == "TILES"
+            || stored_name == "OVERMAP_TILES" || stored_name == "USE_TILES"
             || stored_name == "USE_TILES_OVERMAP" || stored_name.starts_with("OVERMAP_FONT_")
             || stored_name == "SKILL_RUST" || stored_name == "NO_NPC_FOOD"
             || stored_name == "NO_VITAMINS" || stored_name.starts_with("SPAWN_RATE_")) {

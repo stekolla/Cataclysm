@@ -5,7 +5,6 @@
 #include "catalua_luna_doc.h"
 #include "debug.h"
 #include "lua_sidebar_widgets.h"
-#include "panels.h"
 #include "popup.h"
 #include "string_input_popup.h"
 #include "ui.h"
@@ -545,7 +544,7 @@ void cata::detail::reg_ui_elements(sol::state& lua) {
         DOC("Takes a table with keys:  ");
         DOC("* `id` (string): Unique widget id.  ");
         DOC("* `draw` (function): `draw(width, height)` returns an array of lines. Each line is a string or a table { text = string, color = Color|string }. `text` may include color tags like <color_red>text</color> for multi-color lines.  ");
-        DOC("* `name` (string, optional): Name shown in the sidebar options. Defaults to `id`.  ");
+        DOC("* `name` (string, optional): Widget name. Defaults to `id`.  ");
         DOC("* `height` (integer, optional): Height in lines. Use -2 to fill the remaining space. Defaults to 1.  ");
         DOC("* `order` (integer, optional): 1-based position in the sidebar.  ");
         DOC("* `default_toggle` (boolean, optional): Whether the widget is enabled by default. Defaults to true.  ");
@@ -597,17 +596,11 @@ void cata::detail::reg_ui_elements(sol::state& lua) {
                 .render = render_opt,
             };
             cata::lua_sidebar_widgets::register_widget(widget_opts);
-            panel_manager::get_manager().sync_lua_panels();
         });
         DOC("Clear all registered Lua sidebar widgets.");
-        luna::set_fx(lib, "clear_widgets", []() {
-            cata::lua_sidebar_widgets::clear_widgets();
-            panel_manager::get_manager().sync_lua_panels();
-        });
-        DOC("Returns current sidebar layout id (e.g. classic, compact, labels).");
-        luna::set_fx(lib, "get_layout_id", []() {
-            return panel_manager::get_manager().get_current_layout_id();
-        });
+        luna::set_fx(lib, "clear_widgets", []() { cata::lua_sidebar_widgets::clear_widgets(); });
+        DOC("Returns the hybrid HUD layout id.");
+        luna::set_fx(lib, "get_layout_id", []() { return "hybrid"; });
         luna::finalize_lib(lib);
     }
 }

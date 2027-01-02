@@ -203,9 +203,7 @@ template <> std::string io::enum_to_string<action_id>(action_id data) {
         PAIR(ACTION_ZOOM_IN)
         PAIR(ACTION_ACTIONMENU)
         PAIR(ACTION_ITEMACTION)
-        PAIR(ACTION_TOGGLE_PIXEL_MINIMAP)
-        PAIR(ACTION_TOGGLE_PANEL_ADM)
-        PAIR(ACTION_PANEL_MGMT)
+        PAIR(ACTION_TOGGLE_MINIMAP)
         PAIR(ACTION_RELOAD_TILESET)
         PAIR(ACTION_TOGGLE_AUTO_FEATURES)
         PAIR(ACTION_TOGGLE_AUTO_PULP_BUTCHER)
@@ -505,12 +503,8 @@ std::string action_ident(action_id act) {
             return "zoom_in";
         case ACTION_TOGGLE_FULLSCREEN:
             return "toggle_fullscreen";
-        case ACTION_TOGGLE_PIXEL_MINIMAP:
+        case ACTION_TOGGLE_MINIMAP:
             return "toggle_pixel_minimap";
-        case ACTION_TOGGLE_PANEL_ADM:
-            return "toggle_panel_adm";
-        case ACTION_PANEL_MGMT:
-            return "panel_mgmt";
         case ACTION_RELOAD_TILESET:
             return "reload_tileset";
         case ACTION_TOGGLE_AUTO_FEATURES:
@@ -624,9 +618,7 @@ bool can_action_change_worldstate(const action_id act) {
         case ACTION_TOGGLE_ZONE_OVERLAY:
         case ACTION_ZOOM_OUT:
         case ACTION_ZOOM_IN:
-        case ACTION_TOGGLE_PIXEL_MINIMAP:
-        case ACTION_TOGGLE_PANEL_ADM:
-        case ACTION_PANEL_MGMT:
+        case ACTION_TOGGLE_MINIMAP:
         case ACTION_RELOAD_TILESET:
         case ACTION_TIMEOUT:
         case ACTION_TOGGLE_AUTO_FEATURES:
@@ -1063,15 +1055,14 @@ action_id handle_action_menu() {
             register_actions({ACTION_TOGGLE_FULLSCREEN});
 #endif
 #if defined(TILES)
-            register_actions({ACTION_TOGGLE_PIXEL_MINIMAP, ACTION_RELOAD_TILESET});
+            register_actions({ACTION_TOGGLE_MINIMAP, ACTION_RELOAD_TILESET});
 #endif // TILES
             register_actions(
-                {ACTION_TOGGLE_PANEL_ADM, ACTION_DISPLAY_SCENT, ACTION_DISPLAY_SCENT_TYPE,
-                 ACTION_DISPLAY_TEMPERATURE, ACTION_DISPLAY_VEHICLE_AI, ACTION_DISPLAY_VISIBILITY,
-                 ACTION_DISPLAY_LIGHTING, ACTION_DISPLAY_TRANSPARENCY, ACTION_DISPLAY_RADIATION,
-                 ACTION_DISPLAY_OUTSIDE, ACTION_DISPLAY_SUBMAP_GRID,
-                 ACTION_DISPLAY_SOUND_ABSORPTION, ACTION_DISPLAY_SOUND_WALLS,
-                 ACTION_TOGGLE_ZONE_OVERLAY, ACTION_TOGGLE_DEBUG_MODE});
+                {ACTION_DISPLAY_SCENT, ACTION_DISPLAY_SCENT_TYPE, ACTION_DISPLAY_TEMPERATURE,
+                 ACTION_DISPLAY_VEHICLE_AI, ACTION_DISPLAY_VISIBILITY, ACTION_DISPLAY_LIGHTING,
+                 ACTION_DISPLAY_TRANSPARENCY, ACTION_DISPLAY_RADIATION, ACTION_DISPLAY_OUTSIDE,
+                 ACTION_DISPLAY_SUBMAP_GRID, ACTION_DISPLAY_SOUND_ABSORPTION,
+                 ACTION_DISPLAY_SOUND_WALLS, ACTION_TOGGLE_ZONE_OVERLAY, ACTION_TOGGLE_DEBUG_MODE});
             register_lua_action_entries(category_id);
         } else if (category_id == "interact") {
             register_actions({

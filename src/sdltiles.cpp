@@ -8,13 +8,16 @@
 #    include "catacharset.h"
 #    include "color.h"
 #    include "color_loader.h"
+#    include "creature.h"
 #    include "cuboid_rectangle.h"
 #    include "debug.h"
 #    include "dynamic_atlas.h"
+#    include "enums.h"
 #    include "filesystem.h"
 #    include "font_loader.h"
 #    include "game.h"
 #    include "game/player_visibility.h"
+#    include "game_constants.h"
 #    include "game_ui.h"
 #    include "get_version.h"
 #    include "hash_utils.h"
@@ -54,6 +57,7 @@
 #    include "ui/grid_overlay.h"
 #    include "ui/grid_renderer.h"
 #    include "ui/grid_storage.h"
+#    include "ui/hybrid_hud.h"
 #    include "ui/map_viewport.h"
 #    include "ui/text_grid.h" // IWYU pragma: associated
 #    include "ui_manager.h"
@@ -1174,9 +1178,10 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
             ? you.overmap_sight_range(::player_map_light_level(you.bub_pos().z()))
             : 100;
     const bool viewing_weather =
-        ((uistate.overmap_debug_weather
-          || (uistate.overmap_visible_weather && weather::can_observe_sky(you)))
-         && center_abs_omt.z() >= 0);
+        !view.terrain_only
+        && ((uistate.overmap_debug_weather
+             || (uistate.overmap_visible_weather && weather::can_observe_sky(you)))
+            && center_abs_omt.z() >= 0);
     o = corner_NW.xy().reinterpret_as<point_bub_ms>();
 
     const auto global_omt_to_draw_position = [](const tripoint_abs_omt& omp) {
@@ -1504,6 +1509,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                 draw_details(omp, id, overlay);
             }
 
+            if (view.terrain_only) { continue; }
             if (blink && uistate.overmap_highlighted_omts.contains(omp)) {
                 highlight(omp, c_pink);
             } else if (blink && ACTIVE_OVERMAP_BUFFER.is_path(omp)) {
@@ -1627,6 +1633,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
         }
     }
 
+    if (view.terrain_only) { return; }
     if (uistate.place_terrain) {
         const oter_str_id& terrain_id = uistate.place_terrain->id;
         const oter_t& terrain = *terrain_id;
@@ -2271,18 +2278,126 @@ void draw_overmap() {
     overmap_tilecontext->draw_om(viewport.origin, viewport.size, overmap_ui::redraw_info);
 }
 
-void draw_pixel_minimap(point origin, point size) {
-    if (!tilecontext) { return; }
+void hybrid_hud::draw_meter(point origin, const meter& bar, nc_color color) {
+    const grid_overlay clip(origin, point(bar.columns, 1));
+    if (!clip) { return; }
+    const auto length = bar.columns * fontwidth;
+    const auto filled = std::clamp(bar.value, 0, bar.maximum) * length / std::max(1, bar.maximum);
+    const auto inset = fontheight / 5;
+    const auto ink = color_to_sdl(color);
+    const auto track = mix_colors(color_as_sdl(game_ui::black), ink, 25);
+    for (int i = 0; i < bar.segments; ++i) {
+        const auto start = i * length / bar.segments;
+        const auto width = (i + 1) * length / bar.segments - start - 1;
+        const point pos(origin.x * fontwidth + start, origin.y * fontheight + inset);
+        geometry->rect(renderer, pos, width, fontheight - 2 * inset, track);
+        if (filled > start) {
+            geometry
+                ->rect(renderer, pos, std::min(width, filled - start), fontheight - 2 * inset, ink);
+        }
+    }
+}
+
+void hybrid_hud::draw_map(avatar& player, const text_grid& window) {
+    if (!overmap_tilecontext || !overmap_tilecontext->current_tileset()) { return; }
     prepare_draw();
-    const grid_overlay overlay(origin, size);
-    if (!overlay) { return; }
-    const auto area = get_window_dimensions(origin, size);
-    const auto pixels = area.window_size_pixel;
-    geometry
-        ->rect(renderer, area.window_pos_pixel, pixels.x, pixels.y, color_as_sdl(game_ui::black));
-    tilecontext->draw_minimap(
-        area.window_pos_pixel, tripoint_bub_ms(get_avatar().bub_pos().xy(), g->ter_view_p.z()),
-        pixels.x, pixels.y);
+    const grid_overlay clip(window);
+    if (!clip) { return; }
+    const auto area =
+        get_window_dimensions(window.origin(), point(window.width(), window.height()));
+    const auto size = area.window_size_pixel;
+    const auto origin = area.window_pos_pixel;
+    const auto center = origin + size / 2;
+    auto& tiles = *overmap_tilecontext;
+    tiles.set_draw_scale(get_option<std::string>("HYBRID_MINIMAP_ZOOM") == "16" ? 8 : 16);
+    const int tw = tiles.get_tile_width();
+    const int th = tiles.get_tile_height();
+    // Keep an extra tile around the clipped window for smooth movement within an OMT.
+    const auto local = project_remain<coords::omt>(player.abs_pos()).remainder;
+    const point
+        offset((2 * local.x() + 1) * tw / (4 * SEEX), (2 * local.y() + 1) * th / (4 * SEEY));
+    const point margin(divide_round_up(size.x / 2, tw) * tw, divide_round_up(size.y / 2, th) * th);
+    tiles.draw_om(
+        center - margin - offset, margin * 2 + point(tw, th),
+        {.center = player.abs_omt_pos(), .zone = {}, .zone_name = {}, .terrain_only = true});
+    if (tilecontext == overmap_tilecontext) {
+        g->reapply_zoom();
+    } else {
+        g->reapply_overmap_zoom();
+    }
+
+    SDL_BlendMode previous;
+    GetRenderDrawBlendMode(renderer, previous);
+    SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SetRenderDrawColor(renderer, 4, 19, 29, 50);
+    const SDL_FRect shade{float(origin.x), float(origin.y), float(size.x), float(size.y)};
+    RenderFillRect(renderer, &shade);
+    SetRenderDrawBlendMode(renderer, previous);
+    const auto glyph = [](point pos, const std::string& text, game_ui::base_color color) {
+        draw_sdl_text_outlined(
+            {.text = text,
+             .pos_pixel = pos - point(utf8_width(text) * fontwidth / 2, fontheight / 2),
+             .text_color = color,
+             .outline_color = game_ui::black});
+    };
+    // Aggregate in glyph-sized cells. Reserve the center for the player and
+    // move adjacent contacts one cell out along their actual bearing.
+    struct contact {
+        const Creature* creature = nullptr;
+        Attitude attitude = Attitude::A_ANY;
+        int count = 0;
+    };
+    std::map<point, contact> contacts;
+    const point cell(fontwidth * 2 + 2, fontheight + 1);
+    for (const auto* other : player.get_visible_creatures(g_mapsize_x)) {
+        const auto delta = other->bub_pos() - player.bub_pos();
+        if (delta.z() != 0) { continue; }
+        const auto x = static_cast<double>(delta.x()) * tw / (2 * SEEX * cell.x);
+        const auto y = static_cast<double>(delta.y()) * th / (2 * SEEY * cell.y);
+        const auto scale = std::max(std::abs(x), std::abs(y));
+        if (scale == 0) { continue; }
+        const auto step = std::min(1.0, scale);
+        const point
+            pos(static_cast<int>(std::round(x / step)) * cell.x,
+                static_cast<int>(std::round(y / step)) * cell.y);
+        if (std::abs(pos.x) + cell.x / 2 > size.x / 2
+            || std::abs(pos.y) + cell.y / 2 > size.y / 2) {
+            continue;
+        }
+        auto& group = contacts[pos];
+        const auto attitude = other->attitude_to(player);
+        if (!group.creature || attitude == Attitude::A_HOSTILE) {
+            group.creature = other;
+            group.attitude = attitude;
+        }
+        ++group.count;
+    }
+    for (const auto& [pos, group] : contacts) {
+        auto label = group.creature->symbol();
+        if (group.count > 1) { label += group.count > 9 ? "+" : std::to_string(group.count); }
+        const auto color =
+            group.attitude == Attitude::A_HOSTILE ? game_ui::red
+            : group.attitude == Attitude::A_FRIENDLY
+                ? game_ui::green
+                : game_ui::white;
+        glyph(center + pos, label, static_cast<game_ui::base_color>(color + 8));
+    }
+    const auto radius = fontheight / 2;
+    for (int y = -radius; y <= radius; ++y) {
+        const auto x = static_cast<int>(std::sqrt(radius * radius - y * y));
+        geometry->rect(
+            renderer, center + point(-x - 1, y), 2 * x + 3, 1, color_as_sdl(game_ui::yellow));
+        if (std::abs(y) < radius) {
+            geometry
+                ->rect(renderer, center + point(-x, y), 2 * x + 1, 1, color_as_sdl(game_ui::black));
+        }
+    }
+    glyph(center, "@", static_cast<game_ui::base_color>(game_ui::yellow + 8));
+    glyph(origin + point(size.x - fontwidth - 3, fontheight / 2 + 3), _("N"), game_ui::white);
+    const auto scale_pos = origin + point(8, size.y - 8);
+    geometry->rect(renderer, scale_pos, 32, 2, color_as_sdl(game_ui::white));
+    glyph(scale_pos + point(16, -fontheight / 2), std::to_string(32 * 2 * SEEX / tw),
+          game_ui::white);
 }
 
 void game_ui::present_grid(const std::shared_ptr<grid_storage>& grid) {

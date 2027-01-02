@@ -4,9 +4,9 @@
 #include "map/map.h"
 #include "options.h"
 #include "output.h"
-#include "panels.h"
 #include "translations.h"
 #include "ui/grid_renderer.h"
+#include "ui/hybrid_hud.h"
 #include "ui/look_around.h"
 #include "ui/text_grid.h"
 #include "ui_manager.h"
@@ -33,9 +33,8 @@ void live_view::show(const tripoint_bub_ms& p) {
     if (!ui) {
         ui = std::make_unique<ui_adaptor>();
         ui->on_screen_resize([this](ui_adaptor& ui) {
-            auto& mgr = panel_manager::get_manager();
             const bool sidebar_right = get_option<std::string>("SIDEBAR_POSITION") == "right";
-            const int width = sidebar_right ? mgr.get_width_right() : mgr.get_width_left();
+            const int width = hybrid_hud::sidebar_width();
 
             const int max_height = TERMY / 2;
             const int line_limit = max_height - 2;
@@ -47,8 +46,8 @@ void live_view::show(const tripoint_bub_ms& p) {
             const int live_view_box_height =
                 std::min(max_height, std::max(line_out + 2, MIN_BOX_HEIGHT));
 
-            win = text_grid(
-                point(sidebar_right ? TERMX - width : 0, 0), point(width, live_view_box_height));
+            win = text_grid(point(sidebar_right ? TERMX - width : 0, hybrid_hud::top_rows),
+                            point(width, live_view_box_height));
             ui.position_from_window(win);
         });
         ui->on_redraw([this](const ui_adaptor&) {

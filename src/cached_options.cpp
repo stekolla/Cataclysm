@@ -22,7 +22,7 @@ float prevent_occlusion_min_dist = 0.0f;
 float prevent_occlusion_max_dist = 0.0f;
 bool static_z_effect = false;
 bool overmap_transparency = true;
-bool pixel_minimap_option = false;
+bool minimap_visible = false;
 int PICKUP_RANGE;
 
 bool monster_lod_enabled = true;

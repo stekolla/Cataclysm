@@ -10815,7 +10815,8 @@ auto Character::print_info(const text_grid& w, int vStart, int vLines, int colum
         mvwprintz(w, point(column + bar_max_width - 1 - i, vStart), c_white, ".");
     }
     const int name_column = column + bar_max_width + 1;
-    mvwprintz(w, point(name_column, vStart), basic_symbol_color(), _("You (%s)"), name);
+    trim_and_print(w, point(name_column, vStart), w.width() - name_column - 1, basic_symbol_color(),
+                   _("You (%s)"), name);
     int line = vStart + 1;
     const auto description_parts = short_description_parts();
     for (size_t idx = 1; idx < description_parts.size(); ++idx) {
