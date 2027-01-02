@@ -3659,8 +3659,9 @@ auto overmap::planned_unique_area(
     const dimension_id& dimension, const overmap_generation::inputs& inputs,
     const overmap_special_id& id) -> std::optional<point_abs_om> {
     if (!inputs.allows_generation) { return std::nullopt; }
-    overmap scratch(point_abs_om{}, dimension);
-    auto enabled = scratch.default_specials(inputs.city_size);
+    // The terrain layers alone exceed the browser's 2 MiB stack.
+    const auto scratch = std::make_unique<overmap>(point_abs_om{}, dimension);
+    auto enabled = scratch->default_specials(inputs.city_size);
     if (std::ranges::none_of(enabled, [&](const auto& entry) {
             return entry.special_details->id == id;
         })) {
@@ -3668,7 +3669,7 @@ auto overmap::planned_unique_area(
     }
     auto query = unique_site_query{id, std::nullopt};
     const auto cache = overmap_unique_sites::scoped_batch(&overmap_unique_sites::world_cache);
-    scratch.generate(enabled, inputs, generation_stage::unique_sites, &query);
+    scratch->generate(enabled, inputs, generation_stage::unique_sites, &query);
     return query.area;
 }
 
