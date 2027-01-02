@@ -224,7 +224,8 @@ enum class tint_blend_mode : uint8_t {
     subtract,
     normal,
     screen,
-    divide
+    divide,
+    material
 };
 
 static constexpr tint_blend_mode string_to_tint_blend_mode(const std::string& str) {
@@ -350,7 +351,12 @@ template <> struct std::hash<tileset_lookup_key> {
     }
 };
 
+struct ground_materials;
+
 class tileset {
+    std::shared_ptr<ground_materials> ground;
+    friend class cata_tiles;
+
 private:
     struct season_tile_value {
         tile_type* default_tile = nullptr;

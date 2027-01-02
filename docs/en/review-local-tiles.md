@@ -165,12 +165,31 @@ soil grains into neighboring vegetation along dirt edges. Keep the original
 dirt and mud colors.
 
 Match the ground beneath plants, mounds and deposits. Include harvested, moving
-and underground variants where appropriate.
-Reuse an existing surface in `surface_for` when the background matches. For a new
-color, add the surface and its sprite name in the same order. Generate cut edges
-for every surface. Add soft edges and diagonal masks for related vegetation.
-Cut edges handle turns in the edge mask itself. Keep the center readable on a
-one-cell island or channel.
+and underground variants where appropriate. The [ground material definitions](../../scripts/dusk_local/ground_materials.py)
+control all 18 border materials. The base terrain sprites and connected pit banks
+remain separately authored. An exact underground ID takes priority over its surface
+equivalent. For example, the underground downward slope uses stone instead of dirt.
+
+For an existing background, add the terrain ID to its material. For a new border
+color, follow the mud example and use the next free drawing order. Keep the order
+contiguous starting at zero. Order decides which edge
+paints last where three materials meet. Run the [local generator](change-the-bundled-tileset.md#rebuild-the-local-map).
+Changing a color or reusing an edge style needs no new C++ code or mask artwork.
+
+Choose the family of the tile receiving the border. Its `edges` overrides replace
+individual family rules by neighbor name. Pale vegetation uses cut edges even
+where ordinary grass would feather or pick up dirt grains. The neighboring material
+supplies the color. Use `soft` for feathered vegetation, `fleck` for soil grains
+and the default `cut` for crisp turns. Only soft boundaries use diagonal tips.
+Keep the center readable on a one-cell island or channel.
+
+Draw shared masks with white pixels for recoloring and literal colors for details.
+The renderer preserves alpha, applies the exact material RGB before lighting and
+caches the result by sprite, color and effect. World position selects the sprite
+variant and stays out of the cache key. Compare the same locations at two zoom
+levels, including three-way intersections and the edge of sight. Families listed
+in `ISOLATED_FAMILIES` join only members of the same family. This allows pool depths
+to meet without blending into neighboring soil or natural water.
 
 Check a swamp with mixed fresh, salt and murky water, a sandy coast, a river bend
 and a forest clearing. Include narrow channels, diagonal banks and transitions

@@ -4,6 +4,7 @@ import math
 import random
 from functools import lru_cache
 from excavations import CORNERS, pit
+from ground_materials import EDGE_STYLES
 from PIL import Image
 from connections import SUBTILES, S, E, W, N
 
@@ -90,6 +91,28 @@ def ground(mask, color, diagonal, phase, style):
     return image
 
 
+def mask_variants():
+    for phase in range(4):
+        for style in EDGE_STYLES:
+            yield f"dusk_margin_mask_{style}_{phase}", False, phase, style
+        yield f"dusk_corner_mask_soft_{phase}", True, phase, "soft"
+
+
+def add_packed_masks(config):
+    sheet = next(
+        sheet for sheet in config["tiles-new"] if sheet["file"] == "transitions.png"
+    )
+    tiles = {entry["id"]: entry for entry in sheet["tiles"]}
+    indices = set()
+    for key, _, _, _ in mask_variants():
+        if key not in tiles:
+            raise ValueError(f"Packed Dusk tileset is missing ground mask {key}")
+        for tile in [tiles[key], *tiles[key]["additional_tiles"]]:
+            sprites = tile["fg"]
+            indices.update(sprites if isinstance(sprites, list) else [sprites])
+    sheet["ground_masks"] = sorted(indices)
+
+
 def draw(folder):
     entries = []
 
@@ -114,40 +137,14 @@ def draw(folder):
             }
         )
 
-    # Representative surface colors, including the ground under plants. The same
-    # displacement on the two sides keeps the apparent border off the tile grid.
-    for name, color in (
-        ("grass", (45, 81, 72)),
-        ("dead", (61, 84, 69)),
-        ("dirt", (87, 71, 64)),
-        ("moss", (46, 80, 68)),
-        ("mud", (73, 62, 57)),
-        ("sand", (137, 114, 84)),
-        ("clay", (117, 73, 63)),
-        ("stone", (50, 72, 84)),
-        ("pale", (38, 72, 74)),
-        ("turf", (55, 94, 77)),
-        ("paddy", (92, 85, 66)),
-        ("water", (44, 98, 110)),
-        ("water_deep", (25, 57, 85)),
-        ("salt", (50, 115, 129)),
-        ("ocean", (27, 69, 99)),
-        ("murky", (55, 85, 82)),
-        ("pool", (49, 115, 140)),
-        ("pool_deep", (35, 80, 111)),
-    ):
-        for phase in range(4):
-            for diagonal, part in enumerate(("margin", "corner")):
-                styles = [] if diagonal else ["cut"]
-                if name in ("grass", "dead", "moss"):
-                    styles.append("soft")
-                if name == "dirt" and not diagonal:
-                    styles.append("fleck")
-                for style in styles:
-                    layer(
-                        f"dusk_{part}_{name}_{style}_{phase}",
-                        lambda mask: ground(mask, color, diagonal, phase, style),
-                    )
+    # White pixels take the adjacent material's color. Fixed-color dirt grains
+    # retain their RGB, and all pixels keep their original alpha.
+    for key, diagonal, phase, style in mask_variants():
+        layer(
+            key,
+            lambda mask: ground(mask, (255, 255, 255), diagonal, phase, style),
+        )
+
     layer("dusk_corner_shallow", lambda mask: pit(0, mask, False))
     layer("dusk_corner_deep", lambda mask: pit(0, mask, True))
     return entries

@@ -22,6 +22,7 @@ import transitions
 import excavations
 import finishes
 import facings
+import ground_materials
 from layers import SHEETS, append_sheets
 
 
@@ -89,6 +90,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--install", action="store_true")
     args = parser.parse_args()
+    materials = ground_materials.resolve()
     (ROOT / "out").mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="dusk-local-", dir=ROOT / "out"))
     print(work, flush=True)
@@ -98,7 +100,12 @@ def main():
     run(sys.executable, "-B", "scripts/tileset.py", "--pack", source, packed)
     for name in ("fallback.png", "tileset.txt"):
         shutil.copyfile(source / name, packed / name)
-    run("build-scripts/fmt.sh", "json", packed / "tile_config.json")
+    config_path = packed / "tile_config.json"
+    config = read_json(config_path)
+    config["ground_materials"] = materials
+    transitions.add_packed_masks(config)
+    write_json(config_path, config)
+    run("build-scripts/fmt.sh", "json", config_path)
     if args.install:
         for path in packed.iterdir():
             shutil.copyfile(path, PACK / path.name)

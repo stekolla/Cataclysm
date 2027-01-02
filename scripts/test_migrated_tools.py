@@ -243,6 +243,34 @@ class MigratedToolsTests(unittest.TestCase):
                 },
             )
 
+    def test_ground_material_resolution(self):
+        """A per-neighbor override must leave the other family rules intact."""
+        rules = load_script(SCRIPTS / "dusk_local/ground_materials.py")
+        rules.ISOLATED_FAMILIES = {"enclosed"}
+        rules.FAMILIES = {"surface": {"a": "soft", "b": "soft"}, "enclosed": {}}
+        common = {"family": "surface", "rgb": (1, 2, 3)}
+        rules.MATERIALS = {
+            "a": dict(common, order=0, prefixes=("t_one_",), edges={"b": "cut"}),
+            "b": dict(common, order=1, terrain=("t_two",)),
+        }
+        first, second = rules.resolve()
+        self.assertEqual(first["edges"], {"a": "soft", "b": "cut"})
+        self.assertEqual(second["edges"], {"a": "soft", "b": "soft"})
+        rules.MATERIALS["b"]["family"] = "enclosed"
+        first, second = rules.resolve()
+        self.assertNotEqual(first["group"], second["group"])
+        for invalid in (
+            {"terrain": ("t_one_variant",)},
+            {"order": 0},
+            {"order": 3},
+            {"edges": {"unknown": "cut"}},
+            {"edges": {"a": "unknown"}},
+            {"rgb": (256, 0, 0)},
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                rules.MATERIALS["b"] = dict(common, order=1, terrain=("t_two",)) | invalid
+                rules.resolve()
+
     def test_tileset_pixels(self):
         """Round-trip transparent and opaque sprites and their tint masks."""
         with TemporaryDirectory() as temp:
