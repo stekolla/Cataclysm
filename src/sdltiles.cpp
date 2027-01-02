@@ -954,6 +954,9 @@ auto landscape_group(std::string_view id) -> std::string_view {
         || id == "lumbermill_dforest" || id == "forest_aban1") {
         return "wood";
     }
+    if (id == "lake_water_cube" || id == "lake_underwater_shore" || id == "lake_bed") {
+        return "submerged";
+    }
     if (id == "forest_thick" || id == "special_forest_thick" || id == "island_forest_thick") {
         return "dense";
     }
@@ -965,6 +968,11 @@ auto landscape_group(std::string_view id) -> std::string_view {
     }
     // A water-backed site keeps its own art but must not grow a ring of dry
     // shoreline on neighboring water. The first two marina rows are afloat.
+    if (id == "island_sand_column" || id == "island_sand_lakebed"
+        || id == "lake_bed_lab_entrance_roof" || id.starts_with("sealab_small_-")
+        || id.starts_with("cargo_ship_") || id.starts_with("wooden_shipwreck_")) {
+        return "span";
+    }
     if (id == "bridge" || id == "bridge_under" || id == "bridge_road" || id == "railroad_bridge"
         || id == "bridgehead_ground" || id == "bridgehead_ramp" || id == "dam" || id == "dam_road"
         || id == "lake_dock_small" || id == "lake_shore_dock_small" || id == "sealab_small_surface"
@@ -991,8 +999,14 @@ auto landscape_group(std::string_view id) -> std::string_view {
         return "cavern";
     }
     if (id == "mine" || id == "mine_down" || id == "mine_finale" || id.starts_with("mine_amigara_")
-        || id.starts_with("mine_spiral_")) {
+        || id.starts_with("mine_spiral_") || id.starts_with("mine_wyrms_")) {
         return "drift";
+    }
+    if (id == "lab" || id == "lab_core" || id == "lab_stairs" || id == "lab_finale"
+        || id == "ice_lab" || id == "ice_lab_core" || id == "ice_lab_stairs"
+        || id == "ice_lab_finale" || id == "central_lab" || id == "central_lab_stairs"
+        || id == "central_lab_core" || id == "central_lab_finale") {
+        return "research";
     }
     if (id == "hive") { return "hive"; }
     if (id.starts_with("farmland_")) { return "crop"; }
@@ -1004,10 +1018,12 @@ auto landscape_sprite(
     std::string_view id, const tripoint_abs_omt& pos, std::string& overlay, const auto& neighbor)
     -> std::string {
     if (pos.z() < 0 && (id == "rock" || id == "empty_rock")) { return "om_strata"; }
+    if (pos.z() < 0 && id == "temple_stairs") { return "om_depth_temple_stairs"; }
     const auto group = landscape_group(id);
-    const bool excavated = group == "cavern" || group == "drift";
-    if (pos.z() < 0 && !excavated && group != "slime") { return {}; }
-    if (pos.z() == 0 && excavated) { return {}; }
+    const bool underground =
+        group == "cavern" || group == "drift" || group == "submerged" || group == "research";
+    if (pos.z() < 0 && !underground && group != "slime") { return {}; }
+    if (pos.z() == 0 && underground) { return {}; }
     if (group.empty() || group == "span") { return {}; }
     const auto vegetation = [](std::string_view terrain) {
         return terrain == "field" || terrain == "wood" || terrain == "dense";
@@ -1032,7 +1048,7 @@ auto landscape_sprite(
     const auto joins = [&](point offset) {
         const auto other = neighbor(offset);
         if (woods || group == "field") { return other == "wood" || other == "dense"; }
-        return other == group || (group == "water" && other == "span");
+        return other == group || ((group == "water" || group == "submerged") && other == "span");
     };
     // Match scripts/dusk_overmap/landscape.js. N/E/S/W in the low
     // nibble, NE/SE/SW/NW above. Only enclosed corners need diagonals.
@@ -1081,7 +1097,7 @@ auto landscape_sprite(
         }
         if (!woods && !mask) { return {}; }
     }
-    if (woods || excavated || group == "water" || group == "bog") {
+    if (woods || (underground && group != "research") || group == "water" || group == "bog") {
         for (unsigned i = 0; i < 4; ++i) {
             const auto pair = (1U << i) | (1U << ((i + 1) % 4));
             if ((mask & pair) == pair && joins(four_diagonal_offsets[i])) { mask |= 16U << i; }
@@ -1099,7 +1115,11 @@ auto landscape_sprite(
             if (((hash ^ (hash >> 16)) * 0x7feb352dU) >> 31) { mask |= 256U << i; }
         }
     }
-    if (excavated) {
+    if (group == "research") {
+        if (id.ends_with("_stairs")) { overlay = "om_research_stairs"; }
+    } else if (group == "submerged") {
+        if (id == "lake_bed") { overlay = "om_lake_silt"; }
+    } else if (underground) {
         if (id == "mine_down" || id == "mine_finale" || id == "spider_pit_under" || id == "cave_rat"
             || id == "cave_rat_underground" || id == "cave_underground") {
             overlay = "om_depth_" + std::string(id);
@@ -1236,6 +1256,30 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                     if (tileset_ptr->find_tile_type(vein)) {
                         terrain->get_rotation_and_subtile(rotation, subtile);
                         return vein;
+                    }
+                }
+                if (pos.z() < 0
+                    && (id == "underground_sub_station" || id == "urban_subway"
+                        || id == "mine_shaft_lower_sub_station" || id == "microlab_sub_station"
+                        || id == "underground_lab_cargo_stationA_sub_station")) {
+                    // Station terrain has a facing but no linear mask. Only connect tracks
+                    // that visibly enter the platform. routeBand uses S/E/W/N bit order.
+                    constexpr std::array<unsigned, 4> ports = {8, 2, 1, 4};
+                    unsigned mask = 0;
+                    for (const auto dir : om_direction::all) {
+                        const auto near = pos + om_direction::displace(dir);
+                        if (!has_debug_vision && !ACTIVE_OVERMAP_BUFFER.seen(near)) { continue; }
+                        const auto track = ACTIVE_OVERMAP_BUFFER.ter_for_display(near);
+                        if (track->get_type_id().str() == "subway"
+                            && track->has_connection(om_direction::opposite(dir))) {
+                            mask |= ports[static_cast<unsigned>(dir)];
+                        }
+                    }
+                    const auto platform = "om_subway_station_" + std::to_string(mask);
+                    if (mask && tileset_ptr->find_tile_type(platform)) {
+                        rotation = 0;
+                        subtile = -1;
+                        return platform;
                     }
                 }
                 auto sprite = landscape_sprite(id, pos, overlay, [&](point offset) {

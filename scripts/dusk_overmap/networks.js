@@ -830,19 +830,39 @@ function fungalGround() {
             oval(6, 24, 2, 1, "#453e36");
             oval(25, 8, 2, 1, "#453e36");
         });
-        for (const [id, tint] of [
-            ["food", "#8b7555"],
-            ["larvae", "#b29175"],
-            ["queen", "#956063"],
-        ]) {
+        for (const id of ["food", "larvae", "queen"]) {
             claim(
                 `${acid ? "acid_" : ""}ants_${id}`,
                 () => {
-                    route(1, acid ? "acid_ants" : "ants");
-                    oval(16, 15, 10, 8, ink);
-                    oval(16, 15, 9, 7, acid ? "#636e42" : "#424c51");
-                    oval(16, 14, id === "queen" ? 5 : 6, id === "queen" ? 4 : 2, tint);
-                    if (id !== "queen") dash(12, 17, 8, tint);
+                    // The canonical chamber has a north passage in the mutable special.
+                    route(8, acid ? "acid_ants" : "ants");
+                    oval(16, 17, 11, 10, ink);
+                    oval(16, 17, 10, 9, acid ? "#69753a" : "#91643d");
+                    oval(16, 17, 8, 7, acid ? "#424d30" : "#4c392f");
+                    if (id === "food") {
+                        for (const [x, y, w] of [[11, 16, 3], [18, 13, 3], [20, 20, 4], [13, 21, 2]]) {
+                            oval(x, y, w, 2, "#372e28");
+                            dash(x - w + 1, y - 1, w * 2 - 2, "#c0905d");
+                            dash(x, y, w, "#96724b");
+                        }
+                    } else if (id === "larvae") {
+                        for (const [x, y] of [[12, 14], [18, 14], [14, 19], [20, 20]]) {
+                            oval(x, y + 1, 2, 2, "#817d5e");
+                            oval(x, y, 2, 2, "#d6ceb0");
+                            dash(x - 1, y - 1, 2, "#f1e7cb");
+                        }
+                    } else {
+                        const abdomen = acid ? "#b4bd56" : "#b96c57";
+                        for (const y of [13, 16, 19]) {
+                            line(13, y, 9, y + 2, "#232327");
+                            line(18, y, 22, y + 2, "#232327");
+                        }
+                        oval(16, 19, 6, 5, "#27262a");
+                        oval(16, 19, 4, 4, abdomen);
+                        oval(16, 14, 2, 3, "#30262c");
+                        oval(16, 11, 2, 2, "#47343b");
+                        dash(14, 18, 4, acid ? "#d9dc84" : "#d99971");
+                    }
                 },
                 rotating,
             );
@@ -955,7 +975,53 @@ function fungalGround() {
             panel(x, y, width, height, "#798583", "#a5ae9e", slate);
         }
     });
-    claim("ore_vein", () => pit("#6e6258", "#607474"));
+    claim("ore_vein", () => {
+        base(rock, 26);
+        trail(ink, 3, 20, 9, 17, 16, 18, 20, 10, 27, 8);
+        for (const [x, y] of [[7, 18], [13, 17], [18, 14], [22, 10]]) {
+            oval(x, y + 1, 4, 3, deep);
+            poly("#b08969", x - 3, y, x, y - 3, x + 3, y, x + 1, y + 2);
+            dash(x - 1, y - 1, 2, gold);
+        }
+    });
+
+    // Subterranean landmarks share the surrounding strata, not the
+    // standing stones, launch buildings or tower icons seen above.
+    for (const key of ["om_depth_temple_stairs", "temple_finale"]) {
+        seed = hash(key);
+        add(key, () => {
+            base(rock, 26);
+            panel(4, 4, 24, 24, "#60554b", "#bc9362", deep);
+            tile(8, 8, 16, 16, "#322d39");
+            for (const x of [6, 23]) for (const y of [6, 23])
+                tile(x, y, 4, 4, "#ffcf70");
+            if (key === "om_depth_temple_stairs") {
+                for (let i = 0; i < 5; i++) dash(10 + i, 10 + i * 2, 12 - i * 2, "#edbc7d");
+            } else {
+                poly("#b8704c", 16, 9, 23, 16, 16, 23, 9, 16);
+                poly("#ffda86", 16, 12, 20, 16, 16, 20, 12, 16);
+                r(15, 14, 2, 4, ink);
+            }
+        });
+        register(tiles.at(-1));
+    }
+    claim("silo_1 silo_2 silo_3 silo_4 silo_finale", () => {
+        base(rock, 26);
+        for (const [size, color] of [[13, ink], [12, slate], [10, deep], [7, ink], [5, "#973f38"], [3, silver]])
+            oval(16, 16, size, size, color);
+        for (const x of [7, 23]) for (const y of [7, 23]) r(x, y, 2, 2, amber);
+        dash(14, 14, 3, "#dce1ca");
+        panel(22, 13, 8, 6, slate, silver, deep);
+    });
+    claim("lab_subway_vent_shaft-1 lab_subway_vent_shaft-2 lab_subway_vent_shaft-3 lab_subway_vent_shaft-4", () => {
+        base(rock, 24);
+        panel(7, 7, 18, 18, slate, silver, deep);
+        oval(16, 16, 7, 7, ink);
+        for (const [x, y] of [[12, 13], [19, 12], [20, 19], [13, 20]])
+            line(15, 15, x - 1, y - 1, "#7899a2", 3);
+        oval(16, 16, 2, 2, deep);
+        dash(15, 15, 2, amber);
+    });
     const metalTints = {
         gold: "#c3a462",
         silver: "#b0c6cc",
@@ -1140,18 +1206,74 @@ function fungalGround() {
         }
     }
 
-    claim("urban_subway", () => route(9, "subway"), rotating);
-    claim(
-        "underground_sub_station sewer_sub_station",
-        () => {
-            route(9, "subway");
-            for (const x of [3, 23]) {
-                panel(x, 3, 6, 26, "#5b737b", "#8fa9a6", deep);
-                r(x + 3, 6, 1, 20, "#c4ae74");
+    function utilityLadder(x, y) {
+        panel(x - 3, y - 4, 7, 9, slate, silver, ink);
+        r(x - 2, y - 2, 5, 5, ink);
+        for (const d of [-2, 0, 2]) dash(x - 1, y + d, 3, gold);
+    }
+
+    // The three service tiles form one pump line. Its branches use the
+    // same cross-section as the public sewer.
+    for (const [id, mask] of [["pump_station_3", 7], ["pump_station_4", 9], ["pump_station_5", 12]]) {
+        claim(id, () => {
+            route(mask, "sewer");
+            panel(19, 9, 10, 14, "#475962", concrete, ink);
+            if (id === "pump_station_4") utilityLadder(23, 15);
+            else {
+                oval(24, 15, 4, 4, ink);
+                oval(24, 14, 3, 3, "#67918a");
+                dash(21, 23, 6, rust);
             }
-        },
-        rotating,
-    );
+        }, rotating);
+    }
+
+    claim("retirement_community_sewer", () => {
+        route(5, "sewer");
+        utilityLadder(20, 12);
+    }, rotating);
+
+    claim("sewer_sub_station", () => {
+        // The transfer hall is enclosed. The west annex is separate from
+        // the municipal sewer and contains its map racks.
+        base(rock);
+        panel(7, 5, 20, 24, "#536570", concrete, ink);
+        panel(3, 8, 8, 7, "#495962", concrete, ink);
+        oval(17, 17, 6, 4, ink);
+        oval(17, 16, 4, 2, "#4c7b72");
+        utilityLadder(17, 9);
+        utilityLadder(17, 24);
+        dash(10, 15, 3, "#6eaaa6");
+        dash(22, 15, 3, "#6eaaa6");
+    }, rotating);
+
+    function subwayPlatform(mask) {
+        const eastWest = Boolean(mask & 6) && !(mask & 9);
+        route(eastWest ? ((mask & 2 ? 1 : 0) | (mask & 4 ? 8 : 0)) : mask, "subway");
+        for (const x of [3, 23]) {
+            const platform = (top, height) => {
+                panel(x, top, 6, height, "#5b737b", "#8fa9a6", deep);
+                r(x === 3 ? 8 : 23, top + 2, 1, height - 4, "#c4ae74");
+                dash(x + 1, top + 4, 3, "#304d5b");
+            };
+            if (!eastWest && (mask & 6)) {
+                platform(3, 7);
+                platform(22, 7);
+            } else {
+                platform(3, 26);
+                dash(x + 1, 21, 3, "#304d5b");
+            }
+        }
+        utilityLadder(6, !eastWest && (mask & 6) ? 6 : 16);
+        if (eastWest) grid = turnSiteGrid(grid);
+    }
+    claim("underground_sub_station urban_subway", () => subwayPlatform(9), rotating);
+    claim("mine_shaft_lower_sub_station", () => subwayPlatform(1), rotating);
+    claim("microlab_sub_station", () => subwayPlatform(8), rotating);
+    claim("underground_lab_cargo_stationA_sub_station", () => subwayPlatform(9), rotating);
+    for (let mask = 1; mask <= 15; mask++) {
+        add("om_subway_station_" + mask, () => subwayPlatform(mask));
+        register(tiles.at(-1));
+    }
     claim(
         "sub_station sub_station_roof",
         () => {

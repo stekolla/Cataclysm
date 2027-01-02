@@ -288,6 +288,54 @@
         }
     }
 
+    // Below the surface the bank is cut into bedrock. Continue the water
+    // across joined sides, including flooded wrecks and platform supports.
+    function underwater(mask) {
+        strata();
+        const phase = rnd(628) / 100;
+        for (let y = 0; y < 32; y++) {
+            for (let x = 0; x < 32; x++) {
+                const d = depth(mask, x, y) + ripple(x, y, phase);
+                if (d < 3) continue;
+                grid[y][x] = d < 4 ? "#142635" : d < 6 ? "#475960"
+                    : d < 8 ? "#356571" : d < 11 ? "#265365" : "#1b4156";
+                if (d > 11 && x > 3 && y > 3 && !rnd(160))
+                    dash(x - 2, y - 1, 3, "#29536a");
+            }
+        }
+    }
+    variant(["om_lake_silt"], 8, () => {
+        for (let i = 0; i < 5; i++) {
+            const x = 7 + rnd(16), y = 8 + rnd(16);
+            dash(x, y, 3 + rnd(4), "#356578");
+            dash(x + 1, y + 1, 3, "#123749");
+        }
+    });
+    register(tiles.at(-1));
+
+    // Procedural labs have no fixed floor plan. Share the perimeter across
+    // discovered rooms and mark known stairs without exposing the finale.
+    add("om_research_stairs", () => {
+        tile(10, 9, 12, 14, deep);
+        for (let i = 0; i < 4; i++) dash(12 + i, 11 + i * 3, 8 - i, gold);
+    });
+    register(tiles.at(-1));
+    function research(mask) {
+        strata();
+        const left = mask & 8 ? 0 : 4, top = mask & 1 ? 0 : 4;
+        const width = (mask & 2 ? 32 : 28) - left, height = (mask & 4 ? 32 : 28) - top;
+        r(left, top, width, height, "#3c5060");
+        for (const [bit, x, y, w, h] of [
+            [1, left, top, width, 2], [2, left + width - 2, top, 2, height],
+            [4, left, top + height - 2, width, 2], [8, left, top, 2, height],
+        ]) if (!(mask & bit)) r(x, y, w, h, "#7c99a6");
+        for (const x of [8, 18]) {
+            const y = 8 + rnd(4);
+            tile(x, y, 6, 12, "#253846");
+            for (let i = 0; i < 3; i++) dash(x + 1, y + 2 + i * 3, 4, i ? "#587488" : "#82cebf");
+        }
+    }
+
     function pool(mask) {
         strata();
         const phase = rnd(628) / 100;
@@ -307,6 +355,7 @@
     for (let mask = 0; mask < 256; mask++) {
         if (!valid(mask)) continue;
         landscape("cavern", mask, 4, () => excavation(mask, false));
+        landscape("submerged", mask, mask === 255 ? 12 : 3, () => underwater(mask));
         landscape("drift", mask, 3, () => excavation(mask, true));
         landscape("water", mask, mask === 255 ? 16 : 5, () => wetland(mask, false));
         landscape("bog", mask, mask === 255 ? 20 : 6, () => wetland(mask, true));
@@ -317,6 +366,7 @@
             landscape("dense", key, 2, () => canopy(key, true));
         }
         if (mask >= 16) continue;
+        landscape("research", mask, 3, () => research(mask));
         landscape("pool", mask, 4, () => pool(mask));
         landscape("hive", mask, 1, () => {
             grassland();

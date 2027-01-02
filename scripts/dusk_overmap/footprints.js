@@ -1,3 +1,4 @@
+const lowerLevels = new Map();
 {
     // Reduce exterior mapgen geometry to two-pixel blocks. Ignore furniture,
     // spawns, traps and room contents. Use the first authored layout
@@ -52,6 +53,20 @@
         const nested = Array.isArray(keys[0]);
         const layout = nested ? keys : [[Array.isArray(keys) ? keys[0] : keys]];
         const lookup = { ...palette(d["object.palettes"]), ...d["object.terrain"] };
+        // A flat list supplies aliases for one map. A grid supplies separate
+        // 24-cell slices. Keep native facings so the game can turn the pieces.
+        const slices = nested ? keys : asList(keys).map((key) => [key]);
+        for (const [j, band] of slices.entries()) {
+            for (const [i, key] of band.entries()) {
+                if (lowerLevels.has(key) || !terrain[key]) continue;
+                const facility = /^(?:mil_base_tunnels_|central_lab_|necropolis_[bcd]_)/.test(key);
+                if (!facility && !(context.get(key)?.z < 0)) continue;
+                const y = nested ? j * 24 : 0;
+                const cells = rows.slice(y, y + 24).map((line) => [...line].slice(i * 24, i * 24 + 24));
+                if (cells.length === 24 && cells.every((row) => row.length === 24))
+                    lowerLevels.set(key, { cells, lookup, fill: d["object.fill_ter"], palettes: d["object.palettes"] ?? [] });
+            }
+        }
         const fall = material(d["object.fill_ter"]);
         const symbols = Object.fromEntries(Object.entries(lookup).map(([k, v]) => [k, material(v)]));
         for (const [y, row] of layout.entries())
