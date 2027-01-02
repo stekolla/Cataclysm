@@ -386,7 +386,8 @@ input_context game::get_player_input(std::string& action) {
         if (get_option<bool>("ANIMATIONS")) {
             const bool weather_has_anim = init_weather_anim(get_weather().weather_id, wPrint);
 
-            animate_weather = weather_has_anim && get_option<bool>("ANIMATION_RAIN");
+            animate_weather =
+                weather_has_anim && u.bub_pos().z() >= 0 && get_option<bool>("ANIMATION_RAIN");
             animate_sct =
                 !SCT.vSCT.empty() && uquit != QUIT_WATCH && get_option<bool>("ANIMATION_SCT");
 
@@ -418,7 +419,9 @@ input_context game::get_player_input(std::string& action) {
             if (animate_weather) {
                 ZoneScopedN("get_player_input_weather_anim_frame");
                 invalidate_main_ui_adaptor();
-                generate_weather_anim_frame(get_weather().weather_id, wPrint);
+                if (game_ui::isometric_map()) {
+                    generate_weather_anim_frame(get_weather().weather_id, wPrint);
+                }
             }
             // don't bother calculating SCT if we won't show it
             if (animate_sct) {
@@ -492,7 +495,8 @@ input_context game::get_player_input(std::string& action) {
                     || harness
 #endif
                 ) {
-                    ctxt.set_timeout(125);
+                    ctxt.set_timeout(
+                        animate_weather && !animate_sct && !game_ui::isometric_map() ? 40 : 125);
                 } else {
                     ctxt.reset_timeout();
                 }

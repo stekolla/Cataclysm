@@ -84,6 +84,7 @@
 #    include "vehicle/vehicle_part.h"
 #    include "vehicle/vpart_position.h"
 #    include "weather/weather.h"
+#    include "weather/weather_visuals.h"
 #    include "weighted_list.h"
 #    include "worldfactory.h"
 
@@ -3810,6 +3811,13 @@ void cata_tiles::draw(
         || do_draw_line || do_draw_cursor || do_draw_highlight || do_draw_weather || do_draw_sct
         || do_draw_zones || do_draw_cone_aoe;
 
+    if (!iso_mode && !g->display_overlay_state(ACTION_DISPLAY_TILES_NO_VFX) && !nv_goggles_activated
+        && !env_goggles_activated && !get_avatar().is_underwater()) {
+        weather_visuals::draw(
+            renderer.get(),
+            {tripoint_bub_ms(o, center.z()), dest, point(width, height),
+             point(tile_width, tile_height), do_draw_weather});
+    }
     draw_footsteps_frame(center);
     if (in_animation) {
         if (do_draw_explosion) { draw_explosion_frame(); }
@@ -3824,7 +3832,7 @@ void cata_tiles::draw(
             void_line();
         }
         if (do_draw_weather) {
-            draw_weather_frame();
+            if (iso_mode) { draw_weather_frame(); }
             void_weather();
         }
         if (do_draw_sct) {
