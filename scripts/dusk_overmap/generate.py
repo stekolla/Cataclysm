@@ -44,6 +44,9 @@ PARTS = (
     "landscape",
     "elevation",
     "discoveries",
+    "roadside",
+    "encounters",
+    "infestations",
     "export",
 )
 
