@@ -32,24 +32,17 @@ class mission_debug;
 struct mtype;
 class teleporter_list;
 
-// Monster visible in different directions (safe mode & compass)
+// Player visibility for safe mode, combat and the HUD.
 struct monster_visible_info {
     // New monsters visible from last update
     std::vector<shared_ptr_fast<monster>> new_seen_mon;
 
-    // Unique monsters (and types of monsters) visible in different directions
-    // 7 0 1    unique_types uses these indices;
-    // 6 8 2    0-7 are provide by direction_from()
-    // 5 4 3    8 is used for local monsters (for when we explain them below)
-    std::vector<npc*> unique_types[9];
-    std::vector<std::pair<const mtype*, int>> unique_mons[9];
-
-    // If the monster visible in this direction is dangerous
-    bool dangerous[8] = {};
-
-    // Total visible creatures per compass direction (same 0-7/8 indexing as above).
-    // Computed player-relative (not view-offset-relative) so panels compass stays accurate.
-    std::array<int, 9> visible_count_by_dir = {};
+    // Sightings for the HUD. Do not extend the lifetime of despawned creatures.
+    struct contact {
+        weak_ptr_fast<Creature> subject;
+        Attitude attitude;
+    };
+    std::vector<contact> contacts;
 
     // Count of all visible creatures with A_HOSTILE attitude, updated each mon_info_update().
     // Used by danger music. No range cap — counts across the full loaded bubble.

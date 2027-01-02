@@ -36,6 +36,7 @@ namespace overmap_ui {
 struct tiles_redraw_info;
 }
 class Character;
+class Creature;
 struct char_trait_data;
 using mutation = std::pair<const trait_id, char_trait_data>;
 class monster;
@@ -681,6 +682,8 @@ struct tile_search_params {
     const SDL_Rect* item_rect = nullptr;
     // Independent vehicle previews use pixels for position and mount coordinates for variation.
     const tripoint_mnt_veh* vehicle_mount = nullptr;
+    // HUD previews use screen pixels, so the map cannot supply the sprite variation.
+    const monster* preview_monster = nullptr;
 };
 
 class cata_tiles {
@@ -709,6 +712,8 @@ public:
 
     /** Simply displays character on a screen with given X,Y position **/
     void display_character(const Character& ch, point origin, point size);
+
+    void draw_creature_icon(const Creature& subject, point center, int pixels);
 
     void display_vehicle(const vehicle_preview& preview, const text_grid& pane, int zoom);
 

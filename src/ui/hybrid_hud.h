@@ -3,6 +3,7 @@
 struct point;
 class nc_color;
 class avatar;
+class Creature;
 class text_grid;
 
 namespace hybrid_hud {
@@ -22,6 +23,7 @@ struct meter {
     int maximum;
 };
 void draw_meter(point origin, const meter& bar, nc_color color);
+void draw_threat_icon(const Creature& subject, point origin);
 void draw_map(avatar& player, const text_grid& window);
 #endif
 } // namespace hybrid_hud

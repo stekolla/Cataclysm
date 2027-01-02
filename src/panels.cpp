@@ -20,10 +20,12 @@
 #include "game_ui.h"
 #include "input.h"
 #include "item.h"
+#include "line.h"
 #include "lua_sidebar_widgets.h"
 #include "magic/magic.h"
 #include "map/map.h"
 #include "messages.h"
+#include "monster.h"
 #include "options.h"
 #include "output.h"
 #include "overmap/omdata.h"
@@ -36,6 +38,7 @@
 #include "sounds.h"
 #include "string_formatter.h"
 #include "string_id.h"
+#include "string_utils.h"
 #include "tileray.h"
 #include "translations.h"
 #include "type_id.h"
@@ -54,11 +57,11 @@
 #include <cstddef>
 #include <iterator>
 #include <limits>
-#include <numeric>
 #include <optional>
 #include <ranges>
 #include <string>
 #include <tuple>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -667,16 +670,80 @@ void hud_condition(avatar& u, const text_grid& w) {
     w.present();
 }
 
-void hud_nearby(avatar& u, const text_grid& w) {
-    const auto& counts = u.get_mon_visible().visible_count_by_dir;
-    hud_heading(w, _("Nearby"),
-                string_format(_("%d visible"), std::accumulate(counts.begin(), counts.end(), 0)));
-    w.present();
-    if (w.height() > 1) {
-        const text_grid list(w.origin() + point_south, point(w.width(), w.height() - 1));
-        g->mon_info(list, 1);
-        list.present();
+struct threat_group {
+    shared_ptr_fast<Creature> nearest;
+    int distance;
+    int count;
+};
+
+struct threat_summary {
+    std::vector<threat_group> groups;
+    int total = 0;
+};
+
+auto visible_threats(avatar& u) -> threat_summary {
+    threat_summary result;
+    std::unordered_map<const mtype*, size_t> by_type;
+    for (const auto& contact : u.get_mon_visible().contacts) {
+        if (contact.attitude != Attitude::A_HOSTILE) { continue; }
+        const auto target = contact.subject.lock();
+        if (!target || target->is_dead_state()) { continue; }
+        ++result.total;
+        const int distance = rl_dist(u.bub_pos(), target->bub_pos());
+        // NPCs keep their individual names. Each monster type uses its nearest member.
+        if (const auto* mon = dynamic_cast<const monster*>(target.get())) {
+            const auto [it, added] = by_type.try_emplace(mon->type, result.groups.size());
+            if (!added) {
+                auto& group = result.groups[it->second];
+                ++group.count;
+                if (distance < group.distance) {
+                    group.nearest = target;
+                    group.distance = distance;
+                }
+                continue;
+            }
+        }
+        result.groups.push_back({target, distance, 1});
     }
+    std::ranges::stable_sort(result.groups, {}, &threat_group::distance);
+    return result;
+}
+
+void hud_threats(const avatar& u, const threat_summary& threats, const text_grid& w) {
+    hud_heading(w, _("Threats"), string_format(_("%d visible"), threats.total));
+    const int capacity = w.height() - 1;
+    const int groups = static_cast<int>(threats.groups.size());
+    const int shown = groups > capacity && capacity > 1 ? capacity - 1 : std::min(groups, capacity);
+    int remaining = threats.total;
+    for (int i = 0; i < shown; ++i) {
+        const auto& group = threats.groups[i];
+        remaining -= group.count;
+        const int y = i + 1;
+        const auto dir = trim(
+            direction_name_short(direction_from(u.bub_pos(), group.nearest->bub_pos())));
+        const auto count = group.count > 1 ? string_format("×%d", group.count) : std::string();
+        const int distance_end = w.width() - 4;
+        const int count_x = distance_end - 4 - utf8_width(count);
+        trim_and_print(w, point(3, y), count_x - 4, c_light_gray, group.nearest->get_name());
+        w.print(point(count_x, y), c_light_blue, count);
+        const auto color =
+            group.distance <= 5 ? c_light_red
+            : group.distance <= 10
+                ? c_yellow
+                : c_light_gray;
+        w.print(point(distance_end - 3, y), color, string_format("%3d", group.distance));
+        trim_and_print(w, point(distance_end + 1, y), 2, c_light_cyan, dir);
+    }
+    if (remaining && shown < capacity) {
+        trim_and_print(
+            w, point(1, shown + 1), w.width() - 2, c_light_blue, _("+%d more"), remaining);
+    }
+    w.present();
+#if defined(TILES)
+    for (int i = 0; i < shown; ++i) {
+        hybrid_hud::draw_threat_icon(*threats.groups[i].nearest, w.origin() + point(0, i + 1));
+    }
+#endif
 }
 
 void hud_messages(avatar&, const text_grid& w) {
@@ -796,20 +863,20 @@ namespace {
 constexpr int health_rows = 5;
 constexpr int condition_rows = 6;
 constexpr int vehicle_rows = 3;
-constexpr int min_nearby = 4;
+constexpr int min_threat_rows = 4;
 constexpr int min_messages = 3;
 
 auto available_rows() -> int {
     return TERMY - hybrid_hud::top_rows - hybrid_hud::bottom_rows - health_rows - condition_rows;
 }
 
-auto nearby_rows() -> int { return std::clamp(available_rows() - 13, min_nearby, 11); }
+auto max_threat_rows() -> int { return std::clamp(available_rows() - 13, min_threat_rows, 11); }
 
 } // namespace
 
 auto hybrid_hud::map_rows() -> int {
     // Keep a minimum of six message lines on foot at standard sizes.
-    const int remaining = available_rows() - nearby_rows() - 7;
+    const int remaining = available_rows() - max_threat_rows() - 7;
     return minimap_visible && remaining >= 6 ? std::min(remaining, 13) : 0;
 }
 
@@ -827,8 +894,11 @@ void hybrid_hud::draw(avatar& u) {
     const auto vehicle = u.in_vehicle || g->remoteveh();
     const auto mana = show_mana(u);
     int space = available_rows() - (vehicle ? vehicle_rows : 0) - (mana ? 1 : 0);
-    const int nearby = std::clamp(space - min_messages, min_nearby, nearby_rows());
-    space -= nearby;
+    const auto threats = visible_threats(u);
+    const int threat_rows = std::min(
+        {1 + static_cast<int>(threats.groups.size()), max_threat_rows(),
+         std::max(1, space - min_messages)});
+    space -= threat_rows;
     // Built-in panels keep their order. Content can insert contextual widgets,
     // sharing the spare rows with the message log.
     struct widget_slot {
@@ -881,7 +951,7 @@ void hybrid_hud::draw(avatar& u) {
     insert_widgets(3);
     if (vehicle) { hud_vehicle(u, take(vehicle_rows)); }
     insert_widgets(4);
-    hud_nearby(u, take(nearby));
+    hud_threats(u, threats, take(threat_rows));
     insert_widgets(5);
     hud_messages(u, take(messages));
     insert_widgets(std::numeric_limits<int>::max());

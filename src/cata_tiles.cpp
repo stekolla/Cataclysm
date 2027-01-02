@@ -4476,6 +4476,29 @@ bool cata_tiles::terrain_requires_animation() const {
     return idle_animations.enabled() && idle_animations.present();
 }
 
+void cata_tiles::draw_creature_icon(const Creature& subject, point center, int pixels) {
+    const auto restore_width = restore_on_out_of_scope(tile_width);
+    const auto restore_height = restore_on_out_of_scope(tile_height);
+    const auto restore_ratio_x = restore_on_out_of_scope(tile_ratiox);
+    const auto restore_ratio_y = restore_on_out_of_scope(tile_ratioy);
+    const auto restore_warp = restore_on_out_of_scope(active_warp_hash);
+    set_draw_scale(
+        16.0f * pixels / (tileset_ptr->get_tile_width() * tileset_ptr->get_tile_pixelscale()));
+    const tripoint_bub_ms pos(center.x - tile_width / 2, center.y - tile_height / 2, 0);
+    if (const auto* ch = dynamic_cast<const Character*>(&subject)) {
+        int height = 0;
+        draw_entity_with_overlays(*ch, pos, lit_level::LIT, height, true);
+    } else if (const auto* m = dynamic_cast<const monster*>(&subject)) {
+        const auto species =
+            m->type->species.empty() ? empty_string : m->type->species.begin()->str();
+        const auto [bg, fg] = get_monster_color(*m, get_map(), m->bub_pos());
+        const tile_search_params
+            tile{m->type->id.str(), C_MONSTER, species, corner, m->facing == FD_LEFT ? 4 : 0,
+                 nullptr,           nullptr,   m};
+        draw_from_id_string(tile, pos, bg, fg, lit_level::LIT, false, 0, true);
+    }
+}
+
 void cata_tiles::display_character(const Character& ch, point origin, point size) {
     const SDL_Rect bounds{
         origin.x * fontwidth, origin.y * fontheight, size.x * fontwidth, size.y * fontheight};
@@ -4809,7 +4832,9 @@ bool cata_tiles::draw_from_id_string(
             break;
         case C_MONSTER:
             // FIXME: add persistent id to Creature type, instead of using monster pointer address
-            if (!monster_override.contains(pos)) {
+            if (tile.preview_monster) {
+                seed = reinterpret_cast<uintptr_t>(tile.preview_monster);
+            } else if (!monster_override.contains(pos)) {
                 seed = reinterpret_cast<uintptr_t>(::critter_at<monster>(tripoint_bub_ms(pos)));
             }
             break;

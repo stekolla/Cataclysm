@@ -4134,161 +4134,6 @@ std::unordered_set<tripoint_bub_ms> game::get_fishable_locations(
     return fishable_points;
 }
 
-// Print monster info to the given window
-void game::mon_info(const text_grid& w, int hor_padding) {
-    const monster_visible_info& mon_visible = u.get_mon_visible();
-    const auto& unique_types = mon_visible.unique_types;
-    const auto& unique_mons = mon_visible.unique_mons;
-    const auto& dangerous = mon_visible.dangerous;
-
-    const int width = w.width() - 2 * hor_padding;
-    const int maxheight = w.height();
-
-    const int startrow = 0;
-
-    // Print the direction headings
-    // Reminder:
-    // 7 0 1    unique_types uses these indices;
-    // 6 8 2    0-7 are provide by direction_from()
-    // 5 4 3    8 is used for local monsters (for when we explain them below)
-
-    const auto compact = width <= 28;
-    const std::array<std::string, 8> dir_labels =
-        compact
-            ? std::array<std::string,
-                         8>{_("N"), _("NE"), _("E"), _("SE"), _("S"), _("SW"), _("W"), _("NW")}
-            : std::array<std::string, 8>{
-                  {_("North:"), _("NE:"), _("East:"), _("SE:"), _("South:"), _("SW:"), _("West:"),
-                   _("NW:")}};
-    std::array<int, 8> widths;
-    for (int i = 0; i < 8; i++) { widths[i] = utf8_width(dir_labels[i]); }
-    std::array<int, 8> xcoords;
-    const std::array<int, 8> ycoords = {{0, 0, 1, 2, 2, 2, 1, 0}};
-    xcoords[0] = xcoords[4] = width / 3;
-    xcoords[1] = xcoords[3] = xcoords[2] = (width / 3) * 2;
-    xcoords[5] = xcoords[6] = xcoords[7] = 0;
-    // for the alignment of the 1,2,3 rows on the right edge
-    xcoords[2] -= widths[2] - widths[1];
-    for (int i = 0; i < 8; i++) {
-        nc_color c =
-            unique_types[i].empty() && unique_mons[i].empty()
-                ? c_dark_gray
-                : (dangerous[i] ? c_light_red : c_light_gray);
-        mvwprintz(w, point(xcoords[i] + hor_padding, ycoords[i] + startrow), c, dir_labels[i]);
-    }
-
-    // Print the symbols of all monsters in all directions.
-    for (int i = 0; i < 8; i++) {
-        point pr(xcoords[i] + widths[i] + (compact ? 2 : 1), ycoords[i] + startrow);
-
-        // The list of symbols needs a space on each end.
-        int symroom = (width / 3) - widths[i] - 2;
-        const int typeshere_npc = unique_types[i].size();
-        const int typeshere_mon = unique_mons[i].size();
-        const int typeshere = typeshere_mon + typeshere_npc;
-        for (int j = 0; j < typeshere && j < symroom; j++) {
-            nc_color c;
-            std::string sym;
-            if (symroom < typeshere && j == symroom - 1) {
-                // We've run out of room!
-                c = c_white;
-                sym = "+";
-            } else if (j < typeshere_npc) {
-                switch (unique_types[i][j]->get_attitude()) {
-                    case NPCATT_KILL:
-                        c = c_red;
-                        break;
-                    case NPCATT_FOLLOW:
-                        c = c_light_green;
-                        break;
-                    default:
-                        c = c_pink;
-                        break;
-                }
-                sym = "@";
-            } else {
-                const mtype& mt = *unique_mons[i][j - typeshere_npc].first;
-                c = mt.color;
-                sym = mt.sym;
-            }
-            mvwprintz(w, pr, c, sym);
-
-            pr.x++;
-        }
-    }
-
-    // Now we print their full names!
-    struct nearest_loc_and_cnt {
-        int nearest_loc;
-        int cnt;
-    };
-    std::map<const mtype*, nearest_loc_and_cnt> all_mons;
-    for (int loc = 0; loc < 9; loc++) {
-        for (const std::pair<const mtype*, int>& mon : unique_mons[loc]) {
-            const auto mon_it = all_mons.find(mon.first);
-            if (mon_it == all_mons.end()) {
-                all_mons.emplace(mon.first, nearest_loc_and_cnt{loc, mon.second});
-            } else {
-                // 8 being the nearest location (local monsters)
-                mon_it->second.nearest_loc = std::max(mon_it->second.nearest_loc, loc);
-                mon_it->second.cnt += mon.second;
-            }
-        }
-    }
-    std::vector<std::pair<const mtype*, int>> mons_at[9];
-    for (const std::pair<const mtype* const, nearest_loc_and_cnt>& mon : all_mons) {
-        mons_at[mon.second.nearest_loc].emplace_back(mon.first, mon.second.cnt);
-    }
-
-    // Leave a blank line after the compass when space permits.
-    point pr(hor_padding, (compact ? 3 : 4) + startrow);
-
-    // Print monster names, starting with those at location 8 (nearby).
-    for (int j = 8; j >= 0 && pr.y < maxheight; j--) {
-        // Separate names by some number of spaces (more for local monsters).
-        int namesep = (j == 8 ? 2 : 1);
-        for (const std::pair<const mtype*, int>& mon : mons_at[j]) {
-            const mtype* const type = mon.first;
-            const int count = mon.second;
-            if (pr.y >= maxheight) {
-                // no space to print to anyway
-                break;
-            }
-
-            const mtype& mt = *type;
-            std::string name = mt.nname(count);
-            // Some languages don't have plural forms, but we want to always
-            // omit 1.
-            if (count != 1) {
-                name = string_format(pgettext("monster count and name", "%1$d %2$s"), count, name);
-            }
-
-            // Move to the next row if necessary. (The +2 is for the "Z ").
-            if (pr.x + 2 + utf8_width(name) >= width) {
-                pr.y++;
-                pr.x = hor_padding;
-            }
-
-            if (pr.y < maxheight) { // Don't print if we've overflowed
-                mvwprintz(w, pr, mt.color, mt.sym);
-                pr.x += 2; // symbol and space
-                nc_color danger = c_dark_gray;
-                if (mt.difficulty >= 30) {
-                    danger = c_red;
-                } else if (mt.difficulty >= 16) {
-                    danger = c_light_red;
-                } else if (mt.difficulty >= 8) {
-                    danger = c_white;
-                } else if (mt.agro > 0) {
-                    danger = c_light_gray;
-                }
-                mvwprintz(w, pr, danger, name);
-                pr.x += utf8_width(name) + namesep;
-            }
-        }
-    }
-}
-
 auto game::player_visibility_cache_current() const -> bool {
 #if defined(CATA_SDL)
     return m.get_visibility_variables_cache().variables_set && !m.visibility_caches_dirty();
@@ -4312,117 +4157,17 @@ auto game::mon_info_update() -> void {
 
     monster_visible_info& mon_visible = u.get_mon_visible();
     auto& new_seen_mon = mon_visible.new_seen_mon;
-    auto& unique_types = mon_visible.unique_types;
-    auto& unique_mons = mon_visible.unique_mons;
-    auto& dangerous = mon_visible.dangerous;
-
-    // 7 0 1    unique_types uses these indices;
-    // 6 8 2    0-7 are provide by direction_from()
-    // 5 4 3    8 is used for local monsters (for when we explain them below)
-    for (auto& t : unique_types) { t.clear(); }
-    for (auto& m : unique_mons) { m.clear(); }
-    std::fill(dangerous, dangerous + 8, false);
-    mon_visible.visible_count_by_dir.fill(0);
+    mon_visible.contacts.clear();
     mon_visible.nearby_hostile_count = 0;
     mon_visible.combat_hostile_count = 0;
     const int combat_bubble_range = SEEX * (get_option<int>("COMBAT_BUBBLE_SIZE") + 1);
 
-    const auto view = u.bub_pos() + u.view_offset;
     new_seen_mon.clear();
 
     // TODO: no reason to have it static here
     static time_point previous_turn = calendar::start_of_cataclysm;
     const time_duration sm_ignored_time = time_duration::from_turns(
         get_option<int>("SAFEMODEIGNORETURNS"));
-
-    const auto direction_index = [](const direction dir) -> int {
-        switch (dir) {
-            // *INDENT-OFF*
-            case direction::ABOVENORTHWEST:
-            case direction::NORTHWEST:
-            case direction::BELOWNORTHWEST:
-                return 7;
-            case direction::ABOVENORTH:
-            case direction::NORTH:
-            case direction::BELOWNORTH:
-                return 0;
-            case direction::ABOVENORTHEAST:
-            case direction::NORTHEAST:
-            case direction::BELOWNORTHEAST:
-                return 1;
-            case direction::ABOVEWEST:
-            case direction::WEST:
-            case direction::BELOWWEST:
-                return 6;
-            case direction::ABOVEEAST:
-            case direction::EAST:
-            case direction::BELOWEAST:
-                return 2;
-            case direction::ABOVESOUTHWEST:
-            case direction::SOUTHWEST:
-            case direction::BELOWSOUTHWEST:
-                return 5;
-            case direction::ABOVESOUTH:
-            case direction::SOUTH:
-            case direction::BELOWSOUTH:
-                return 4;
-            case direction::ABOVESOUTHEAST:
-            case direction::SOUTHEAST:
-            case direction::BELOWSOUTHEAST:
-                return 3;
-            case direction::ABOVECENTER:
-            case direction::CENTER:
-            case direction::BELOWCENTER:
-                return 8;
-            case direction::last:
-                break;
-                // *INDENT-ON*
-        }
-        debugmsg("invalid direction");
-        abort();
-        return 8;
-    };
-
-    const auto compass_direction_index = [](const direction dir) -> int {
-        switch (dir) {
-            // *INDENT-OFF*
-            case direction::ABOVENORTHWEST:
-            case direction::NORTHWEST:
-            case direction::BELOWNORTHWEST:
-                return 7;
-            case direction::ABOVENORTH:
-            case direction::NORTH:
-            case direction::BELOWNORTH:
-                return 0;
-            case direction::ABOVENORTHEAST:
-            case direction::NORTHEAST:
-            case direction::BELOWNORTHEAST:
-                return 1;
-            case direction::ABOVEWEST:
-            case direction::WEST:
-            case direction::BELOWWEST:
-                return 6;
-            case direction::ABOVEEAST:
-            case direction::EAST:
-            case direction::BELOWEAST:
-                return 2;
-            case direction::ABOVESOUTHWEST:
-            case direction::SOUTHWEST:
-            case direction::BELOWSOUTHWEST:
-                return 5;
-            case direction::ABOVESOUTH:
-            case direction::SOUTH:
-            case direction::BELOWSOUTH:
-                return 4;
-            case direction::ABOVESOUTHEAST:
-            case direction::SOUTHEAST:
-            case direction::BELOWSOUTHEAST:
-                return 3;
-            default:
-                return 8;
-                // *INDENT-ON*
-        }
-    };
 
     const auto player_attitude_from = [](const monster_attitude matt) -> Attitude {
         switch (matt) {
@@ -4443,20 +4188,6 @@ auto game::mon_info_update() -> void {
         return Attitude::A_NEUTRAL;
     };
 
-    const auto visible_info = [&](const tripoint_bub_ms& pos) {
-        const auto dir_to_mon = direction_from(view.xy(), point_bub_ms(pos.x(), pos.y()));
-        const auto mx = POSX + (pos.x() - view.x());
-        const auto my = POSY + (pos.y() - view.y());
-        auto index = 8;
-        if (!is_valid_in_w_terrain(point(mx, my))) {
-            // for compatibility with old code, see diagram below, it explains the values for index,
-            // also might need revisiting one z-levels are in.
-            index = direction_index(dir_to_mon);
-        }
-        const auto compass_dir = direction_from(u.bub_pos().xy(), point_bub_ms(pos.x(), pos.y()));
-        return std::pair{index, compass_direction_index(compass_dir)};
-    };
-
     const auto safemode_empty = get_safemode().empty();
     const auto process_monster = [&](const shared_ptr_fast<monster>& mon_ptr) {
         if (!mon_ptr || mon_ptr->is_dead()) { return; }
@@ -4465,9 +4196,6 @@ auto game::mon_info_update() -> void {
         if (u.bub_pos() == critter.bub_pos() || mon_dist > g_mapsize_x || !u.sees(critter)) {
             return;
         }
-        const auto [index, compass_index] = visible_info(critter.bub_pos());
-        mon_visible.visible_count_by_dir[compass_index]++;
-
         const auto matt = critter.attitude(&u);
         const auto player_attitude = player_attitude_from(matt);
 
@@ -4481,13 +4209,12 @@ auto game::mon_info_update() -> void {
         // Dont do different z-level -> They are not threats, yet can be seen
         // Via special vision effects such as `ANTENNAE` or `DRONE_CAM`
         if (critter.bub_pos().z() == u.bub_pos().z()) {
+            mon_visible.contacts.push_back({mon_ptr, player_attitude});
             const auto safemode_state =
                 get_safemode().check_monster(critter.name(), player_attitude, mon_dist);
 
             if ((!safemode_empty && safemode_state == RULE_BLACKLISTED)
                 || (safemode_empty && (MATT_ATTACK == matt || MATT_FOLLOW == matt))) {
-                if (index < 8 && critter.sees(::get_avatar())) { dangerous[index] = true; }
-
                 if (!safemode_empty || mon_dist <= iProxyDist) {
                     auto passmon = false;
                     if (critter.ignoring > 0) {
@@ -4510,17 +4237,6 @@ auto game::mon_info_update() -> void {
                 }
             }
         }
-
-        auto& vec = unique_mons[index];
-        const auto mon_it =
-            std::find_if(vec.begin(), vec.end(), [&](const std::pair<const mtype*, int>& elem) {
-                return elem.first == critter.type;
-            });
-        if (mon_it == vec.end()) {
-            vec.emplace_back(critter.type, 1);
-        } else {
-            mon_it->second++;
-        }
     };
 
     const auto process_npc = [&](const shared_ptr_fast<npc>& npc_ptr) {
@@ -4528,8 +4244,9 @@ auto game::mon_info_update() -> void {
         npc& guy = *npc_ptr;
         const auto npc_dist = rl_dist(u.bub_pos(), guy.bub_pos());
         if (u.bub_pos() == guy.bub_pos() || npc_dist > g_mapsize_x || !u.sees(guy)) { return; }
-        const auto [index, compass_index] = visible_info(guy.bub_pos());
-        mon_visible.visible_count_by_dir[compass_index]++;
+        if (guy.bub_pos().z() == u.bub_pos().z()) {
+            mon_visible.contacts.push_back({npc_ptr, guy.attitude_to(u)});
+        }
 
         // Accumulate hostile counts for danger music and combat bubble.
         if (u.attitude_to(guy) == Attitude::A_HOSTILE) {
@@ -4545,7 +4262,6 @@ auto game::mon_info_update() -> void {
             || (safemode_empty && guy.get_attitude() == NPCATT_KILL)) {
             if (!safemode_empty || npc_dist <= iProxyDist) { newseen++; }
         }
-        unique_types[index].push_back(&guy);
     };
 
     for (const shared_ptr_fast<monster>& critter : critter_tracker->get_monsters_list()) {
@@ -8197,7 +7913,6 @@ bool game::check_safe_mode_allowed(bool repeat_safe_mode_warnings) {
     const auto& new_seen_mon = mon_visible.new_seen_mon;
 
     if (new_seen_mon.empty()) {
-        // naming consistent with code in game::mon_info
         spotted_creature_name = _("a survivor");
         get_safemode().lastmon_whitelist = get_safemode().npc_type_name();
     } else {

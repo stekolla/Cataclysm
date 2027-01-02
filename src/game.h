@@ -795,10 +795,8 @@ public:
     void set_npcs_dirty();
     /** If invoked, dead will be cleaned this turn. */
     void set_critter_died();
-    void mon_info(const text_grid&,
-                  int hor_padding = 0); // Prints a list of nearby monsters
-    auto mon_info_update() -> void;     // Update seen monsters information
-    void cleanup_dead();                // Delete any dead NPCs/monsters
+    auto mon_info_update() -> void; // Update seen monsters information
+    void cleanup_dead();            // Delete any dead NPCs/monsters
     bool is_dangerous_tile(const tripoint_bub_ms& dest_loc) const;
     std::vector<std::string> get_dangerous_tile(const tripoint_bub_ms& dest_loc) const;
     bool prompt_dangerous_tile(const tripoint_bub_ms& dest_loc) const;

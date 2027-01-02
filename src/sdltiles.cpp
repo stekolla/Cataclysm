@@ -2298,6 +2298,15 @@ void hybrid_hud::draw_meter(point origin, const meter& bar, nc_color color) {
     }
 }
 
+void hybrid_hud::draw_threat_icon(const Creature& subject, point origin) {
+    if (!tilecontext || !tilecontext->current_tileset()) { return; }
+    const grid_overlay clip(origin, point(3, 1));
+    if (!clip) { return; }
+    const point
+        center(origin.x * fontwidth + 3 * fontwidth / 2, origin.y * fontheight + fontheight / 2);
+    tilecontext->draw_creature_icon(subject, center, std::min(fontheight, 3 * fontwidth));
+}
+
 void hybrid_hud::draw_map(avatar& player, const text_grid& window) {
     if (!overmap_tilecontext || !overmap_tilecontext->current_tileset()) { return; }
     prepare_draw();
@@ -2340,16 +2349,19 @@ void hybrid_hud::draw_map(avatar& player, const text_grid& window) {
              .text_color = color,
              .outline_color = game_ui::black});
     };
-    // Aggregate in glyph-sized cells. Reserve the center for the player and
-    // move adjacent contacts one cell out along their actual bearing.
-    struct contact {
-        const Creature* creature = nullptr;
+    // One marker per cell, reserving space for a count and the centered player.
+    struct cluster {
         Attitude attitude = Attitude::A_ANY;
         int count = 0;
     };
-    std::map<point, contact> contacts;
-    const point cell(fontwidth * 2 + 2, fontheight + 1);
-    for (const auto* other : player.get_visible_creatures(g_mapsize_x)) {
+    std::map<point, cluster> contacts;
+    const int icon_size = 2 * fontheight;
+    const int radius = std::max(3, fontheight / 3);
+    const int pitch = std::max(2 * radius + fontwidth + 4, icon_size / 2 + radius + 3);
+    const point cell(pitch, std::max(fontheight + 2, icon_size / 2 + radius + 2));
+    for (const auto& sighting : player.get_mon_visible().contacts) {
+        const auto other = sighting.subject.lock();
+        if (!other || other->is_dead_state()) { continue; }
         const auto delta = other->bub_pos() - player.bub_pos();
         if (delta.z() != 0) { continue; }
         const auto x = static_cast<double>(delta.x()) * tw / (2 * SEEX * cell.x);
@@ -2365,34 +2377,43 @@ void hybrid_hud::draw_map(avatar& player, const text_grid& window) {
             continue;
         }
         auto& group = contacts[pos];
-        const auto attitude = other->attitude_to(player);
-        if (!group.creature || attitude == Attitude::A_HOSTILE) {
-            group.creature = other;
-            group.attitude = attitude;
+        // A hostile always takes precedence over neutral and friendly contacts.
+        if (group.count == 0 || sighting.attitude == Attitude::A_HOSTILE
+            || (sighting.attitude == Attitude::A_NEUTRAL
+                && group.attitude == Attitude::A_FRIENDLY)) {
+            group.attitude = sighting.attitude;
         }
         ++group.count;
     }
+    const auto outline = color_as_sdl(game_ui::black);
     for (const auto& [pos, group] : contacts) {
-        auto label = group.creature->symbol();
-        if (group.count > 1) { label += group.count > 9 ? "+" : std::to_string(group.count); }
-        const auto color =
-            group.attitude == Attitude::A_HOSTILE ? game_ui::red
-            : group.attitude == Attitude::A_FRIENDLY
-                ? game_ui::green
-                : game_ui::white;
-        glyph(center + pos, label, static_cast<game_ui::base_color>(color + 8));
-    }
-    const auto radius = fontheight / 2;
-    for (int y = -radius; y <= radius; ++y) {
-        const auto x = static_cast<int>(std::sqrt(radius * radius - y * y));
-        geometry->rect(
-            renderer, center + point(-x - 1, y), 2 * x + 3, 1, color_as_sdl(game_ui::yellow));
-        if (std::abs(y) < radius) {
-            geometry
-                ->rect(renderer, center + point(-x, y), 2 * x + 1, 1, color_as_sdl(game_ui::black));
+        const bool hostile = group.attitude == Attitude::A_HOSTILE;
+        const bool friendly = group.attitude == Attitude::A_FRIENDLY;
+        const auto ink = color_to_sdl(
+            hostile    ? c_light_red
+            : friendly ? c_light_green
+                       : c_light_cyan);
+        const auto marker = center + pos - point(group.count > 1 ? fontwidth / 2 : 0, 0);
+        // Filled diamond for threats, disc for friends, hollow diamond for neutrals.
+        for (int y = -radius - 1; y <= radius + 1; ++y) {
+            const int width = radius - std::abs(y);
+            const int half =
+                friendly && width >= 0
+                    ? static_cast<int>(std::sqrt(radius * radius - y * y))
+                    : width;
+            geometry->rect(renderer, marker + point(-half - 2, y), 2 * half + 5, 1, outline);
+            if (half < 0) { continue; }
+            geometry->rect(renderer, marker + point(-half, y), 2 * half + 1, 1, ink);
+            if (!hostile && !friendly && half >= 2) {
+                geometry->rect(renderer, marker + point(2 - half, y), 2 * half - 3, 1, outline);
+            }
+        }
+        if (group.count > 1) {
+            glyph(marker + point(radius + 2 + fontwidth / 2, 0),
+                  group.count > 9 ? "+" : std::to_string(group.count), game_ui::white);
         }
     }
-    glyph(center, "@", static_cast<game_ui::base_color>(game_ui::yellow + 8));
+    tiles.draw_creature_icon(player, center, icon_size);
     glyph(origin + point(size.x - fontwidth - 3, fontheight / 2 + 3), _("N"), game_ui::white);
     const auto scale_pos = origin + point(8, size.y - 8);
     geometry->rect(renderer, scale_pos, 32, 2, color_as_sdl(game_ui::white));

@@ -217,9 +217,14 @@ The [sidebar](../../src/panels.cpp) gives spare rows to the message log when the
 is hidden or space is tight. The minimap clips a terrain-only view of the same overmap
 atlas to the sidebar and restores the full map zoom after drawing. **Graphics → Minimap
 zoom** selects 32 or 16 pixels per overmap tile. **Show minimap** sets the saved preference.
-The **Toggle Minimap** action changes visibility during play. The player marker stays
-centered as the terrain scrolls. Visible creatures on the player's level share a glyph
-and count when they occupy the same display cell.
+The **Toggle Minimap** action changes visibility during play. The overmap player sprite
+stays centered as the terrain scrolls.
+
+The minimap and **Threats** share sightings on the player's level. Filled diamonds mark
+hostiles, hollow diamonds mark neutral creatures, and circles mark friends. A cluster
+shows its count and prioritizes the hostile marker. The sidebar groups hostile monsters
+by type and lists hostile NPCs individually. Each row shows the nearest member's sprite,
+range in map squares, and bearing. Unused rows go to the message log.
 
 A character preview bypasses local
 light sources. A [map editor preview](../../utilities/map-editor/frontend/src/renderer.ts)
