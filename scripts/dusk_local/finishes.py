@@ -59,18 +59,35 @@ def recolor(source, colors):
     return image
 
 
-def material_wall(image, finish, palette):
-    frame = recolor(image, palette)
-    if finish not in {"concrete", "metal", "scrap"}:
-        return frame
+class WallGeometry:
+    """A connected frame with shared construction, outline, and material roles."""
 
-    pen = ImageDraw.Draw(frame)
-    # Details stay within the surface so silhouettes and seams can connect.
-    top = (*bytes.fromhex(palette[WALL_ROLES[0]]), 255)
-    face = (*bytes.fromhex(palette[WALL_ROLES[5]]), 255)
+    def __init__(self, template):
+        self.template = template
+        role_ids = {
+            (*bytes.fromhex(color), 255): index
+            for index, color in enumerate(WALL_ROLES, 1)
+        }
+        self.roles = Image.new("P", template.size)
+        self.roles.putdata(
+            [role_ids.get(pixel, 0) for pixel in template.get_flattened_data()]
+        )
+        self.surface_mask = self.roles.point([0, *([255] * 255)], "L")
+
+    def paint(self, palette):
+        layer = self.roles.copy()
+        layer.putpalette(b"\x00\x00\x00" + b"".join(palette))
+        return Image.composite(layer.convert("RGBA"), self.template, self.surface_mask)
+
+
+def wall_detail(frame, finish, palette):
+    """Keep aggregate, fasteners, and rust inside the common wall profile."""
+    detail = Image.new("RGBA", frame.size)
+    pen = ImageDraw.Draw(detail)
+    surfaces = {(*palette[0], 255), (*palette[5], 255)}
     for x, y in ((9, 8), (21, 12), (14, 23), (23, 25), (5, 10), (28, 10)):
         color = frame.getpixel((x, y))
-        if color not in (top, face):
+        if color not in surfaces:
             continue
         if finish == "concrete":
             pen.point((x, y), "#5d676b")
@@ -81,6 +98,16 @@ def material_wall(image, finish, palette):
             pen.line((x, y, x + 1, y), "#b5785a")
             if frame.getpixel((x, y + 1)) == color:
                 pen.point((x, y + 1), "#584137")
+    return detail
+
+
+def material_wall(geometry, finish, colors):
+    palette = [bytes.fromhex(color) for color in colors.split()]
+    if len(palette) != len(WALL_ROLES):
+        raise ValueError(f"Incomplete wall palette for {finish}")
+    frame = geometry.paint(palette)
+    if finish in {"concrete", "metal", "scrap"}:
+        frame.alpha_composite(wall_detail(frame, finish, palette))
     return frame
 
 
@@ -202,36 +229,32 @@ def apply(source):
 
     def wall_frames(entry):
         return {
-            stem: load(stem)
+            stem: WallGeometry(load(stem))
             for stem in sorted(set(references(entry)))
             if stem.startswith("dusk_t_wall_w_")
         }
 
     painted = wall_frames(entries["t_wall_w"][1])
     for key, (finish, palette) in WALLS.items():
-        colors = dict(zip(WALL_ROLES, palette.split(), strict=True))
         split(
             key,
             finish,
             {
-                stem: material_wall(image, finish, colors)
-                for stem, image in painted.items()
+                stem: material_wall(geometry, finish, palette)
+                for stem, geometry in painted.items()
             },
         )
 
     # Scrap and junk panels reuse one shape. Warm rust specks distinguish them
     # from the fabricated steel walls.
-    scrap = dict(
-        zip(
-            WALL_ROLES,
-            ["626c67", "9fa49a", "313f44", "4d5757", "747f71", "465054", "687175"],
-            strict=True,
-        )
-    )
+    scrap = "626c67 9fa49a 313f44 4d5757 747f71 465054 687175"
     split(
         ("t_scrap_wall", "t_junk_wall"),
         "scrap",
-        {stem: material_wall(image, "scrap", scrap) for stem, image in painted.items()},
+        {
+            stem: material_wall(geometry, "scrap", scrap)
+            for stem, geometry in painted.items()
+        },
     )
 
     for stem in references(entries["t_linoleum_white"][1]):

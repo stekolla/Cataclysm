@@ -242,6 +242,64 @@ visible differences matter and `QUESTIONS` for decisions needing player judgment
 These checks cannot tell whether a drawing reads correctly or faces the right aisle.
 Preserve shared packaging and concealed states.
 
+### Compose appliance states and wall finishes
+
+The Phase 3–4 registration audit covered 503 furniture IDs and 757 terrain IDs.
+Furniture has 103 four-view, 17 connected and 377 static registrations, including
+reused art. The six exempt IDs cover invisible or regional placeholders. The
+terrain inventory includes 99 connected registrations. Use the manual review
+queue to find cases where those registrations leave a visible decision open.
+
+- **Appliances.** The glass refrigerator and freezer share cabinet geometry.
+  The front and the side or rear views have their own placements for glass,
+  hardware and power indicators. Keep each real power state and the approved
+  south, west, north and east order. Compose the parts during generation and
+  keep static art for fixtures with a single useful appearance. Leave loot in
+  the existing item draw and retain its visibility rules. See the
+  [appliance component guide](../../scripts/dusk_local/appliance-components.md).
+- **Connected walls.** Keep the connection mask independent of the finish.
+  [Wall finishes](../../scripts/dusk_local/finishes.py) apply exact colors to
+  shared material roles, then add existing concrete, metal or rust details.
+  The renderer still chooses the wall's shape from the game connection group.
+  Check a run with mixed paints and a window, a turn and the end of the run.
+  Keep connected art for walls, fences, benches and other runs whose outline
+  follows their neighbors.
+- **Damage.** The [timber drawings](../../scripts/dusk_local/structures/drawing.mjs)
+  reuse the existing wood and log connection shapes for chipped and broken
+  walls. Each shape puts its construction over the dirt underlay. The
+  foreground clips the existing damage marks to that silhouette. A weighted
+  choice moves the marks a few pixels without moving the join. The original
+  horizontal log damage remains one of the choices. Wattle keeps its existing
+  damage art.
+
+Reuse an existing weighted variant only within the same connection shape and
+visible state. A horizontal mirror can vary symmetric surface detail while
+keeping the same edges. Compare the join pixels and leave directional controls,
+labels, hinges and lighting in their authored positions. For a long run, start
+with a sparse variant such as the existing guardrail reflector.
+
+### Place visible items on furniture
+
+Define a shared profile in [item surfaces](../../scripts/dusk_local/item_surfaces.py)
+for furniture with the same usable space. The 32 initial IDs cover counters,
+tables, desks, benches, chairs, shelves, glazed cases, glass appliances and open
+safes. For each south, west, north and east view, give the center coordinates,
+full sprite size, item capacity and bottom clipping line in 32-pixel coordinates.
+An empty view retains the standard item overlay. Set the maximum volume in mL
+to preserve a recognizable overlay for large objects.
+
+The renderer uses the facing chosen for the furniture. It checks field and
+container visibility before selecting the top visible items. Items share a
+surface without adding height to each other. The front lip clips the sprites.
+Only one item fits at 24 pixels, up to two at 32 and up to three at 48 or more.
+Smaller views retain the ordinary overlay. Additional visible items keep the stack
+cue. These positions are illustrative and create no inventory slots. Remembered
+furniture never supplies an item placement.
+
+Check the same setup at two zoom levels. Include an empty surface, a single
+item, an overflowing stack and a large tool on a seat. Test open and sealed
+storage, a rear view with no usable area, and a shelf behind an occluder.
+
 ### Check the room as well as the sprite
 
 - Keep wall connections intact when changing a finish. Check corners, ends and

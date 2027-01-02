@@ -562,17 +562,46 @@ for(const [suffix,c,hi,profile] of [
     ["flower_marloss",rust,red,"flower"],["fungal_clump",sage,lichen,"clump"],
     ["fungal_mass",plum,glow,"mass"],["glowingbulb",teal,blue,"flower"],
 ])prop(suffix,()=>bloom(c,hi,profile));
-for(const [suffix,power,freeze] of [["glass_fridge_off",false,false],["glass_fridge_on",true,false],["glass_freezer_off",false,true],["glass_freezer_on",true,true]]) prop(suffix,()=>{
-    panel(5,4,22,25,steel2,steel,iron);
-    panel(8,7,16,17,power?iron:deep,power?cold:steel,slate);
-    for(let x of [10,14,18]) {
-        trail(power?teal:slate,x,10,x+4,8);
+function cabinetLayer(draw) {
+    const previous = grid;
+    grid = blank(32, 32);
+    draw();
+    const layer = grid;
+    grid = previous;
+    return layer;
+}
+function overlayCabinet(layer) {
+    for (let y = 0; y < layer.length; y++) {
+        for (let x = 0; x < layer[y].length; x++) {
+            grid[y][x] = blend(grid[y][x], layer[y][x]);
+        }
     }
-    for(let y of [12,17,22])dash(9,y,13,power?slate:iron);
-    r(21,12,2,8,power?blue:steel);
-    dash(8,26,13,iron);pip(20,25,power?(freeze?blue:moss):ash);
-    if(freeze)trail(power?blue:steel,10,24,12,22,14,24,16,22,18,24);
+}
+const glassHousing = cabinetLayer(() => {
+    panel(5, 4, 22, 25, steel2, steel, iron);
+    dash(8, 26, 13, iron);
 });
+const glassParts = [false, true].map((power) => ({
+    chamber: cabinetLayer(() => {
+        panel(8, 7, 16, 17, power ? iron : deep, power ? cold : steel, slate);
+        for (const y of [12, 17, 22]) dash(9, y, 13, power ? slate : iron);
+    }),
+    pane: cabinetLayer(() => {
+        for (const x of [10, 14, 18]) trail(power ? teal : slate, x, 10, x + 4, 8);
+    }),
+    handle: cabinetLayer(() => r(21, 12, 2, 8, power ? blue : steel)),
+    frost: cabinetLayer(() => trail(power ? blue : steel, 10, 24, 12, 22, 14, 24, 16, 22, 18, 24)),
+}));
+for (const [name, freeze] of [["glass_fridge", false], ["glass_freezer", true]]) {
+    for (const power of [false, true]) {
+        prop(name + (power ? "_on" : "_off"), () => {
+            const { chamber, pane, handle, frost } = glassParts[Number(power)];
+            for (const layer of [glassHousing, chamber, pane, handle]) overlayCabinet(layer);
+            pip(20, 25, power ? (freeze ? blue : moss) : ash);
+            if (freeze) overlayCabinet(frost);
+        });
+    }
+}
 for(const [suffix,kind] of [["grave_head",0],["grave_monument",1],["grave_stone",2],["grave_stone_old",3],["slab",4]]) prop(suffix,()=>{
     const wide=kind===1?6:kind===4?13:10;
     const top=kind===1?4:kind===4?14:kind===0?11:7;

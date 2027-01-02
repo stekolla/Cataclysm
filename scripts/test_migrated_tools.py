@@ -279,6 +279,25 @@ class MigratedToolsTests(unittest.TestCase):
                 rules.MATERIALS["b"] = dict(common, order=1, terrain=("t_two",)) | invalid
                 rules.resolve()
 
+    def test_furniture_surface_views(self):
+        """Keep absent faces distinct from inherited or duplicate surfaces."""
+        rules = load_script(SCRIPTS / "dusk_local/item_surfaces.py")
+        front = (16, 14, 18, 2, 22)
+        views = (front, (), (), ())
+        profile = (("f_fixture", "f_fixture_on"), 1000, views)
+        rules.PROFILES = [profile]
+        self.assertEqual(rules.resolve()[0]["views"], views)
+        for invalid in (
+            [profile, profile],
+            [(("f_fixture",), 1000, views[:3])],
+            [(("f_fixture",), 1000, ((1, 14, 20, 2, 24), (), (), ()))],
+            [(("f_fixture",), 1000, ((16, 14, 20, 4, 24), (), (), ()))],
+            [(("f_fixture",), 1000, ((16, 14, 20, 2, 12), (), (), ()))],
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                rules.PROFILES = invalid
+                rules.resolve()
+
     def test_tileset_pixels(self):
         """Round-trip transparent and opaque sprites and their tint masks."""
         with TemporaryDirectory() as temp:

@@ -617,6 +617,47 @@ function slope(c, W, H, u) {
         }
     }
 }
+function logDamage(c, broken) {
+    const r = (x, y, width, height, color) => {
+        c.fillStyle = color;
+        c.fillRect(x, y, width, height);
+    };
+    for (let i = 0; i < 20; i++) {
+        let a = 13 + Math.round(Math.sin(i * 0.72) * 2) + Math.floor(i / 6),
+            b = i + 5;
+        let w = broken ? [6, 10, 7, 5, 3][i >> 2] : 1;
+        r(a - w, b, w + 2, 1, "#301f26");
+        r(a - w - 1, b, 1, 1, "#d09153");
+        if (broken) {
+            r(a - w + 1, b, w, 1, "#181820");
+            r(a + 2, b, 2, 1, "#a16a45");
+        }
+    }
+    for (let k of [0, 1, 2, 3, 4, 5]) {
+        r(15 + k, 11 - k, 2, 1, "#352327");
+        r(15 + k, 12 - k, 1, 1, "#cf9356");
+    }
+    if (broken) {
+        for (let [a, b, w] of [
+            [4, 9, 7],
+            [15, 16, 10],
+            [6, 20, 6],
+            [13, 24, 10],
+            [3, 26, 6],
+            [20, 27, 5],
+        ]) {
+            r(a, b, w, 2, "#37262b");
+            r(a, b, w - 2, 1, "#bc7947");
+        }
+    }
+}
+
+function damagedLogWall(c, broken) {
+    // These damage states use the established horizontal log wall silhouette.
+    timber(c, true, 6);
+    logDamage(c, broken);
+}
+
 function wall(c, n, m) {
     function r(a, b, w, h, k) {
         c.fillStyle = k;
@@ -626,38 +667,7 @@ function wall(c, n, m) {
         rim = "#91adb3",
         steel = "#425663",
         pale = "#c2dad5";
-    if (n === 10 || n === 12) {
-        timber(c, true, 6);
-        let full = n === 12;
-        for (let i = 0; i < 20; i++) {
-            let a = 13 + Math.round(Math.sin(i * 0.72) * 2) + Math.floor(i / 6),
-                b = i + 5;
-            let w = full ? [6, 10, 7, 5, 3][i >> 2] : 1;
-            r(a - w, b, w + 2, 1, "#301f26");
-            r(a - w - 1, b, 1, 1, "#d09153");
-            if (full) {
-                r(a - w + 1, b, w, 1, "#181820");
-                r(a + 2, b, 2, 1, "#a16a45");
-            }
-        }
-        for (let k of [0, 1, 2, 3, 4, 5]) {
-            r(15 + k, 11 - k, 2, 1, "#352327");
-            r(15 + k, 12 - k, 1, 1, "#cf9356");
-        }
-        if (full) {
-            for (let [a, b, w] of [
-                [4, 9, 7],
-                [15, 16, 10],
-                [6, 20, 6],
-                [13, 24, 10],
-                [3, 26, 6],
-                [20, 27, 5],
-            ]) {
-                r(a, b, w, 2, "#37262b");
-                r(a, b, w - 2, 1, "#bc7947");
-            }
-        }
-    } else if (n === 4 || n === 6) {
+    if (n === 4 || n === 6) {
         c.drawImage(
             (n === 4 ? "town_t_strconc_wall_" : "town_t_rock_wall_") +
                 String(m).padStart(2, "0"),
@@ -982,7 +992,10 @@ function capture() {
     };
 }
 
-const draw = { fixture, fence, opening, stairs, relief, wall, timber, ladder };
+const draw = {
+    fixture, fence, opening, stairs, relief, wall, timber, ladder, damagedLogWall,
+    logDamage,
+};
 const jobs = JSON.parse(
     await new Promise((resolve, reject) => {
         let input = "";

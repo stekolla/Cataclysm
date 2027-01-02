@@ -63,6 +63,7 @@
 #    include "rect_range.h"
 #    include "scent_map.h"
 #    include "sdl/ground_surface.h"
+#    include "sdl/item_surface.h"
 #    include "sdl_utils.h"
 #    include "sdl_wrappers.h"
 #    include "sdltiles.h"
@@ -80,6 +81,7 @@
 #    include "ui/grid_overlay.h"
 #    include "ui/text_grid.h"
 #    include "ui/zone_editor.h"
+#    include "units_volume.h"
 #    include "utils/memory_stream.h"
 #    include "vehicle/veh_type.h"
 #    include "vehicle/vehicle.h"
@@ -500,6 +502,7 @@ struct tile_render_info {
     lit_level ll;
     bool invisible[5];
     bool legacy_marker = false;
+    const item_surface_view* surface = nullptr;
     tile_render_info(
         const tripoint_bub_ms& pos, const int height_3d, const lit_level ll,
         const bool (&invisible)[5])
@@ -2476,6 +2479,9 @@ void tileset_loader::load_internal(
     const auto drop_pending_images = on_out_of_scope([&image_paths]() {
         for (const auto& path : image_paths) { pending_images().erase(path); }
     });
+    if (config.has_array("furniture_surfaces")) {
+        ts.surfaces = std::make_shared<item_surfaces>(config.get_array("furniture_surfaces"));
+    }
     if (config.has_array("ground_materials")) {
         ts.ground = std::make_shared<ground_materials>(config.get_array("ground_materials"));
     }
@@ -3818,16 +3824,6 @@ void cata_tiles::draw(
         }
     }
 
-    struct zlevel_layer {
-        bool hide_unseen;
-        decltype(&cata_tiles::draw_furniture) function;
-    };
-    const auto base_drawing_layers =
-        std::array{&cata_tiles::draw_furniture, &cata_tiles::draw_graffiti, &cata_tiles::draw_trap};
-    const auto zlevel_drawing_layers = std::array{
-        zlevel_layer{true, &cata_tiles::draw_field_or_item},
-        zlevel_layer{false, &cata_tiles::draw_vpart},
-        zlevel_layer{true, &cata_tiles::draw_critter_at}};
     const auto draw_zone_overlay_for = [&](const tile_render_info& p) {
         if (p.pos.z() != center.z()) { return; }
         const auto screen_tl = player_to_screen(p.pos.xy());
@@ -3887,35 +3883,36 @@ void cata_tiles::draw(
                     }
                     for (tile_render_info& p : row_points) {
                         if (p.pos.z() == z && !p.legacy_marker) {
-                            for (const auto f : base_drawing_layers) {
-                                (this->*f)(p.pos, p.ll, p.height_3d, p.invisible,
-                                           center.z() - p.pos.z());
-                            }
+                            const int drop = center.z() - z;
+                            draw_furniture(p, drop);
+                            draw_graffiti(p.pos, p.ll, p.height_3d, p.invisible, drop);
+                            draw_trap(p.pos, p.ll, p.height_3d, p.invisible, drop);
                         }
                     }
                     const auto& ch = here.access_cache(z);
                     for (tile_render_info& p : row_points) {
                         if (p.pos.z() > z) { continue; }
-                        for (const zlevel_layer& f : zlevel_drawing_layers) {
-                            if (p.legacy_marker && z == p.pos.z()
-                                && f.function != &cata_tiles::draw_critter_at) {
-                                continue;
+                        const bool upper = here.inbounds(p.pos) && z != p.pos.z();
+                        const auto pos = upper ? tripoint_bub_ms(p.pos.xy(), z) : p.pos;
+                        const auto light =
+                            !upper ? p.ll
+                            : ch.inbounds({pos.x(), pos.y()})
+                                ? ch.visibility_cache[ch.idx(pos.x(), pos.y())]
+                                : lit_level::BLANK;
+                        const bool clear[5] = {};
+                        const auto& hidden = upper ? clear : p.invisible;
+                        const int drop = center.z() - pos.z();
+                        const bool visible_layer = !upper || light != lit_level::BLANK;
+                        if (!p.legacy_marker || z != p.pos.z()) {
+                            if (visible_layer) {
+                                draw_field_or_item(
+                                    pos, light, p.height_3d, hidden, drop,
+                                    upper ? nullptr : p.surface);
                             }
-                            if (here.inbounds(p.pos) && z != p.pos.z()) {
-                                const auto z_ll =
-                                    ch.inbounds({p.pos.x(), p.pos.y()})
-                                        ? ch.visibility_cache[ch.idx(p.pos.x(), p.pos.y())]
-                                        : lit_level::BLANK;
-                                if (!f.hide_unseen || z_ll != lit_level::BLANK) {
-                                    const bool(invis)[5] = {false, false, false, false, false};
-                                    (this->*(f.function))(
-                                        {p.pos.xy(), z}, z_ll, p.height_3d, invis, center.z() - z);
-                                }
-                            } else {
-                                (this->*(f.function))(
-                                    {p.pos.xy(), z}, p.ll, p.height_3d, p.invisible,
-                                    center.z() - z);
-                            }
+                            draw_vpart(pos, light, p.height_3d, hidden, drop);
+                        }
+                        if (visible_layer) {
+                            draw_critter_at(pos, light, p.height_3d, hidden, drop);
                         }
                     }
                     row_begin = row_end;
@@ -4617,8 +4614,12 @@ bool cata_tiles::draw_from_id_string(
         if (std::find(begin(display_subtiles), end, multitile_keys[tile.subtile]) != end) {
             // append subtile name to tile and re-find display_tile
             const tile_search_params multi_tile =
-                {found_id + "_" + multitile_keys[tile.subtile], tile.category, tile.subcategory, -1,
-                 tile.rota};
+                {found_id + "_" + multitile_keys[tile.subtile],
+                 tile.category,
+                 tile.subcategory,
+                 -1,
+                 tile.rota,
+                 tile.item_rect};
             return draw_from_id_string(
                 multi_tile, pos, bg_tint, fg_tint, ll, apply_visual_effects, overlay_count,
                 as_independent_entity, height_3d);
@@ -4804,7 +4805,7 @@ bool cata_tiles::draw_from_id_string(
     // draw it!
     draw_tile_at(
         display_tile, screen_pos, loc_rand, true_rota, bg_tint, fg_tint, ll, apply_visual_effects,
-        height_3d, base_overlay_alpha * overlay_count, retract, light_tint);
+        height_3d, base_overlay_alpha * overlay_count, retract, light_tint, tile.item_rect);
 
     return true;
 }
@@ -4835,7 +4836,8 @@ void cata_tiles::draw_om_tile_recursively(
 bool cata_tiles::draw_sprite_at(
     const tile_type& tile, point_bub_ms p, unsigned int loc_rand, bool is_fg, int rota,
     const tint_config& tint, lit_level ll, bool apply_visual_effects, int overlay_count,
-    int* height_3d, int retract, size_t warp_hash, const render_light_tint& light_tint) {
+    int* height_3d, int retract, size_t warp_hash, const render_light_tint& light_tint,
+    const SDL_Rect* item_rect) {
 
 
     const auto& sv_list_sprite = is_fg ? tile.sprite.fg : tile.sprite.bg;
@@ -4955,6 +4957,8 @@ bool cata_tiles::draw_sprite_at(
         + warp_offset_screen_y;
     destination.w = width * tile_width * tile.pixelscale / tileset_ptr->get_tile_width();
     destination.h = height * tile_height * tile.pixelscale / tileset_ptr->get_tile_height();
+
+    if (item_rect) { destination = *item_rect; }
 
     const auto should_apply_light_tint =
         light_tint.has_value()
@@ -5097,12 +5101,13 @@ bool cata_tiles::draw_sprite_at(
 bool cata_tiles::draw_tile_at(
     const tile_type& tile, point_bub_ms p, unsigned int loc_rand, int rota,
     const tint_config& bg_tint, const tint_config& fg_tint, lit_level ll, bool apply_visual_effects,
-    int& height_3d, int overlay_count, int retract, const render_light_tint& light_tint) {
+    int& height_3d, int overlay_count, int retract, const render_light_tint& light_tint,
+    const SDL_Rect* item_rect) {
     ZoneScoped;
     draw_sprite_at(tile, p, loc_rand, /*fg:*/ false, rota, bg_tint, ll, apply_visual_effects,
-                   overlay_count, nullptr, retract, TILESET_NO_WARP, light_tint);
+                   overlay_count, nullptr, retract, TILESET_NO_WARP, light_tint, item_rect);
     draw_sprite_at(tile, p, loc_rand, /*fg:*/ true, rota, fg_tint, ll, apply_visual_effects,
-                   overlay_count, &height_3d, retract, TILESET_NO_WARP, light_tint);
+                   overlay_count, &height_3d, retract, TILESET_NO_WARP, light_tint, item_rect);
     return true;
 }
 
@@ -5511,9 +5516,12 @@ bool cata_tiles::draw_terrain(
     return false;
 }
 
-bool cata_tiles::draw_furniture(
-    const tripoint_bub_ms& p, const lit_level ll, int& height_3d, const bool (&invisible)[5],
-    int z_drop) {
+auto cata_tiles::draw_furniture(tile_render_info& cell, int z_drop) -> bool {
+    const auto& p = cell.pos;
+    const auto ll = cell.ll;
+    auto& height_3d = cell.height_3d;
+    const auto& invisible = cell.invisible;
+    cell.surface = nullptr;
     ZoneScoped;
     const auto override = furniture_override.find(p);
     const bool overridden = override != furniture_override.end();
@@ -5528,8 +5536,8 @@ bool cata_tiles::draw_furniture(
     }
 
     const map& here = get_map();
-    const furn_id& f = here.furn(p);
-    const auto [bgCol, fgCol] = get_furniture_color(f.obj(), here, p);
+    const auto f = invisible[0] ? f_null : here.furn(p);
+    const auto [bgCol, fgCol] = f ? get_furniture_color(f.obj(), here, p) : color_tint_pair{};
 
     // first memorize the actual furniture
     if (f && !invisible[0]) {
@@ -5544,7 +5552,17 @@ bool cata_tiles::draw_furniture(
         // draw the actual furniture if there's no override
         if (!neighborhood_overridden) {
             const tile_search_params tile{fname, C_FURNITURE, empty_string, subtile, rotation};
-            return draw_from_id_string(tile, p, bgCol, fgCol, ll, true, z_drop, false, height_3d);
+            const bool drawn =
+                draw_from_id_string(tile, p, bgCol, fgCol, ll, true, z_drop, false, height_3d);
+            // Carry the selected facing to the item pass. Preview, hidden and
+            // remembered furniture never supply live placement information.
+            if (drawn && !tile_iso && tileset_ptr->surfaces && rotation >= 0 && rotation < 4) {
+                const auto& profiles = tileset_ptr->surfaces->profiles;
+                if (const auto it = profiles.find(fname); it != profiles.end()) {
+                    cell.surface = &it->second[rotation];
+                }
+            }
+            return drawn;
         }
     }
     if (invisible[0] ? overridden : neighborhood_overridden) {
@@ -5685,9 +5703,81 @@ bool cata_tiles::draw_graffiti(
     return draw_from_id_string(tile, p, bgCol, fgCol, lit, false, z_drop, false, height_3d);
 }
 
+namespace {
+// Collect only the visible top items and one extra entry for the overflow cue.
+struct surface_stack {
+    std::array<const item*, 4> items{};
+    int count = 0;
+
+    explicit surface_stack(const map_stack& stack) {
+        for (auto it = stack.rbegin(); it != stack.rend(); ++it) {
+            const auto* candidate = *it;
+            if (candidate->has_flag(flag_HIDDEN)) { continue; }
+            items[count++] = candidate;
+            if (count == int(items.size())) { break; }
+        }
+    }
+};
+
+struct surface_draw {
+    const item_surface_view& profile;
+    SDL_Renderer* renderer;
+    SDL_Rect cell;
+
+    auto fit(const surface_stack& stack) const -> int {
+        const auto pixels = std::min(cell.w, cell.h);
+        if (pixels < 24) { return 0; }
+        const auto capacity = std::min(
+            {profile.capacity, stack.count,
+             pixels < 32 ? 1
+             : pixels < 48
+                 ? 2
+                 : 3});
+        int shown = 0;
+        while (shown < capacity) {
+            const auto& obj = *stack.items[shown];
+            if (obj.is_corpse()) { break; }
+            const auto volume = units::to_milliliter(obj.volume());
+            if (volume > profile.max_ml) { break; }
+            // Larger objects occupy the whole visible surface.
+            if (volume > 1500) { return std::max(1, shown); }
+            ++shown;
+        }
+        return shown;
+    }
+
+    auto render(const surface_stack& stack, const auto& draw) const -> int {
+        const int count = fit(stack);
+        if (!count) { return 0; }
+        SDL_Rect clip = cell;
+        clip.h = cell.h * profile.lip / 32;
+        if (SDL_RenderClipEnabled(renderer)) {
+            SDL_Rect parent{};
+            if (!SDL_GetRenderClipRect(renderer, &parent)
+                || !SDL_GetRectIntersection(&parent, &clip, &clip)) {
+                return 0;
+            }
+        }
+        const auto state = sdl_save_render_state<sdl_render_state_flags::clip_rect>(renderer);
+        if (!SDL_SetRenderClipRect(renderer, &clip)) { return 0; }
+        const auto restore = on_out_of_scope([&] { sdl_restore_render_state(renderer, state); });
+        // Draw the uppermost item last, without accumulating furniture height.
+        int shown = 0;
+        for (int index = count - 1; index >= 0; --index) {
+            const auto box = profile.place(index, count);
+            const SDL_Rect
+                dest{cell.x + box.left * cell.w / 32, cell.y + box.top * cell.h / 32,
+                     box.extent * cell.w / 32, box.extent * cell.h / 32};
+            if (draw(*stack.items[index], dest)) { ++shown; }
+        }
+        return shown;
+    }
+};
+} // namespace
+
 bool cata_tiles::draw_field_or_item(
     const tripoint_bub_ms& p, const lit_level ll, int& height_3d, const bool (&invisible)[5],
-    int z_drop) {
+    int z_drop, const item_surface_view* surface) {
     ZoneScoped;
     if (z_drop > OVERMAP_HEIGHT + OVERMAP_DEPTH) { return false; }
     const auto fld_override = field_override.find(p);
@@ -5784,12 +5874,36 @@ bool cata_tiles::draw_field_or_item(
                 it_type = nullptr;
                 hilite = false;
             } else {
-                const maptile& tile = here.maptile_at(p);
-                const item& itm = tile.get_uppermost_item();
+                const auto& tile = here.maptile_at(p);
+                const item* top = &tile.get_uppermost_item();
+                hilite = tile.get_item_count() > 1;
+                if (surface) {
+                    const surface_stack stack(here.i_at(p));
+                    if (!stack.count) { return ret_draw_field; }
+                    top = stack.items.front();
+                    hilite = stack.count > 1;
+                    const auto origin = player_to_screen(p.xy());
+                    const surface_draw view{
+                        .profile = *surface,
+                        .renderer = renderer.get(),
+                        .cell = {origin.x, origin.y, tile_width, tile_height}};
+                    const int shown =
+                        view.render(stack, [&](const item& obj, const SDL_Rect& dest) {
+                            const auto category = obj.type->get_item_type_string();
+                            const auto [bg, fg] = get_item_color(obj, here, p);
+                            const tile_search_params
+                                part{obj.typeId().str(), C_ITEM, category, 0, 0, &dest};
+                            return draw_from_id_string(part, p, bg, fg, ll, true, z_drop, false);
+                        });
+                    if (shown) {
+                        if (shown < stack.count) { draw_item_highlight(p); }
+                        return ret_draw_field;
+                    }
+                }
+                const auto& itm = *top;
                 const mtype* const mon = itm.get_mtype();
                 it_id = itm.typeId();
                 mon_id = mon ? mon->id : mtype_id::NULL_ID();
-                hilite = tile.get_item_count() > 1;
                 it_type = itm.type;
 
                 std::tie(bgCol, fgCol) = get_item_color(itm, here, p);

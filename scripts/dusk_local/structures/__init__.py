@@ -7,6 +7,7 @@ from pathlib import Path
 
 from connections import SUBTILES
 from cata_json import read_json, write_json
+from layers import references
 from PIL import Image, ImageColor
 
 DRAWING = Path(__file__).with_name("drawing.mjs")
@@ -91,6 +92,117 @@ def masks(entry, prefix):
         if "bg" in entry:
             tile["bg"] = entry["bg"]
         entry["additional_tiles"].append(tile)
+
+
+def register_timber_damage(source, images, entries, changed, overlays):
+    folder = source / "pngs_wall_damage_32x32"
+    folder.mkdir()
+    info = source / "tile_info.json"
+    write_json(info, [*read_json(info), {"wall_damage.png": {"sprites_across": 16}}])
+    saved = {}
+
+    def save(stem, image):
+        pixels = image.tobytes()
+        if pixels not in saved:
+            image.save(folder / f"{stem}.png")
+            saved[pixels] = stem
+        return saved[pixels]
+
+    def load(stem):
+        with Image.open(images[stem]) as image:
+            return image.convert("RGBA")
+
+    # Keep the original dirt beneath damaged walls. The same construction on
+    # that underlay serves both damage states and every placement of the marks.
+    ground = load("land_dirt_0")
+    positions = (0, -2, 2)
+    records = []
+    for material in ("log", "wood"):
+        shapes = [load(f"town_t_wall_{material}_{mask:02}") for mask in range(16)]
+        backgrounds = [
+            save(
+                f"damage_{material}_base_{mask:02}",
+                Image.alpha_composite(ground, shape),
+            )
+            for mask, shape in enumerate(shapes)
+        ]
+        silhouettes = [shape.getchannel("A") for shape in shapes]
+        for state, damage in overlays.items():
+            foregrounds = []
+            empty = Image.new("RGBA", damage.size)
+            marks = []
+            for x in positions:
+                shifted = empty.copy()
+                shifted.paste(damage, (x, 0))
+                marks.append(shifted)
+            for mask, silhouette in enumerate(silhouettes):
+                foregrounds.append(
+                    [
+                        save(
+                            f"damage_{material}_{state}_{mask:02}_{index}",
+                            Image.composite(mark, empty, silhouette),
+                        )
+                        for index, mark in enumerate(marks)
+                    ]
+                )
+
+            def select(frames, masks):
+                result = [frames[mask] for mask in masks]
+                return result[0] if len(result) == 1 else result
+
+            children = []
+            for state_id, connections in SUBTILES.items():
+                children.append(
+                    {
+                        "id": state_id,
+                        "bg": select(backgrounds, connections),
+                        "fg": [
+                            {
+                                "weight": weight,
+                                "sprite": select(
+                                    [frames[index] for frames in foregrounds],
+                                    connections,
+                                ),
+                            }
+                            for index, weight in enumerate((4, 1, 1))
+                        ],
+                    }
+                )
+            records.append(
+                {
+                    "id": f"t_wall_{material}_{state}",
+                    "multitile": True,
+                    "rotates": False,
+                    "bg": backgrounds[0],
+                    "fg": foregrounds[0][0],
+                    "additional_tiles": children,
+                }
+            )
+
+    # Replace only the timber damage IDs. Wattle still uses its original art.
+    rebuilt = {record["id"] for record in records}
+    obsolete = set()
+    for sheet, old_records in entries.items():
+        for record in old_records[:]:
+            ids = record["id"]
+            if isinstance(ids, str):
+                ids = [ids]
+            remaining = [key for key in ids if key not in rebuilt]
+            if remaining == ids:
+                continue
+            if remaining:
+                record["id"] = remaining
+            else:
+                obsolete.update(references(record))
+                old_records.remove(record)
+            changed.add(sheet)
+    entries[folder] = records
+    changed.add(folder)
+    kept = {
+        stem for rows in entries.values() for row in rows for stem in references(row)
+    }
+    for stem in obsolete - kept:
+        images[stem].unlink()
 
 
 def apply(source):
@@ -237,24 +349,34 @@ def apply(source):
             if mask & 6:
                 add(f"{name}_{mask:02}", "wall", variant, mask)
 
-    for name, variant in (
-        ("boundaries_t_bars", 7),
-        ("boundaries_t_wall_log_chipped", 10),
-        ("boundaries_t_wall_log_broken", 12),
-    ):
-        add(name, "wall", variant, 6)
+    add("boundaries_t_bars", "wall", 7, 6)
+    add("boundaries_t_wall_log_broken", "damagedLogWall", True)
 
+    damage_states = {"chipped": False, "broken": True}
+    overlay_jobs = [("logDamage", broken) for broken in damage_states.values()]
     result = subprocess.run(
         ["node", DRAWING],
-        input=json.dumps(jobs),
+        input=json.dumps([*jobs, *overlay_jobs]),
         text=True,
         capture_output=True,
         check=True,
     )
+    commands = json.loads(result.stdout)
+    overlay_commands = commands[len(destinations) :]
     for (target, size), commands in zip(
-        destinations, json.loads(result.stdout), strict=True
+        destinations, commands[: len(destinations)], strict=True
     ):
         render(size, commands, images).save(target)
+    register_timber_damage(
+        source,
+        images,
+        entries,
+        changed,
+        {
+            state: render((32, 32), commands, images)
+            for state, commands in zip(damage_states, overlay_commands, strict=True)
+        },
+    )
     images[signal["fg"]].unlink()
     for sheet in changed:
         write_json(sheet / "entries.json", entries[sheet])

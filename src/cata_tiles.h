@@ -352,9 +352,12 @@ template <> struct std::hash<tileset_lookup_key> {
 };
 
 struct ground_materials;
+struct item_surfaces;
+struct item_surface_view;
 
 class tileset {
     std::shared_ptr<ground_materials> ground;
+    std::shared_ptr<const item_surfaces> surfaces;
     friend class cata_tiles;
 
 private:
@@ -670,6 +673,8 @@ struct tile_search_params {
     int subtile;
     // rotation: { UP = 0, LEFT = 1, DOWN = 2, RIGHT = 3 }
     int rota;
+    // Optional screen rectangle for a visible item on furniture.
+    const SDL_Rect* item_rect = nullptr;
 };
 
 class cata_tiles {
@@ -800,7 +805,7 @@ protected:
         const tile_type& tile, point_bub_ms p, unsigned int loc_rand, bool is_fg, int rota,
         const tint_config& tint, lit_level ll, bool apply_visual_effects, int overlay_count,
         int* height_3d, int retract = 0, size_t warp_hash = TILESET_NO_WARP,
-        const render_light_tint& light_tint = {});
+        const render_light_tint& light_tint = {}, const SDL_Rect* item_rect = nullptr);
 
     /**
      * @brief Calls draw_sprite_at() twice each for foreground and background.
@@ -821,7 +826,7 @@ protected:
         const tile_type& tile, point_bub_ms p, unsigned int loc_rand, int rota,
         const tint_config& bg_tint, const tint_config& fg_tint, lit_level ll,
         bool apply_visual_effects, int& height_3d, int overlay_count, int retract,
-        const render_light_tint& light_tint = {});
+        const render_light_tint& light_tint = {}, const SDL_Rect* item_rect = nullptr);
 
     /**
      * @brief Draws a colored solid color tile at position, with optional blending
@@ -902,9 +907,7 @@ protected:
     bool draw_terrain(
         const tripoint_bub_ms& p, lit_level ll, int& height_3d, const bool (&invisible)[5],
         int z_drop);
-    bool draw_furniture(
-        const tripoint_bub_ms& p, lit_level ll, int& height_3d, const bool (&invisible)[5],
-        int z_drop);
+    auto draw_furniture(tile_render_info& cell, int z_drop) -> bool;
     bool draw_graffiti(
         const tripoint_bub_ms& p, lit_level ll, int& height_3d, const bool (&invisible)[5],
         int z_drop);
@@ -913,7 +916,7 @@ protected:
         int z_drop);
     bool draw_field_or_item(
         const tripoint_bub_ms& p, lit_level ll, int& height_3d, const bool (&invisible)[5],
-        int z_drop);
+        int z_drop, const item_surface_view* surface);
     bool draw_vpart(
         const tripoint_bub_ms& p, lit_level ll, int& height_3d, const bool (&invisible)[5],
         int z_drop);

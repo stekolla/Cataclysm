@@ -23,6 +23,7 @@ import excavations
 import finishes
 import facings
 import ground_materials
+import item_surfaces
 from layers import SHEETS, append_sheets
 
 
@@ -103,6 +104,7 @@ def main():
     config_path = packed / "tile_config.json"
     config = read_json(config_path)
     config["ground_materials"] = materials
+    config["furniture_surfaces"] = item_surfaces.resolve()
     transitions.add_packed_masks(config)
     write_json(config_path, config)
     run("build-scripts/fmt.sh", "json", config_path)

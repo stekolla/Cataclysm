@@ -1,5 +1,7 @@
 """Equipment profiles and rear construction, keeping the approved working faces."""
 
+from functools import cache
+
 from PIL import ImageOps
 from materials import INK, STEEL, OAK, Material, controls, foreground, panel, rail
 
@@ -9,9 +11,8 @@ RUST = Material("#ffc48b", "#cb7751", "#934840", "#562f39")
 TEAL = "#79d2d1"
 
 
-def housing(key, side):
+def housing_body(name, side):
     image, p = foreground()
-    name = key.removesuffix("_on").removesuffix("_off")
     cold = "fridge" in name or "freezer" in name
     glass = "glass" in name
     vend = "vending" in name or "gas_console" in name
@@ -62,7 +63,7 @@ def housing(key, side):
         if vend:
             p.rectangle((x + 3, top + 6, lip - 3, top + 14), body.seam, INK)
             p.line((x + 4, top + 12, lip - 4, top + 7), body.edge, 2)
-            if key.endswith("_o"):
+            if name.endswith("_o"):
                 p.line(
                     (lip, top + 4, lip - 1, top + 9, lip + 1, top + 12, lip, top + 16),
                     INK,
@@ -110,11 +111,34 @@ def housing(key, side):
                 p.line((x + 5, y, right - 5, y), body.top)
             p.rectangle((x + 5, 23, x + 9, 26), INK, body.top)
             p.line((right - 6, 24, right - 6, 29, right - 2, 30), INK, 2)
-    if key.endswith(("_off", "_on")):
-        col = "#88df9a" if key.endswith("_on") else "#eead62"
-        p.rectangle((x + 2, top + 2, x + 6, top + 5), INK)
-        p.rectangle((x + 3, top + 3, x + 5, top + 4), col)
+    return image, (x + 2, top + 2)
+
+
+@cache
+def glass_cabinet_body(side):
+    # Both glass cabinets share the authored side profile and condenser back.
+    return housing_body("glass_fridge", side)
+
+
+def power_indicator(origin, powered):
+    image, p = foreground()
+    x, y = origin
+    color = "#88df9a" if powered else "#eead62"
+    p.rectangle((x, y, x + 4, y + 3), INK)
+    p.rectangle((x + 1, y + 1, x + 3, y + 2), color)
     return image
+
+
+def housing(key, side):
+    name = key.removesuffix("_on").removesuffix("_off")
+    if name in ("glass_fridge", "glass_freezer"):
+        body, anchor = glass_cabinet_body(side)
+        body = body.copy()
+    else:
+        body, anchor = housing_body(name, side)
+    if key != name:
+        body.alpha_composite(power_indicator(anchor, key.endswith("_on")))
+    return body
 
 
 def instrument(name, side):
