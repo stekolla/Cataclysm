@@ -190,7 +190,7 @@ const inks={
     denim:["#486a92","#8cb4ce","#28445b"], brick:["#b45a44","#ef9d68","#633443"],
     clay:["#936249","#d79663","#4b3339"], sand:["#b99268","#f0ce92","#705343"],
     forest:["#698363","#b2c680","#354c46"], steel:[slate,teal,"#203948"],
-    night:["#344354","#64808b","#192938"], smoke:["#71858b","#bbc9c2","#374c5c"],
+    night:["#344354","#819ba3","#192938"], smoke:["#71858b","#bbc9c2","#374c5c"],
     linen:["#c5d6cb",bone,"#79939a"], sea:["#47838e","#87cabc","#264756"],
     grape:["#8c5e7f","#dd97a0","#4f364f"], sun:["#d98742",gold,"#874b3a"],
     red:["#bd5041","#fb8a63","#712e3e"], pine:["#42624d","#9eb575","#283c37"],
@@ -1089,27 +1089,28 @@ for(const [id,col,kind] of [
 const metals={gold:[gold,bone,amber],silver:[silver,cold,slate],platinum:[cold,bone,teal],copper:['#d58256','#ffd18e','#864a3b']};
 function jewel(id,material,where,gem=null){
  const [m,h,s]=metals[material],p=gem||m;
- both(id,()=>{
+ const compact = ["ear","ring","pin","bracelet"].includes(where);
+ const draw = () => {
     if(where==='ear'||where==='cuff'){
-        for(let x of [9,23]){
+        for(let x of (where==="ear"?[11,21]:[9,23])){
             if(where==='cuff'){
                 line(x-1,7,x+1,21,ink,4);line(x,8,x+2,22,m,2);tile(x-1,20,8,5,s);
                 panel(x-5,7,11,10,m,h,s);tile(x-2,9,5,5,p);
             }else{
-                bead(x,8,m);r(x,9,1,5,h);
-                oval(x,17,6,7,ink);oval(x,17,5,6,m);oval(x,17,3,4,ink);oval(x,17,2,3,deep);dash(x-2,22,4,h);
-                if(gem){bead(x,17,p);dash(x,13,1,s)}
+                bead(x,11,m);r(x,12,1,4,h);
+                oval(x,17,4,5,ink);oval(x,17,3,4,m);oval(x,17,2,3,deep);dash(x-1,20,3,h);
+                if(gem)bead(x,17,p)
             }
         }
     }else if(where==='ring'||where==='bracelet'){
-        const width=where==='ring'?8:12;
-        oval(16,17,width,8,ink);oval(16,17,width-1,7,m);
-        oval(16,18,width-3,5,ink);oval(16,18,width-4,4,deep);
-        dash(13,11,7,h);dash(13,24,7,s);
-        if(gem){poly(ink,9,9,12,5,20,5,23,9,16,16);poly(p,10,9,13,6,19,6,22,9,16,15);dash(12,8,8,h);dash(14,7,3,bone)}
+        const width=where==='ring'?5:9;
+        oval(16,16,width,6,ink);oval(16,16,width-1,5,m);
+        oval(16,16,width-2,3,ink);oval(16,16,width-3,2,deep);
+        dash(14,11,5,h);dash(14,21,5,s);
+        if(gem){tile(13,8,7,6,p);dash(14,9,3,bone)}
     }else if(where==='pin'){
-        line(7,23,22,6,ink,4);line(8,24,23,7,m,2);line(10,26,25,9,h);
-        oval(22,10,6,5,ink);oval(22,10,5,4,p);dash(20,8,4,h);dash(22,11,4,s);
+        line(11,21,20,12,ink,3);line(11,21,20,12,m);line(12,22,21,13,h);
+        oval(20,12,4,4,ink);oval(20,12,3,3,p);dash(18,11,3,h);dash(19,14,3,s);
     }else if(where==='grill'){
         poly(ink,4,9,15,13,28,9,28,20,16,25,4,20);
         for(let j=0;j<6;j++){let x=j*4+4,y=10+Math.min(j,5-j)*2;panel(x,y,5,10,m,h,s);dash(x+1,y+4,3,p)}
@@ -1123,7 +1124,10 @@ function jewel(id,material,where,gem=null){
         if(pendant){oval(16,22,6,6,ink);oval(16,22,5,5,m);oval(16,22,4,4,s);oval(16,22,3,3,p);dash(14,20,4,h)}
         if(where==='medal'){line(6,5,13,16,ink,5);line(7,6,14,17,red,3);line(22,5,15,16,ink,5);line(23,6,16,17,slate,3)}
     }
- },()=>{
+ };
+ if(compact) add(id,()=>{oval(16,22,where==="ring"?5:8,1,"#08192272");draw()});
+ else ground(id,draw);
+ worn(id,()=>{
     if(where==='ear'){r(14,6,1,3,m);dash(14,8,2,p);dash(14,6,1,h)}
     else if(where==='cuff'){dash(9,16,3,s);dash(10,16,1,p);dash(21,15,1,p)}
     else if(where==='ring'){dash(11,17,2,s);dash(11,17,1,p)}

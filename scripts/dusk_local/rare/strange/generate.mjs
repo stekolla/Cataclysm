@@ -88,6 +88,11 @@ function create(id,colors,paint,{standing=false,foot=0,footY=29,swap={}}={}){
     if(foot)shadow(foot,footY);
     const ids=[id].flat().map(n=>n.startsWith('corpse_mon_')||n.startsWith('debug_mon')?n:'mon_'+n);
     const name='strange_'+ids[0].replace(/^mon_/,'');
+    // Sprite profiles are drawn facing west. The north-up renderer expects
+    // an east-facing base frame and mirrors it when the creature turns west.
+    if (ids[0].startsWith('mon_')) {
+        grid.forEach(row => row.reverse());
+    }
     const entry={id:ids.length===1?ids[0]:ids,fg:name,rotates:false};
     if(standing)entry.bg='dusk_shadow';
     entries.push(entry);

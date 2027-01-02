@@ -106,9 +106,7 @@
         });
     }
     function entrance(x, y) {
-        tile(x - 5, y - 1, 10, 4, ink);
-        dash(x - 4, y, 8, gold);
-        dash(x - 4, y + 1, 8, gold);
+        frontThreshold(x - 4, y, 8, 2);
     }
     function glass(x, y, w, h) {
         tile(x, y, w, h, "#397089");
@@ -621,6 +619,101 @@
         },
         { retain: true },
     );
+
+    // Research and medical sites use the public approach and exterior silhouette.
+    // Their signs and rooftop details stay readable independently of the room layout.
+    groundSite("overmap_special/biotechnology_research_campus", () => {
+        r(16, 44, 6, 20, walk);
+        r(20, 49, 49, 6, walk);
+        stalls(65, 49, 25, 14);
+        hall(5, 5, 86, 44, "steel", "");
+        structure(5, 5, 86, 44);
+        for (const x of [8, 37, 66]) {
+            glass(x, 10, 22, 12);
+            for (const a of [x, x + 12]) panel(a, 29, 9, 8, slate, silver, deep);
+        }
+        panel(8, 37, 22, 12, ...inks.sea);
+        glass(11, 39, 16, 6);
+        entrance(19, 47);
+        r(69, 46, 15, 4, tar);
+        dash(70, 46, 13, silver);
+        canopy(9, 56, 3);
+        canopy(44, 59, 3);
+    });
+
+    groundSite("overmap_special/xedra_anomaly_containment_facility", () => {
+        r(12, 45, 10, 19, pave);
+        r(22, 52, 25, 8, pave);
+        hall(5, 5, 54, 44, "smoke", "");
+        structure(5, 5, 54, 44);
+        panel(35, 9, 20, 23, ...inks.steel);
+        for (const x of [37, 47]) panel(x, 12, 6, 16, slate, silver, deep);
+        panel(8, 8, 20, 15, ...inks.smoke);
+        for (const x of [12, 21]) r(x, 11, 3, 10, deep);
+        panel(10, 37, 15, 12, ...inks.steel);
+        for (const x of [8, 25, 50])
+            for (let i = 0; i < 6; i += 2) dash(x + i, 44 - i / 2, 2, amber);
+        entrance(17, 47);
+    });
+
+    groundSite("city_building/afs_augmentation_clinic_1", () => {
+        r(4, 0, 4, 52, walk);
+        r(5, 3, 55, 6, walk);
+        r(27, 0, 7, 15, walk);
+        r(5, 50, 45, 7, pave);
+        stalls(21, 49, 26, 13);
+        hall(13, 18, 43, 21, "sea", "");
+        hall(13, 33, 25, 15, "sea", "");
+        hall(19, 11, 22, 23, "sea", "");
+        structure(13, 18, 43, 21);
+        structure(13, 33, 25, 15);
+        structure(19, 11, 22, 23);
+        glass(15, 20, 7, 14);
+        glass(45, 21, 8, 14);
+        glass(16, 38, 17, 6);
+        entrance(30, 11);
+        sign(27, 25, cross, { W: "#ffffff" }, medicalGreen);
+        canopy(59, 13, 3);
+        canopy(9, 55, 3);
+    });
+
+    groundSite(["overmap_special/garage_gas", "city_building/garage_gas_city"], () => {
+        r(2, 0, 77, 25, pave);
+        r(2, 0, 77, 7, tar);
+        r(8, 8, 20, 12, walk);
+        for (const y of [9, 16]) {
+            tile(12, y, 5, 5, rust);
+            dash(13, y + 1, 3, bone);
+        }
+        hall(29, 10, 20, 20, "sand", "");
+        hall(48, 10, 30, 20, "smoke", "");
+        structure(29, 10, 49, 20);
+        r(20, 19, 13, 4, walk);
+        r(31, 17, 1, 8, ink);
+        r(30, 18, 1, 6, gold);
+        for (const x of [51, 65]) {
+            r(x, 0, 9, 13, tar);
+            tile(x, 10, 9, 6, slate);
+            dash(x + 1, 12, 7, chalk);
+            dash(x + 1, 14, 7, chalk);
+        }
+        glass(35, 13, 9, 12);
+        canopy(86, 12, 4);
+        canopy(87, 24, 3);
+    });
+
+    groundSite("overmap_special/Rural Gas Station", () => {
+        r(0, 0, 32, 13, pave);
+        for (const x of [8, 22]) {
+            tile(x - 1, 5, 4, 5, rust);
+            dash(x, 6, 2, bone);
+        }
+        r(14, 10, 4, 8, walk);
+        hall(2, 16, 28, 14, "clay", "");
+        structure(2, 16, 28, 14);
+        entrance(16, 16);
+        sign(16, 24, "WWWWW../W...W../W...W.W/WWWWW.W/WWWWW.W/WWWWW.W/WWWWWW./WWWWW..");
+    });
 
     // Dense blocks keep individual shop signs over the shared sidewalk.
     const patterns = {

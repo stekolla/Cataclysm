@@ -1,11 +1,20 @@
 """Choose structurally interchangeable Dusk frames for runtime composition."""
 
-from finishes import GLASS_TRIM, WALLS
+from finishes import FORTIFICATIONS, GLASS_TRIM, WALLS
 
 # Each group starts with its reference artwork. Connections and views are
 # matched separately so each keeps its authored perspective and footprint.
 STRUCTURES = (
-    (*WALLS, "t_scrap_wall"),
+    (*WALLS, "t_scrap_wall", *(f"t_fortification_{key}" for key in FORTIFICATIONS if key.startswith("domestic"))),
+    *((base, f"t_fortification_{key}") for key, base in FORTIFICATIONS.items() if not key.startswith("domestic")),
+    ("t_door_metal_o", "t_door_bar_o"),
+    ("t_fencegate_c", "t_gate_metal_c"),
+    ("t_fencegate_o", "t_gate_metal_o"),
+    ("t_door_c", "t_rdoor_c"),
+    ("t_door_b", "t_rdoor_b"),
+    ("t_door_o", "t_rdoor_o"),
+    ("t_window_no_curtains", "t_plastic_window", "t_reinforced_plastic_window"),
+    ("t_door_glass_o", "t_door_glass_frosted_o"),
     ("t_wall_wood", "t_wall_log", "t_wall_rammed_earth"),
     ("t_wall_log_chipped", "t_wall_log_broken"),
     ("t_fence_wire", "t_fence_barbed", "t_fence_rope"),

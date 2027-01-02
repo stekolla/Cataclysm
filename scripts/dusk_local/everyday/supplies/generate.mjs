@@ -304,7 +304,7 @@ item("steel_chunk",()=>{
  poly(silver,4,15,14,9,27,13,14,18);line(14,18,14,23,metal)
 })
 item("charcoal",()=>{
- for(const[x,y]of[[9,14],[20,15],[16,21]]){ring(x,y,5,4,deep);dash(x-3,y-3,6,slate);line(x,y,x+2,y-2,metal)}
+ for(const[x,y]of[[9,14],[20,15],[16,21]]){ring(x,y,5,4,deep);dash(x-3,y-3,5,"#839598");line(x,y,x+2,y-2,metal)}
 })
 item("motor_tiny",()=>{
  rod(15,15,26,15,silver);panel(6,10,16,13,metal,silver,deep);ring(9,16,4,5,slate);dash(7,14,4,cold);dash(14,13,6,teal)

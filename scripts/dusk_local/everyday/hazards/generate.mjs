@@ -145,29 +145,49 @@ function frames(name,keys,count,hold,draw){
 // Neighbor arms use the engine's unrotated orientation. Every exit is symmetric
 // around (15.5, 15.5). SDL can turn one drawing into all cardinal orientations.
 const states={unconnected:"",end_piece:"s",corner:"se",edge:"ns",t_connection:"sew",center:"nsew"}
-function connected(name,keys,draw){
- const additional_tiles=Object.entries(states).map(([id,arms])=>({
-   id,fg:paint(name+"_"+id,()=>draw(arms))
- }))
- entries.push({id:ident(keys),fg:additional_tiles[0].fg,rotates:false,multitile:true,additional_tiles})
- samples.push(additional_tiles[0].fg)
+function connected(name, keys, draw, frameCount = 1, hold = 1) {
+    const additional_tiles = Object.entries(states).map(([id, arms]) => {
+        const variants = Array.from({ length: frameCount }, (_, i) =>
+            paint(name + "_" + id + (frameCount > 1 ? "_" + i : ""), () => draw(arms, i)),
+        );
+        if (frameCount === 1) return { id, fg: variants[0] };
+        return { id, fg: variants.map(sprite => ({ weight: hold, sprite })), animated: true };
+    });
+    const first = additional_tiles[0];
+    entries.push({
+        id: ident(keys),
+        fg: first.fg,
+        rotates: false,
+        multitile: true,
+        additional_tiles,
+        ...(first.animated ? { animated: true } : {}),
+    });
+    samples.push(first.animated ? first.fg[0].sprite : first.fg);
 }
 function pools(name,keys,c,s,h,marks=()=>{}){
  connected(name,keys,arms=>{
   // Paint the pool once so its edges cannot accumulate opacity at joins.
   const inside=(x,y)=>{
-   let dx=Math.abs(x-15.5),dy=Math.abs(y-15.5)
+   const dx = Math.abs(x - 15.5), dy = Math.abs(y - 15.5);
+   const vertical = arms.includes(y < 16 ? "n" : "s");
+   const horizontal = arms.includes(x < 16 ? "w" : "e");
+   const widthAt = distance => 9 + Math.floor(Math.max(0, 15.5 - distance) / 5);
+   // A pool fills the quadrant between adjacent arms. Leaving a bevel
+   // here punches a diamond-shaped hole at every four-cell intersection.
+   const joinedCorner = vertical && horizontal;
    return ((x-13)**2/96+(y-17)**2/46<1) || ((x-21)**2/53+(y-14)**2/47<1) ||
-     ((x-19)**2/29+(y-21)**2/17<1) || (dx<5 && ((arms.includes("s") && y>=16)||(arms.includes("n")&&y<16))) ||
-     (dy<5 && ((arms.includes("w") && x<16)||(arms.includes("e")&&x>=16)))
+      ((x-19)**2/29+(y-21)**2/17<1) || (vertical && dx < widthAt(dy)) ||
+      (horizontal && dy < widthAt(dx)) || joinedCorner;
   }
   for(let y=0;y<32;y++)for(let x=0;x<32;x++){
     if(!inside(x,y))continue
     const rim=!inside(x-1,y)||!inside(x+1,y)||!inside(x,y-1)||!inside(x,y+1)
     grid[y][x]=rim?s+"e6":c+"b8"
   }
-  dash(7,15,6,h);dash(10,14,4,h+"bd");dash(19,11,4,h+"ac")
-  dash(16,22,5,s+"aa")
+  if (arms.length < 4) {
+    dash(7,15,6,h);dash(10,14,4,h+"bd");dash(19,11,4,h+"ac")
+    dash(16,22,5,s+"aa")
+  }
   if(!arms.includes("w")){oval(3,22,2,1,c+"bd");dash(2,22,2,h+"c0")}
   if(!arms.includes("e")){dash(26,23,3,s);dash(27,22,2,c)}
   marks()
@@ -175,10 +195,30 @@ function pools(name,keys,c,s,h,marks=()=>{}){
 }
 // Field tint is supplied by get_field_color. The neutral spill is deliberately
 // shared by differently colored liquids. Surface details distinguish slicks and hazards.
-pools("water","water acid_water salt_water milk tea soda syrup glue mutagen alcohol alcohol_strong juice chemical condiment sewage","#588ca1","#214151","#c9e7dd",()=>{
+pools("water","water salt_water milk tea soda syrup glue alcohol alcohol_strong juice chemical condiment","#588ca1","#214151","#c9e7dd",()=>{
  dash(13,18,6,blue+"dc");dash(16,20,3,blue+"92")
 })
-pools("slick","oil plutonium_slurry industrial_lubricant cooking_oil","#343d51","#1c2a39","#c4cacc",()=>{
+pools("runoff", "acid_water", "#678e69", "#2c5246", "#c8e9ae", () => {
+    // The bubbles distinguish dilution from a clean spill even without hue.
+    for (const [x, y] of [[9, 19], [16, 14], [22, 17]]) {
+        oval(x, y, 2, 2, "#385f4f");
+        dash(x - 1, y - 1, 3, "#b6d5a6");
+        dash(x, y, 1, "#91af80");
+    }
+});
+pools("sewage", "sewage", "#766654", "#463d36", "#a9a17a", () => {
+    for (const [x, y] of [[9, 18], [17, 17], [22, 15], [20, 21]]) {
+        dash(x, y, 4, "#443e39");
+        dash(x + 1, y - 1, 2, "#ad9471");
+    }
+});
+pools("slurry", "plutonium_slurry mutagen", "#688b64", "#344f46", "#b2db91", () => {
+    // A luminous center and heavier ripples give lab spills their own read.
+    trail("#40644e", 8, 18, 12, 20, 19, 19, 23, 16);
+    trail("#a6d480", 11, 18, 15, 16, 18, 17, 22, 15);
+    dash(15, 16, 3, "#e3efa0");
+});
+pools("slick","oil industrial_lubricant cooking_oil","#343d51","#1c2a39","#c4cacc",()=>{
  trail(teal,10,18,13,20,18,20,22,15);trail(pink,14,14,18,16,22,14)
 })
 pools("foam","soapy_water",slate,deep,cold,()=>{
@@ -274,9 +314,46 @@ frames("arc","electricity",4,7,i=>{
  dash(6+b,22,3,cold);dash(22+a,7,2,blue)
 })
 
-// A small number of broad bands distinguish gases without covering a whole tile.
-// Vary the contour gently. A darker curl, the spore clumps or lower striations
-// separate similar gases from gray smoke when the display loses hue.
+// The stationary silhouette joins neighboring clouds. Only the interior wisps
+// animate, so staggered frames never open seams at the tile boundary.
+function cloudFootprint(arms, lobes, shadow, face) {
+    function depth(x, y) {
+        let d = -Infinity;
+        for (const [cx, cy, rx, ry] of lobes) {
+            d = Math.max(d, (1 - Math.hypot((x - cx) / rx, (y - cy) / ry)) * ry);
+        }
+        const dx = Math.abs(x - 15.5), dy = Math.abs(y - 15.5);
+        if ((arms.includes("n") && y < 16) || (arms.includes("s") && y >= 16)) {
+            d = Math.max(d, 16.5 - dx + Math.min(4, 15.5 - dy) * 0.35);
+        }
+        if ((arms.includes("w") && x < 16) || (arms.includes("e") && x >= 16)) {
+            d = Math.max(d, 16.5 - dy + Math.min(4, 15.5 - dx) * 0.35);
+        }
+        // Carry the interior through shared corners. Otherwise four
+        // adjacent tiles punch a regularly spaced hole in dense fog.
+        if (arms.includes(x < 16 ? "w" : "e") && arms.includes(y < 16 ? "n" : "s")) {
+            d = Math.max(d, 6);
+        }
+        // Fade at a free edge. At a connected edge the same band continues
+        // inside the neighboring tile in either orientation.
+        if (!arms.includes("w")) d = Math.min(d, x * 0.9 - 0.4);
+        if (!arms.includes("e")) d = Math.min(d, (31 - x) * 0.9 - 0.4);
+        if (!arms.includes("n")) d = Math.min(d, y * 0.9 - 0.4);
+        if (!arms.includes("s")) d = Math.min(d, (31 - y) * 0.9 - 0.4);
+        return d;
+    }
+    for (let y = 0; y < 32; y++) {
+        for (let x = 0; x < 32; x++) {
+            const d = depth(x, y);
+            if (d < 0) continue;
+            const step = ((x * 7 + y * 13) % 9) < 3 ? 0.5 : 0;
+            if (d + step < 1.4) grid[y][x] = shadow + "29";
+            else if (d + step < 2.8) grid[y][x] = face + "38";
+            else if (d < 5.5) grid[y][x] = face + "58";
+            else grid[y][x] = face + "79";
+        }
+    }
+}
 for(const [kind,ids,c,s,h] of [
  ["smoke","smoke smoke_vent","#536370","#222e3a","#93a6a9"],
  ["toxic","toxic_gas gas_vent","#84ae62","#2a5039","#d2ec85"],
@@ -288,12 +365,11 @@ for(const [kind,ids,c,s,h] of [
  ["pollen","pollen_triffid","#9ebc6a","#607440","#dfdb64"],
  ["tindalos","tindalos_gas","#6e6087","#3d3757","#ffa9d7"],
  ["burning","incendiary","#ae6346","#6d3d39","#ffae6b"]
-])frames(kind,ids,4,16,i=>{
+])connected(kind, ids, (arms, i) => {
  const u=[0,1,0,-1][i],v=[0,1,2,1][i]
- for(const [x,y,w] of [[10+u,20,8],[20,18-v,9],[13+u,12-v,7],[18-u,8-v,6]]){
-   oval(x,y,w,w-2,s+"74")
-   oval(x,y-1,w-1,w-3,c+"a6")
-   dash(x-Math.floor(w/2),y-w+2,w-1,h+"a8")
+ cloudFootprint(arms, [[10, 19, 9, 8], [20, 18, 10, 9], [13, 12, 8, 6], [18, 9, 6, 6]], s, c);
+ for (const [x, y, w] of [[6, 15, 8], [16, 10, 7], [17, 21, 8]]) {
+    trail(h + "8a", x + u, y + 1 - v, x + u + 2, y - v, x + u + w, y - v);
  }
  switch(kind){
   case "smoke":trail(s+"be",6,20,9,18,15,18,17,20,14,22);dash(19,9-v,3,h+"bd");break
@@ -311,12 +387,13 @@ for(const [kind,ids,c,s,h] of [
   case "tindalos":trail(h,9,20,17-u,15,13,11,22,9-v);break
   case "burning":for(let x of [5,10,15,21,26])line(x,21-v-x%4,x+u,16-v-x%4,h,2);break
  }
-})
-frames("fog","fog fog_kraken",3,18,i=>{
- for(let [x,y,w] of [[10,9,8],[21,13,9],[12,19,10],[21,22,8]]){
-  oval(x+i-1,y,w,3,silver+"69");dash(x-6,y-2,w+4,cold+"95")
- }
-})
+}, 4, 16);
+connected("fog", "fog fog_kraken", (arms, i) => {
+    cloudFootprint(arms, [[11, 13, 10, 5], [21, 16, 9, 6], [13, 20, 11, 5]], slate, silver);
+    for (const [x, y, w] of [[7, 11, 5], [16, 12, 6], [9, 18, 7], [17, 21, 5]]) {
+        trail(cold + "80", x + i - 1, y + 1, x + i + 1, y, x + i + w, y);
+    }
+}, 3, 18);
 frames("wisp","cigsmoke weedsmoke bluntsmoke cracksmoke methsmoke hot_air_sauna",3,16,i=>{
  for(let x of [7,14,21])trail(silver+"ab",x,23,x+3,19-i,x,14,x+3-i,9,x+1,6)
 })

@@ -344,9 +344,15 @@ for(const [ids,c,k] of [['spiral_stone',steel,0],['petrified_eye',slate,1],['mag
 for(const [ids,c] of [['creepy_doll',plum],['straw_doll',wood]])loose(ids,()=>{for(let a of [-1,1]){line(16+a*2,19,16+a*6,25,wood,4);line(16+a*4,15,16+a*10,12,amber,2)}
  panel(11,12,11,10,c,gold,deep);rim(16,10,6,6,amber);for(let i of [13,18])r(i,9,2,2,ink);dash(15,13,3,rust);dash(12,5,10,c)});
 for(const [id,c] of [['comb_pocket',teal],['hairbrush',plum],['chipper',steel]]){
- loose(id,()=>{if(id!=='comb_pocket')bevel(7,22,16,13,5,c,gold);
+ loose(id,()=>{
+ if(id==='comb_pocket'){
+  panel(7,12,18,4,c,silver,deep);
+  for(let x=8;x<=23;x+=3){r(x,15,2,6,ink);r(x,15,1,5,silver)}
+  return
+ }
+ bevel(7,22,16,13,5,c,gold);
  if(id==='hairbrush')rim(20,12,7,8,c);else panel(5,10,22,5,c,silver,deep);
- for(let i=0;i<7;i++)r(id==='hairbrush'?15+i*2:6+i*3,12+(i%2),1,id==='comb_pocket'?10:5,iron)})
+ for(let i=0;i<7;i++)r(id==='hairbrush'?15+i*2:6+i*3,12+(i%2),1,5,iron)})
 }
 for(const [id,c] of [['motor motor_small',steel],['fan',slate],['wheel wheel_small',iron],['muffler',slate],['well_pump',pine],['foot_crank',silver]]){
  loose(id,()=>{if(id==='muffler'){strut(3,22,21,4,iron,steel);bevel(6,14,15,5,11,steel,silver);dash(11,20,6,slate);return}

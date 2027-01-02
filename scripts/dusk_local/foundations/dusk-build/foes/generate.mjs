@@ -34,6 +34,11 @@ const palette = { k:ink, d:deep, s:steel, t:aqua, u:frost, c:'d6eae3', w:bone, b
     T:'99899f', D:'3d415a', R:'af9a83'};
 const sample=[];
 // Shared torso and limb positions stay inside the cell. Toe line is y=30.
+// Draw west-facing profiles, then store the east-facing frame expected by the
+// monster renderer. Apply the same transform to every animation frame.
+function eastFrame(cells) {
+    return cells.map(row => row.slice().reverse());
+}
 function monster(id,x,rows,opts={}) {
     const cells=board(32,32);
     const y=31-rows.length;
@@ -51,18 +56,18 @@ function monster(id,x,rows,opts={}) {
     paint(x,y,rows);
     if(opts.more)opts.more(paint);
     const name='foe_'+id;
-    save('tiles/'+name+'.png',cells);
+    save('tiles/'+name+'.png',eastFrame(cells));
     const type='mon_zombie_'+id;
     const entry={id:type,fg:name,rotates:false};
     if(!opts.grounded)entry.bg='dusk_shadow';
     if(opts.sparks){
         opts.sparks(paint);
-        save('tiles/'+name+'_spark.png',cells);
+        save('tiles/'+name+'_spark.png',eastFrame(cells));
         entry.animated=true;
         entry.fg=[{weight:66,sprite:name},{weight:7,sprite:name+'_spark'},{weight:5,sprite:name},{weight:5,sprite:name+'_spark'}];
     }
     entries.push(entry);
-    sample.push(cells);
+    sample.push(eastFrame(cells));
 }
 // Tough, forward lean. Broad shoulders and a torn track jersey.
 monster('tough',1,[

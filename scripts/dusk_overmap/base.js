@@ -16,6 +16,10 @@ function base(c = meadow, n = 16) {
     for (let i = 0; i < n; i++)
         r(rnd(32), rnd(32), 1 + rnd(4), 1 + rnd(2), i % 2 ? "#142d3730" : "#c0cf8416");
 }
+function frontThreshold(x, y, span = 6, depth = 1) {
+    r(x - 1, y - 1, span + 2, depth + 2, ink);
+    r(x, y, span, depth, gold);
+}
 function tree(x, y, t = 0) {
     oval(x, y + 3, 4, 2, "#152f32");
     r(x, y, 1, 4, "#a07a4c");

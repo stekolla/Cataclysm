@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 from review import Atlas, ROOT, encode
-from finishes import WALLS
+from finishes import FORTIFICATIONS, WALLS
 
 # A visual requirement must survive removal of a frame or of an entire drawing.
 # Include the public IDs that resolve through looks_like.
@@ -27,6 +27,10 @@ f_warehouse_shelf f_displaycase f_displaycase_b f_displaycase_o f_counter f_cupb
 f_workbench f_survivors_workbench f_robobench f_aut_gas_console f_aut_gas_console_o
 f_vending_reinforced f_vending_c f_vending_o f_hub_optics f_hub_sample f_hub_surgery
 f_hub_talon f_hub_culture f_file_cabinet
+f_air_conditioner f_3d_printer f_3d_printer_advanced f_hydraulic_press f_autodoc
+f_autodoc_couch f_scan_bed f_fume_hood f_dialysis f_pinball_machine f_treadmill
+f_ergometer f_drill_press f_tablesaw f_mitresaw f_bandsaw f_heavy_lathe f_laser_cutter
+f_console_table f_console_broken_table f_artifact_analyzer_console f_metal_bench
 """.split()
 )
 for family in (
@@ -46,6 +50,12 @@ for family in (
 
 DISTINCT = [
     tuple(WALLS),
+    ("t_floor_wax", "t_floor_waxed", "t_floor_waxed_y"),
+    ("t_grave", "t_grave_new", "t_dirtmound"),
+    ("t_gate_metal_c", "t_fencegate_c"),
+    ("t_gate_metal_o", "t_fencegate_o"),
+    ("t_flat_roof", "t_tar_flat_roof", "t_thatch_roof", "t_tile_flat_roof", "t_metal_flat_roof"),
+    *((base, "t_fortification_" + key) for key, base in FORTIFICATIONS.items()),
     ("raw_leather", "leather", "raw_fur"),
     (
         "hammer",
@@ -84,7 +94,6 @@ QUESTIONS = {
     "Seating and sleeping runs": (
         "f_sofa",
         "f_bench",
-        "f_metal_bench",
         "f_bed",
         "f_bunkbed",
         "f_triple_bunkbed",
@@ -104,28 +113,6 @@ QUESTIONS = {
         "f_butcher_rack",
         "f_metal_butcher_rack",
     ),
-    "Machine or patient access": (
-        "f_autodoc",
-        "f_scan_bed",
-        "f_fume_hood",
-        "f_dialysis",
-        "f_pinball_machine",
-        "f_treadmill",
-        "f_ergometer",
-        "f_drill_press",
-        "f_tablesaw",
-        "f_mitresaw",
-        "f_bandsaw",
-        "f_heavy_lathe",
-        "f_laser_cutter",
-        "f_3d_printer",
-        "f_hydraulic_press",
-        "f_console_",
-        "f_artifact_analyzer_console",
-        "f_air_conditioner",
-    ),
-    "Firing slit visibility": ("t_fortification_",),
-    "Court markings": ("t_floor_wax",),
     "Unfinished and damaged walls": (
         "t_wall_half",
         "t_wall_paintable_half",

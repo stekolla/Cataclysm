@@ -2,6 +2,7 @@
 // Draw east-facing mounts, export north-facing art and corresponding paint masks.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { deflateSync, crc32 } from "node:zlib";
+import { paintShatteredPane } from "../../vehicle_art.mjs";
 const out = new URL("./tiles/", import.meta.url);
 mkdirSync(out, { recursive: true });
 let seed = 0,
@@ -239,6 +240,9 @@ function pane(x, y, w, h) {
     line(x + 4, y + h - 6, x + w - 6, y + 3, "#3e7782", 2);
     line(x + 10, y + h - 5, x + w - 4, y + 6, "#3d6875");
 }
+function shatteredPane(x, y, w, h) {
+    paintShatteredPane({ tile, poly, trail }, x, y, w, h);
+}
 function crack() {
     for (let i = 0; i < 7; i++) {
         const a = i * 0.9 + 0.1,
@@ -437,21 +441,19 @@ for (const kind of ["door_sliding", "door_shutter", "hatch"]) {
                 }
             } else if (sliding) {
                 roofLight();
-                pane(2, 9, 28, 16);
+                (broken ? shatteredPane : pane)(2, 9, 28, 16);
                 r(1, 5, 2, 25, ink);
                 r(29, 5, 2, 25, ink);
                 dash(0, 27, 32, lit);
                 dash(6, 25, 10, silver);
-                if (broken) crack();
                 grid.reverse();
             } else if (hatch) {
                 ribbed();
-                pane(6, 2, 20, 28);
+                (broken ? shatteredPane : pane)(6, 2, 20, 28);
                 r(1, 0, 3, 32, ink);
                 r(4, 0, 2, 32, lit);
                 r(4, 11, 3, 10, ink);
                 r(5, 13, 1, 6, silver);
-                if (broken) crack();
             } else {
                 ribbed();
                 for (let x = 6; x < 30; x += 4) {

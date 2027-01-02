@@ -64,6 +64,48 @@ function fixture(g, n, mask, style, reflector = false) {
             r(z - 5, b - 5, 10, 1, steel);
             r(z - 4, b - 5, 6, 1, light);
         }
+    } else if (mask & 9) {
+        // North/south spans keep their side profile even at a turn. Run
+        // the horizontal slats into the side rail at the common post.
+        const bench = n === 10;
+        const left = bench ? 7 : 11, right = bench ? 25 : 21;
+        const top = mask & 8 ? 0 : 4, bottom = mask & 1 ? 32 : 28;
+        const height = bottom - top;
+        r(left + 2, top + 1, right - left, height, shade);
+        r(left, top, right - left, height, ink);
+        if (bench) {
+            r(8, top, 3, height, walnut);
+            r(8, top, 2, height, honey);
+            for (let x of [12, 16, 20]) {
+                r(x, top, 4, height, walnut);
+                r(x, top, 3, height, cedar);
+                r(x, top, 1, height, honey);
+                r(x + 2, x - 2, 1, 5, wood);
+            }
+            if (!(mask & 8)) panel(left, top, 18, 4);
+            if (!(mask & 1)) panel(left, bottom - 4, 18, 4);
+        } else {
+            r(12, top, 8, height, steel);
+            r(12, top, 2, height, light);
+            r(15, top, 2, height, slate);
+            r(17, top, 1, height, light);
+            if (!(mask & 8)) panel(left, top, 10, 3);
+            if (!(mask & 1)) panel(left, bottom - 3, 10, 3);
+        }
+        for (const [bit, x, width] of [[4, 0, left], [2, right, 32 - right]]) {
+            if (!(mask & bit)) continue;
+            g.save();
+            g.beginPath();
+            g.rect(x, 0, width, 32);
+            g.clip();
+            fixture(g, n, 6, style);
+            g.restore();
+        }
+        if (!bench) {
+            panel(12, 11, 8, 9);
+            r(15, 14, 2, 2, rim);
+            if (reflector) r(13, 13, 5, 4, "#f4b967");
+        }
     } else if (n === 10) {
         let left = mask & 4 ? 0 : 1,
             right = mask & 2 ? 32 : 31,
@@ -668,10 +710,6 @@ function wall(c, n, m) {
         steel = "#425663",
         pale = "#c2dad5";
     if (n === 4 || n === 6) {
-        c.drawImage(
-            (n === 4 ? "town_t_strconc_wall_" : "town_t_rock_wall_") +
-                String(m).padStart(2, "0"),
-        );
         function plane(a, b, w, h) {
             c.save();
             c.beginPath();
@@ -711,32 +749,65 @@ function wall(c, n, m) {
                     }
                 }
             }
+            c.restore();
         }
-        if (m & 9) {
-            plane(7, 0, 18, 32);
-            r(6, 0, 1, 32, ink);
-            r(25, 0, 1, 32, ink);
-            r(7, 0, 1, 32, rim);
-        }
-        if (m & 6)
-            plane(m & 4 ? 0 : 7, 5, (m & 2 ? 32 : 25) - (m & 4 ? 0 : 7), 13);
-        if (!(m & 1)) {
-            let a = m & 4 ? 0 : 7,
-                w = (m & 2 ? 32 : 25) - a;
+        // Use the same cap footprint on all sixteen joins. A south
+        // continuation replaces only the central section of the face.
+        const left = m & 4 ? 0 : 7, right = m & 2 ? 32 : 25;
+        const top = m & 8 ? 0 : 5, bottom = m & 1 ? 32 : 18;
+        r(6, top - 2, 20, bottom - top + 2, ink);
+        r(left - 1, 3, right - left + 2, 25, ink);
+        plane(left, 5, right - left, 13);
+        plane(7, top, 18, bottom - top);
+        r(7, top, 1, 5 - top, rim);
+        if (!(m & 8)) r(left, 5, right - left, 1, rim);
+        if (m & 4) r(0, 5, 7, 1, rim);
+        if (m & 2) r(25, 5, 7, 1, rim);
+        function face(x, width) {
+            if (width <= 0) return;
             if (n === 6) {
-                r(a, 3, w, 2, ink);
-                r(a, 28, w, 2, ink);
-                plane(a, 18, w, 9);
-                r(a, 18, w, 9, "#101a328c");
-                r(a, 5, w, 13, "#ffe7b315");
-                r(a, 18, w, 1, "#282433");
+                plane(x, 18, width, 9);
+                r(x, 18, width, 9, "#101a328c");
             } else {
-                r(a, 18, w, 9, "#596265");
-                r(a, 19, w, 1, "#686f6f");
-                r(a, 25, w, 2, "#485459");
-                r(a, 18, 1, 9, "#434d55");
+                r(x, 18, width, 9, "#596265");
+                r(x, 19, width, 1, "#686f6f");
+                r(x, 25, width, 2, "#485459");
             }
-            r(a, 27, w, 1, ink);
+            r(x, 18, width, 1, "#282433");
+        }
+        if (m & 1) {
+            face(left, 6 - left);
+            face(26, right - 26);
+        } else face(left, right - left);
+    } else if (n === 5) {
+        const left = m & 4 ? 0 : 10, right = m & 2 ? 32 : 22;
+        const top = m & 8 ? 0 : 4, bottom = m & 1 ? 32 : 29;
+        function mesh(x, y, w, h) {
+            r(x, y, w, h, "#2d4246");
+            for (let i = x; i < x + w; i += 3) r(i, y, 1, h, "#586d66");
+            for (let i = y; i < y + h; i += 3) r(x, i, w, 1, "#485c5a");
+        }
+        mesh(left, 4, right - left, 25);
+        mesh(10, top, 12, bottom - top);
+        for (const [bit, y] of [[8, 4], [1, 24]]) {
+            const rail = (x, w) => {
+                r(x, y, w, 5, ink);
+                r(x, y + 1, w, 2, "#8c7353");
+                r(x, y + 1, w, 1, "#c6a679");
+            };
+            if (m & bit) {
+                rail(left, 10 - left);
+                rail(22, right - 22);
+            } else rail(left, right - left);
+        }
+        for (const [bit, x] of [[4, 9], [2, 19]]) {
+            if (m & bit && !(m & 9)) continue;
+            r(x, top, 4, bottom - top, ink);
+            r(x + 1, top, 2, bottom - top, "#a38a61");
+        }
+        if (m === 6) {
+            r(0, 4, 4, 24, ink);
+            r(1, 5, 2, 22, "#a38a61");
         }
     } else {
         r(0, 28, 32, 2, "#0a1a2655");
@@ -753,18 +824,6 @@ function wall(c, n, m) {
             r(0, 10, 32, 3, ink);
             r(0, 11, 32, 1, "#627785");
             for (let i = 3; i < 32; i += 8) r(i, 11, 1, 1, pale);
-        } else if (n === 5) {
-            r(0, 4, 32, 25, ink);
-            r(1, 5, 31, 22, "#2d4246");
-            for (let i = 0; i < 32; i += 3) r(i, 6, 1, 20, "#586d66");
-            for (let i = 7; i < 27; i += 3) r(0, i, 32, 1, "#485c5a");
-            for (let i of [5, 24]) {
-                r(0, i, 32, 4, ink);
-                r(0, i + 1, 32, 2, "#8c7353");
-                r(0, i + 1, 32, 1, "#c6a679");
-            }
-            r(0, 4, 4, 24, ink);
-            r(1, 5, 2, 22, "#a38a61");
         } else {
             r(0, 4, 32, 24, "#4187908c");
             r(0, 4, 32, 2, ink);

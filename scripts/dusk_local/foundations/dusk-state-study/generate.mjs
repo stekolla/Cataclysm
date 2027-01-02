@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { crc32, deflateSync } from "node:zlib";
 import { variants, shadow, joins, font } from "./parts.mjs";
 import { facings, furniture } from "./furniture.mjs";
+import { paintShatteredPane } from "../../vehicle_art.mjs";
 const dir = dirname(fileURLToPath(import.meta.url));
 const { obs, vehicles } = JSON.parse(readFileSync(join(dir, "observations.txt"), "utf8"));
 const out = process.argv[2] ? resolve(process.argv[2]) : dir;
@@ -1664,6 +1665,9 @@ function pane(x, y, w, h) {
     line(x + 4, y + h - 6, x + w - 6, y + 3, "#3e7782", 2);
     line(x + 10, y + h - 5, x + w - 4, y + 6, "#3d6875");
 }
+function shatteredPane(x, y, w, h) {
+    paintShatteredPane({ tile, poly, trail }, x, y, w, h);
+}
 function crack() {
     for (let i = 0; i < 7; i++) {
         const a = i * 0.9 + 0.1,
@@ -1769,13 +1773,12 @@ function vehicleCell(id, state) {
             dash(28, 7, 4, silver);
         } else {
             roofLight();
-            pane(1, 9, 30, 17);
+            (broken ? shatteredPane : pane)(1, 9, 30, 17);
             r(1, 6, 2, 23, ink);
             r(29, 6, 2, 23, ink);
             dash(5, 7, 8, silver);
             if (front || generic) panel(20, 0, 8, 11, body, teal, slate);
             if (generic) dash(0, 26, 32, lit);
-            if (broken) crack();
         }
         if (id.includes("right")) grid.reverse();
     } else if (id.startsWith("windshield")) {
@@ -1786,7 +1789,7 @@ function vehicleCell(id, state) {
             poly("#376d77", 2, 12, 11, 13, 28, 25, 29, 31, 2, 31);
             line(3, 26, 14, 18, lit, 2);
             dash(1, 8, 20, edge);
-            if (broken) crack();
+            if (broken) shatteredPane(4, 17, 15, 14);
             if (id.endsWith("ne")) grid.reverse();
         } else {
             r(0, 0, 32, 32, rim);
@@ -1796,8 +1799,8 @@ function vehicleCell(id, state) {
             poly("#2e596a", 6, 0, 28, 0, 28, 6, 6, 25);
             line(7, 24, 26, 6, "#578697", 2);
             line(10, 29, 25, 15, "#3f727e");
+            if (broken) shatteredPane(6, 0, 22, 32);
             if (id === "windshield") dash(0, 0, 32, ink);
-            if (broken) crack();
         }
     } else if (id === "seat" || id === "reclining_seat") {
         floorPan();

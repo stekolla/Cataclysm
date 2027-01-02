@@ -210,7 +210,9 @@ function variations(rows, draw) {
 function flecks(c, points) {
     for (const [x, y, w = 1] of points) dash(x, y, w, c);
 }
-function cross(x, y, c) {
+function cross(x, y) {
+    const c = "#ffffff";
+    r(x - 1, y - 1, 9, 9, "#237353");
     r(x + 2, y, 3, 7, c);
     r(x, y + 2, 7, 3, c);
 }
@@ -359,7 +361,7 @@ function spill(name, c, s, h, form, bits) {
         soup = form === "soup";
     const n = [...name].reduce((v, x) => (v * 31 + x.charCodeAt(0)) >>> 0, 0);
     const d = (n % 3) - 1,
-        e = ((n >> 3) % 3) - 1;
+        e = ((n >>> 3) % 3) - 1;
     const body = thick
         ? [
               [15, 17, 7, 4],
@@ -381,15 +383,17 @@ function spill(name, c, s, h, form, bits) {
     dash(5 - d, 12 + e, 2, h);
     oval(24 + d, 21, 1, 1, s);
     dash(23 + d, 20, 2, c);
-    if (!thick) {
-        dash(18 + d, 9, 3, c);
-        dot(8, 23, h);
-        dash(26 - d, 11, 2, s);
+    // Clear, flat reflections on liquids. Leave broken highlights for foam
+    // and solid ingredients so a spill does not read like a gravel pile.
+    if (!thick && !soup) {
+        dash(10 + d, 14, 8, h);
+        dash(17 + d, 13, 4, h);
+        dash(20, 17 + e, 3, h);
+        dash(8, 20, 6, s);
+    } else {
+        dash(17, 18 + e, 4, h);
+        dash(8, 19, 4, s);
     }
-    trail(h, 9 + d, 15, 12 + d, 13, 15 + d, 13);
-    dash(17, 18 + e, 4, h);
-    dash(8, 19, 4, s);
-    dash(13 + d, 16, 2, cold);
     if (foam) {
         for (const [x, y] of [
             [9, 17],
@@ -502,17 +506,17 @@ variations(
 );
 variations(
     [
-        ["quikclot", red, wine],
-        ["bfipowder", teal, metal],
+        ["quikclot", red],
+        ["bfipowder", teal],
     ],
-    (lineColor, rim) => {
+    (lineColor) => {
         panel(7, 6, 17, 20, paper, bone, silver);
         for (let x = 9; x < 23; x += 2) {
             dash(x, 8, 1, slate);
             dash(x, 23, 1, slate);
         }
         r(8, 10, 15, 2, lineColor);
-        cross(12, 13, rim);
+        cross(12, 13);
         dash(10, 21, 11, lineColor);
     },
 );
@@ -601,7 +605,7 @@ item("lsd", () => {
 item("nic_gum", () => {
     panel(5, 11, 22, 12, teal, cold, metal);
     r(9, 13, 14, 7, paper);
-    cross(12, 13, leaf);
+    cross(12, 13);
 });
 variations(
     [
@@ -718,7 +722,7 @@ item("purifier", () => {
     tile(10, 5, 11, 6, silver);
     dash(11, 6, 9, cold);
     r(10, 14, 11, 7, paper);
-    cross(12, 14, jade);
+    cross(12, 14);
     dash(11, 23, 8, sky);
 });
 

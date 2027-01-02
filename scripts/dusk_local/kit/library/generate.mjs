@@ -292,7 +292,7 @@ function book(id,emblem,pal,small=false){
   dash(x+5,y+2,w-7,k%2?bone:h);
   if(!small&&k%3)dash(11,8,5+k%8,h);
   if(k%2===0)tile(12,10,11,11,s);else oval(17,15,6,6,s);
-  stamp(stamps[emblem]||stamps.star,14,12,{w:k%5?bone:gold});
+  stamp(stamps[emblem]||stamps.star,14,12,{w:emblem==="cross"?"#ffffff":k%5?bone:gold});
   dash(x+5,22,w-8,h);if(!small&&k%3===0)r(20,24,2,4,red)
  })
 }
@@ -316,7 +316,7 @@ for(const [cat,ids] of Object.entries(categories)){
   if(id==='dnd_handbook')sig='dice';
   if(id.startsWith('recipe_')&&['animal','maiar','elfa','alpha','medicalmut','chimera','creepy','raptor'].includes(id.substring(7)))sig='chem';
   if(id==="book_icef")sig="wrench";
-  const palettes={firstaid:['red','brick','steel'],cooking:['brick','clay','sea','sun','plum'],survival:['forest','pine','clay'],mechanics:['steel','sea','denim'],electronics:['sea','denim','night'],computer:['night','denim','sea'],archery:['forest','clay'],fabrication:['denim','brick','sea','steel']};
+  const palettes={firstaid:['forest','pine','sea'],cooking:['brick','clay','sea','sun','plum'],survival:['forest','pine','clay'],mechanics:['steel','sea','denim'],electronics:['sea','denim','night'],computer:['night','denim','sea'],archery:['forest','clay'],fabrication:['denim','brick','sea','steel']};
   const pal=palettes[cat]?inks[cycle(palettes[cat],salt)]:cycle(swatches,salt);
   book(id,sig,pal,id.startsWith('pocket')||id.startsWith('booklet'))
  }

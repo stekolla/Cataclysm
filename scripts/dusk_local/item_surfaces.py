@@ -30,6 +30,22 @@ PROFILES = (
         1500,
         ((16, 16, 18, 1, 23), (13, 15, 16, 1, 22), (), (19, 15, 16, 1, 22)),
     ),
+    (
+        ("f_tourist_table", "f_coffee_table", "f_alien_table"),
+        3500,
+        ((16, 14, 22, 2, 23),) * 4,
+    ),
+    (
+        ("f_bed", "f_makeshift_bed", "f_straw_bed", "f_sofa"),
+        4500,
+        ((16, 16, 22, 2, 25),) * 4,
+    ),
+    (
+        ("f_autodoc_couch", "f_scan_bed", "f_metal_bench", "f_bench"),
+        1500,
+        ((16, 16, 16, 1, 22),) * 4,
+    ),
+    (("f_stool", "f_logstool"), 1000, ((16, 14, 14, 1, 21),) * 4),
     (("f_bookcase",), 2000, (SHELF, (), (), ())),
     (
         ("f_rack", "f_rack_wood", "f_warehouse_shelf", "f_utility_shelf"),

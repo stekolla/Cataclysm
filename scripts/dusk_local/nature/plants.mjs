@@ -241,7 +241,7 @@ export function plant(ctx, n, v, X, Y) {
     }
     ctx.drawImage(t, X, Y);
 }
-export function specimen(c, n, X, Y, v, input) {
+export function specimen(c, n, X, Y, v, input, produce = true) {
     let t = new Sprite();
     let g = t.getContext("2d");
     const dark = "10292c",
@@ -280,7 +280,7 @@ export function specimen(c, n, X, Y, v, input) {
     }
     if ([1, 4, 5, 9].includes(n)) {
         plant(g, 8, v, 0, 0);
-        if (n === 1)
+        if (n === 1 && produce)
             for (let [x, y] of [
                 [8, 12],
                 [16, 15],
@@ -305,7 +305,7 @@ export function specimen(c, n, X, Y, v, input) {
                 r(x + d * 2, y, 2, 1, "d9af72");
                 leaf(x, y + 5, -d);
             }
-        if (n === 5)
+        if (n === 5 && produce)
             for (let [x, y] of [
                 [5, 10],
                 [11, 4],
@@ -318,7 +318,7 @@ export function specimen(c, n, X, Y, v, input) {
                     ".ddd.d./dhhhrrd/dhrrrhd/drdshrd/drhrssd/.drssd./..ddd..",
                     { d: "512732", r: "da4456", h: "ff9282", s: "952c40" },
                 );
-        if (n === 9)
+        if (n === 9 && produce)
             for (let [x, y] of [
                 [4, 12],
                 [12, 8],
@@ -345,21 +345,23 @@ export function specimen(c, n, X, Y, v, input) {
             leaf(x, y, 1);
             leaf(x + 2, y + 3, -1);
         }
-        for (let [x, y] of [
-            [6, 13],
-            [15, 15],
-            [25, 11],
-        ])
-            for (let [a, b] of [
-                [-2, 0],
-                [2, 0],
-                [0, 3],
-                [0, 6],
-            ]) {
-                o(x + a, y + b, 2, 2, "29223d");
-                r(x + a - 1, y + b - 1, 3, 3, "895ab6");
-                r(x + a - 1, y + b - 1, 2, 1, "cfa1e6");
-            }
+        if (produce) {
+            for (let [x, y] of [
+                [6, 13],
+                [15, 15],
+                [25, 11],
+            ])
+                for (let [a, b] of [
+                    [-2, 0],
+                    [2, 0],
+                    [0, 3],
+                    [0, 6],
+                ]) {
+                    o(x + a, y + b, 2, 2, "29223d");
+                    r(x + a - 1, y + b - 1, 3, 3, "895ab6");
+                    r(x + a - 1, y + b - 1, 2, 1, "cfa1e6");
+                }
+        }
     }
     if (n === 12) {
         o(16, 25, 14, 2, dark);
@@ -368,17 +370,19 @@ export function specimen(c, n, X, Y, v, input) {
             leaf(x, 23, 1);
             leaf(x, 18, x % 4 ? 1 : -1);
         }
-        for (let [x, y] of [
-            [4, 18],
-            [13, 15],
-            [21, 19],
-        ])
-            stamp(
-                x,
-                y,
-                ".g.g.g./.dgggd./drrrrrd/drhrhrd/.rrrrd./.drhrd./..drd../...d...",
-                { d: "662b25", r: "ed4937", h: "ffd174", g: "9ebc55" },
-            );
+        if (produce) {
+            for (let [x, y] of [
+                [4, 18],
+                [13, 15],
+                [21, 19],
+            ])
+                stamp(
+                    x,
+                    y,
+                    ".g.g.g./.dgggd./drrrrrd/drhrhrd/.rrrrd./.drhrd./..drd../...d...",
+                    { d: "662b25", r: "ed4937", h: "ffd174", g: "9ebc55" },
+                );
+        }
     }
     if (n === 6 || n === 11) {
         o(16, 25, 10, 2, dark);

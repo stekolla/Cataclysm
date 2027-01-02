@@ -88,6 +88,11 @@ function create(id,colors,paint,{standing=false,foot=0,swap={}}={}){
     if(foot)shadow(foot);
     const ids=[id].flat().map(n=>n.startsWith('corpse_mon_')?n:'mon_'+n);
     const name='wildlife_'+ids[0].replace(/^mon_/,'');
+    // Sprite profiles are drawn facing west. The north-up renderer expects
+    // an east-facing base frame and mirrors it when the creature turns west.
+    if (ids[0].startsWith('mon_')) {
+        grid.forEach(row => row.reverse());
+    }
     const entry={id:ids.length===1?ids[0]:ids,fg:name,rotates:false};
     if(standing)entry.bg='dusk_shadow';
     entries.push(entry);
@@ -1079,10 +1084,35 @@ for(const [id,ramp,kind] of [
             link('b',1,18,19,23,21,29,17);link('u',1,21,21,26,20)
         }else if(kind==='lens'){ellipse(14,16,6,6,'M');ellipse(14,16,5,5,'v');ellipse(14,16,4,4,'s');ellipse(14,16,3,3,'Z');box(12,13,3,2,'u')}
         else {
-            shell(12,17,8,8);box(13,19,6,2,'3');box(14,22,4,1,'4');
-            if(kind==='atom')stamp(13,18,'ZgggZ/ZZgZZ/ggZgg/ggZgg/gZZZg');
-            if(kind==='emp')stamp(14,18,'  u/ uu/uttu/  t/ u');
-            if(kind==='charge')stamp(13,18,'gg rr/gg rr/gg rr/gg rr')
+            // Read the exposed payload by shape first. Keep the rotors and
+            // sensor housing common to the small drone chassis.
+            if(kind==='gas'){
+                for(let x of [11,17]){
+                    shell(x,16,5,8);
+                    box(x+1,17,2,6,'2');
+                    box(x+1,15,3,2,'M');
+                }
+                box(15,22,3,2,'h');
+            }else if(kind==='frag'){
+                shell(13,17,7,3);
+                ellipse(16,22,5,4,'5');
+                ellipse(16,21,4,3,'3');
+                box(13,21,7,1,'2');
+                box(16,18,1,6,'4');
+                box(13,23,6,1,'4');
+            }else if(kind==='flash'){
+                shell(11,17,10,7);
+                box(12,18,8,4,'Z');
+                box(13,19,6,2,'w');
+                box(13,19,2,1,'c');
+            }else{
+                shell(12,17,8,kind==='atom'?10:8);
+                box(13,19,6,2,'3');
+                box(14,22,4,1,'4');
+                if(kind==='atom')stamp(13,19,'ZgggZ/ZZgZZ/ggZgg/ggZgg/gZZZg');
+                if(kind==='emp')stamp(14,18,'  u/ uu/uttu/  t/ u');
+                if(kind==='charge')stamp(13,18,'gg rr/gg rr/gg rr/gg rr');
+            }
         }
     })
 }
@@ -1482,7 +1512,7 @@ function bodies(rows,draw){
 }
 bodies([
     ['zombie zombie_brainless zombie_crawler zombie_tough zombie_swimmer zombie_ears','butsv','plain'],
-    ['zombie_cop zombie_labsecurity zombie_resort_bouncer','bSMvZ','coat'],
+    ['zombie_cop zombie_swat zombie_labsecurity zombie_resort_bouncer','bSMvZ','coat'],
     ['zombie_hazmat zombie_fireman zombie_technician zombie_foreman','gYAJB','stripe'],
     ['zombie_necro zombie_darkfield zombie_shady zombie_scientist_evolved_possessed','SMvZk','coat'],
     ['zombie_master zombie_runner zombie_resort_dancer','egyJi','plain'],['zombie_static','bSMvZ','blue'],['zombie_prisoner','bSMvZ','prison'],
@@ -1552,7 +1582,9 @@ bodies([
     ['cougar bobcat fungal_cougar zougar','GHJUX','cat'],
     ['bear bear_armored bear_mutant_3headed','HSMvZ','heavy'],
     ['zombear','fmLqh','heavy'],
-    ['cow sheep','wcWbZ','hoof'],['horse deer moose','GNAJX','hoof'],['zow zeer zoose','lfLqh','hoof'],
+    ['cow','wcWbZ','cow'],['sheep','wcWMS','wool'],
+    ['horse','GNAJX','horse'],['deer','wYAJB','deer'],['moose','GHRUB','moose'],
+    ['zow','lfLqh','cow'],['zeer','lfLqh','deer'],['zoose','lfLqh','moose'],
     ['pig','FeHyi','heavy'],['pig_piglet boar_wild_piglet','eHyJU','small'],['boar_wild zombie_pig','HRUBX','heavy'],
     ['sheep_lamb cow_calf','wcWMS','heavy'],['deer_fawn bear_cub beaver beaver_mutant_huge beaver_mutant_avian zombeaver','GYAJU','heavy'],
     ['raccoon opossum groundhog muskrat nakedmolerat_giant','GHRUX','small'],
@@ -1580,11 +1612,41 @@ bodies([
         return;
     }
     if(form==='long'){node(14,21,7,3);stamp(5,20,' 2233/12334/23444/ 444');link('4',1,20,20,26,22,27,21);return}
-    const large=form==='heavy'||form==='hoof';
+    const hoof=['cow','wool','horse','deer','moose'].includes(form);
+    const large=form==='heavy'||hoof;
     node(16,19,large?10:8,large?6:4);
     stamp(3,17,'    22    2/   1223334/  12333344/1222344444/334444555/444555');
-    if(form==='hoof'){link('4',2,12,21,8,24,11,26);link('4',2,20,21,25,24,23,25);stamp(6,15,' W  W/  bb/  bb')}
-    else{link('4',2,12,20,16,23,10,24);link('3',1,19,20,22,23,18,24)}
+    if(hoof){
+        link('4',2,12,21,8,24,11,26);
+        link('4',2,20,21,25,24,23,25);
+    }
+    if(form==='cow'){
+        stamp(6,15,' W  W/  bb/  bb');
+        stamp(13,15,' 55        55/5555       555/ 5555     5555/   55     555');
+    }
+    if(form==='wool'){
+        for (const [x,y] of [[11,18],[15,16],[19,16],[22,18]]){
+            ellipse(x,y,4,3,'2');
+            ellipse(x-1,y-1,2,2,'1');
+        }
+        stamp(6,17,'  3444/444455/  445');
+    }
+    if(form==='horse'){
+        stamp(6,14,'    444/   4455/  444455/  44555');
+        link('4',2,23,17,27,18,29,22);
+        stamp(4,19,'  233/ 2334/23344/344');
+    }
+    if(form==='deer'){
+        link('2',1,10,18,6,14,4,14);
+        link('2',1,7,15,8,12);
+        link('1',1,8,17,5,18,2,17);
+        stamp(23,16,'w w/ ww');
+    }
+    if(form==='moose'){
+        stamp(3,12,'  w  ww/ w bww/wwwwww/bbwwbb/ bbw/   bb/    bb');
+        stamp(3,19,'  334/ 3344/33445/4445');
+    }
+    if(!hoof){link('4',2,12,20,16,23,10,24);link('3',1,19,20,22,23,18,24)}
     if(form==='cat'){stamp(3,15,'    2   2/   23  23/  1233334/ 12223334/ 3344444/1111445/  444');link('2',1,19,19,22,20,23,22)}
     if(form==='cat'||form==='hound')link('4',1,23,20,27,20,28,17,26,16);
 });

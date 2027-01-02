@@ -76,6 +76,8 @@ def render(size, commands, images):
                     )
             else:
                 raise ValueError(f"Unknown drawing command {operation}")
+    if stack:
+        raise ValueError("Unbalanced structural drawing context")
     if not image.getbbox():
         raise ValueError("Empty structural sprite")
     return image
@@ -242,26 +244,22 @@ def apply(source):
     )
 
     guard_sheet, guardrail = entry("t_guardrail")
-    horizontal = "transit_t_guardrail_bg_dp_6"
-    reflected = horizontal + "_reflector"
-    add(horizontal, "fixture", 4, 6, 1, True, target=guard_sheet / f"{reflected}.png")
+    reflected = []
+    for mask in SUBTILES["edge"]:
+        name = f"transit_t_guardrail_bg_dp_{mask}_reflector"
+        add(name, "fixture", 4, mask, 1, True, target=guard_sheet / f"{name}.png")
+        reflected.append(name)
     edge = next(tile for tile in guardrail["additional_tiles"] if tile["id"] == "edge")
     plain_orientations = edge["fg"]
     edge["fg"] = [
         {"weight": 4, "sprite": plain_orientations},
-        {
-            "weight": 1,
-            "sprite": [
-                reflected if name == horizontal else name for name in plain_orientations
-            ],
-        },
+        {"weight": 1, "sprite": reflected},
     ]
     changed.add(guard_sheet)
 
     for mask in range(16):
-        if mask in (0, 2, 4, 6):
-            add(f"park_bench_{mask:02}", "fixture", 10, mask, 2)
-        if mask in (2, 4, 6):
+        add(f"park_bench_{mask:02}", "fixture", 10, mask, 2)
+        if mask:
             add(f"transit_t_guardrail_bg_dp_{mask}", "fixture", 4, mask, 1)
         add(f"dusk_t_fence_{mask:02}", "fence", 1, 0, 1, mask)
         add(f"dusk_t_chainfence_{mask:02}", "fence", 2, 0, 2, mask)
@@ -346,8 +344,7 @@ def apply(source):
             ("town_t_strconc_wall", 4),
             ("town_t_screened_porch_wall", 5),
         ):
-            if mask & 6:
-                add(f"{name}_{mask:02}", "wall", variant, mask)
+            add(f"{name}_{mask:02}", "wall", variant, mask)
 
     add("boundaries_t_bars", "wall", 7, 6)
     add("boundaries_t_wall_log_broken", "damagedLogWall", True)

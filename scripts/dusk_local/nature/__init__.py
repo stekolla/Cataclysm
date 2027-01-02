@@ -7,6 +7,9 @@ from pathlib import Path
 
 from PIL import Image
 
+from cata_json import read_json, write_json
+from connections import SUBTILES
+
 HERE = Path(__file__).resolve().parent
 
 # Variant counts and terrain registrations stay with their original generators.
@@ -36,6 +39,15 @@ SPECIMENS = {
     "flora_cattails_harvested": 10,
     "flora_chamomile": 11,
     "dusk_t_shrub_strawberry": 12,
+}
+# Related shrubs share the same underlying silhouette. Strawberries and grapes
+# keep their low runners and trellis respectively after harvest.
+PRODUCE_STATES = {
+    "blueberry": ("flora_shrub_no_fruit", 1),
+    "raspberry": ("flora_shrub_no_fruit", 1),
+    "rose": ("flora_shrub_no_fruit", 1),
+    "strawberry": ("flora_strawberry_no_fruit", 12),
+    "grape": ("flora_grape_no_fruit", 7),
 }
 RELIEF = {
     "land_dirtmound": (1, "land_dirt_0"),
@@ -68,6 +80,98 @@ def _rgba(path):
         if image.size != (32, 32):
             raise ValueError(f"Expected a 32 × 32 sprite at {path}")
         return base64.b64encode(image.convert("RGBA").tobytes()).decode("ascii")
+
+
+def _route_produce_states(source, jobs):
+    # The wilds source owns these state IDs. Preserve its ground references
+    # and variant settings while splitting the shared fallback foregrounds.
+    folder = source / "pngs_wilds_32x32"
+    entries_file = folder / "entries.json"
+    updated = []
+    replacements = {}
+    fallback_sprites = {
+        "dusk_t_shrub_00",
+        "flora_picked_shrub",
+        "flora_picked_vine",
+        "flora_picked_hedge",
+    }
+    for entry in read_json(entries_file):
+        if not isinstance(entry["fg"], str) or entry["fg"] not in fallback_sprites:
+            updated.append(entry)
+            continue
+        keys = entry["id"] if isinstance(entry["id"], list) else [entry["id"]]
+        remaining = []
+        for key in keys:
+            stem, _, _ = key.partition("_season_")
+            if stem == key and not key.endswith("_harvested"):
+                remaining.append(key)
+                continue
+            species = stem.removesuffix("_harvested").removeprefix("t_shrub_")
+            if species not in PRODUCE_STATES:
+                remaining.append(key)
+                continue
+            sprite, drawing = PRODUCE_STATES[species]
+            route = replacements.setdefault(
+                (sprite, entry["bg"], entry["rotates"]),
+                {**entry, "id": [], "fg": sprite},
+            )
+            route["id"].append(key)
+            jobs[folder / f"{sprite}.png"] = {
+                "kind": "specimen",
+                "type": drawing,
+                "variant": 0,
+                "produce": False,
+            }
+        if remaining:
+            updated.append(entry if remaining == keys else {**entry, "id": remaining})
+    write_json(entries_file, updated + list(replacements.values()))
+
+
+def _add_aquatic(source, jobs):
+    folder = source / "pngs_wilds_32x32"
+    entries_file = folder / "entries.json"
+    entries = read_json(entries_file)
+    def schedule(shape, variant=0, connections=0):
+        sprite = f"flora_{shape}_{connections}_{variant}"
+        jobs[folder / f"{sprite}.png"] = {
+            "kind": "aquatic",
+            "type": shape,
+            "variant": variant,
+            "connections": connections,
+        }
+        return sprite
+
+    for key, shape in (
+        ("f_lake_liverwort", "liverwort"),
+        ("f_lake_eelgrass", "eelgrass"),
+        ("f_lake_hornwort", "hornwort"),
+        ("f_lake_detritus", "detritus"),
+    ):
+        entries.append({"id": key, "fg": schedule(shape), "rotates": False})
+
+    # Same-furniture neighbors choose the six standard connection subtiles.
+    # Generate the view sequence explicitly to keep overhead lighting fixed.
+    dam_single = [
+        {"sprite": schedule("dam", variant=i), "weight": 1} for i in range(3)
+    ]
+    entries.append(
+        {
+            "id": "f_beaver_dam",
+            "fg": dam_single,
+            "multitile": True,
+            "rotates": True,
+            "additional_tiles": [
+                {
+                    "id": name,
+                    "fg": dam_single
+                    if name == "unconnected"
+                    else [schedule("dam", connections=mask) for mask in masks],
+                }
+                for name, masks in SUBTILES.items()
+            ],
+        }
+    )
+    write_json(entries_file, entries)
 
 
 def apply(source):
@@ -107,6 +211,8 @@ def apply(source):
         )
     for stem, drawing in SPECIMENS.items():
         add(stem, "specimen", drawing, input="flora_lilypad" if drawing == 8 else None)
+    _route_produce_states(source, jobs)
+    _add_aquatic(source, jobs)
     for stem, (drawing, base) in RELIEF.items():
         add(stem, "relief", drawing, base=base)
     for drawing in WATER:

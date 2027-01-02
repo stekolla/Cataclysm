@@ -531,7 +531,7 @@ shaft('tonfa PR24-extended','tonfa',iron,slate,steel);
 shaft('tonfa_wood','tonfa',oak,wood,gold);
 shaft('shocktonfa_off','stun',slate,iron,red);
 shaft('shocktonfa_on','shock',slate,iron,blue);
-for(const [ids,c,h,l] of [['baton PR24-retracted qstaff_retracted',iron,slate,10],['baton-extended',slate,silver,17],['q_staff pool_cue i_staff qstaff_extended',wood,amber,22],['cu_pipe',rust,amber,17],['l-stick',teal,silver,10],['l-stick_on',amber,gold,10],['2x4',wood,gold,21],['stick_long',oak,wood,21]]){
+for(const [ids,c,h,l] of [['baton PR24-retracted qstaff_retracted',iron,silver,10],['baton-extended',slate,silver,17],['q_staff pool_cue i_staff qstaff_extended',wood,amber,22],['cu_pipe',rust,amber,17],['l-stick',teal,silver,10],['l-stick_on',amber,gold,10],['2x4',wood,gold,21],['stick_long',oak,amber,21]]){
  const pose=(x,y,n)=>{
    const w=ids==='2x4'?7:4;
    bevel(x,y,x+n,y-n,w,c,h);

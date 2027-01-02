@@ -2,12 +2,13 @@
 // and checks the assembled sprite dimensions before installing the new pixels.
 import { readFileSync } from "node:fs";
 import { Sprite } from "./pixels.mjs";
+import { aquatic } from "./aquatic.mjs";
 import { ground, relief } from "./terrain.mjs";
 import { plant, specimen } from "./plants.mjs";
 import { shore, water } from "./water.mjs";
 
 const jobs = JSON.parse(readFileSync(0, "utf8"));
-for (const { kind, type, variant, input, base, grass } of jobs) {
+for (const { kind, type, variant, input, base, grass, produce, connections } of jobs) {
     const tile = new Sprite();
     if (grass) ground(tile, 9, variant);
     else if (base) {
@@ -23,8 +24,10 @@ for (const { kind, type, variant, input, base, grass } of jobs) {
             0,
             variant,
             input && { data: Buffer.from(input, "base64") },
+            produce,
         );
-    } else if (kind === "relief")
+    } else if (kind === "aquatic") aquatic(tile, type, variant, connections);
+    else if (kind === "relief")
         relief(tile, type, 0, 0, [3, 12].includes(type) ? 2 : 1, variant);
     else if (kind === "shore") shore(tile, type);
     else if (kind === "water") water(tile, type, variant);

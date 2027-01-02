@@ -140,7 +140,7 @@ function loot(name,ids,draw){
   const keys=ids.split(" ")
   entries.push({id:keys.length===1?keys[0]:keys,rotates:false,fg})
   grid=blank(32,32)
-  oval(16,24,10,2,"#08192280")
+  oval(16,24,["case","rifle_case","pistol_round","rifle_round","shell"].includes(name)?5:10,2,"#08192280")
   draw()
   sprites.push(grid)
   png(new URL(fg+".png",out),grid)
@@ -346,7 +346,7 @@ loot("sausage","sausage_cooked",()=>{
 })
 
 // Household goods. Keep the rim and handles distinct at half resolution.
-for(const [name,c,s] of [["iron_pot",dark,metal],["pot_copper",rust,honey],["pot",slate,silver]])loot(name,name,()=>{
+for(const [name,c,s] of [["iron_pot",dark,"#8298a1"],["pot_copper",rust,honey],["pot",slate,silver]])loot(name,name,()=>{
   tile(2,12,28,5,c);panel(6,11,20,14,c,s,ink)
   ring(15,11,9,4,s);oval(15,11,8,3,deep);dash(10,12,8,c)
   dash(8,17,6,s);dash(8,21,12,metal)
@@ -559,10 +559,10 @@ for(const [name,ids,w,c] of [
 })
 // Medical supplies.
 for(const [name,ids,c,s] of [
- ["kit","1st_aid 1st_aid_deluxe",wine,rose],["ifak","1st_aid_ifak",leaf,pine]
+ ["kit","1st_aid 1st_aid_deluxe","#237353",silver],["ifak","1st_aid_ifak",leaf,pine]
 ])loot(name,ids,()=>{
   tile(10,6,12,6,metal);r(12,8,8,3,deep);panel(5,10,22,15,s,bone,c);dash(6,15,20,c)
-  r(9,13,12,8,c);r(14,13,3,8,bone);r(11,16,9,2,bone)
+  r(10,12,11,10,"#237353");r(14,13,3,8,"#ffffff");r(11,16,9,2,"#ffffff")
   dash(6,11,19,s);r(7,14,1,4,silver);r(23,14,1,4,silver)
 })
 loot("gauze","medical_gauze bandages_makeshift bandages_makeshift_bleached bandages_makeshift_boiled",()=>{
@@ -598,24 +598,23 @@ for(const [name,ids,tall,live] of [
   ["pistol_round","9mm 9mmfmj 9mmP 9mmP2 bp_9mm bp_9mmfmj 40sw 40fmj 45_jhp 45_acp",false,true],
   ["rifle_round","223 556 bp_223 bp_556",true,true]
 ])loot(name,ids,()=>{
-  const y=tall?10:13
+  // A single spent case shows its empty mouth. Keep live rounds much
+  // smaller than a pistol while preserving the neck on rifle cartridges.
+  const y=tall?13:15
   if(live){
-    if(tall){poly(ink,12,12,15,1,16,1,19,12);poly(cedar,13,12,15,3,16,3,18,12);r(15,5,1,4,honey)}
-    else{ring(15,12,4,4,rust);dash(13,10,3,honey)}
+    if(tall){poly(ink,13,14,15,6,17,6,19,14);r(15,8,2,6,cedar);dash(15,9,1,honey)}
+    else ring(16,14,3,3,rust)
   }
-  panel(10,y,11,24-y,cedar,gold,wood)
-  if(!live){ring(15,y,5,2,honey);oval(15,y,4,1,deep)}
-  if(tall){
-    tile(12,y-3,7,5,cedar)
-    if(!live){ring(15,y-3,3,1,gold);dash(13,y-3,5,ink)}
-  }
-  r(12,y+3,2,18-y,gold)
-  tile(9,22,13,4,cedar);dash(10,23,10,gold)
+  panel(12,y,8,23-y,cedar,gold,wood)
+  if(tall)tile(13,y-2,6,4,cedar)
+  if(!live){const lip=tall?y-2:y;ring(16,lip,3,2,honey);oval(16,lip,2,1,deep)}
+  r(13,y+2,1,20-y,gold)
+  tile(11,21,10,3,cedar);dash(12,22,8,gold)
 })
 loot("shell","shot_00 bp_shot_00",()=>{
-  panel(9,6,13,19,rose,red,wine);ring(15,7,6,2,red);dash(12,7,6,wine)
-  for(let x=11;x<20;x+=3)r(x,10,1,8,wine)
-  panel(8,19,15,7,honey,gold,cedar)
+  panel(11,10,10,13,rose,red,wine);ring(16,10,4,2,red);dash(14,10,4,wine)
+  for(let x=13;x<20;x+=3)r(x,12,1,7,wine)
+  panel(10,19,12,5,honey,gold,cedar)
 })
 for(const [name,ids,c,s,h] of [
   ["pistol","glock_17 glock_18c glock_19 glock_20 glock_21 glock_22 glock_31",slate,dark,silver],

@@ -22,6 +22,8 @@ import fixtures
 import transitions
 import excavations
 import finishes
+import site_details
+import construction_materials
 import facings
 import ground_materials
 import item_surfaces
@@ -47,6 +49,7 @@ def index_previous(stage, source):
 
 
 def assemble(work):
+    shutil.copyfile(HERE / "vehicle_art.mjs", work / "vehicle_art.mjs")
     for name in ("foundations", "everyday", "kit", "field", "rare", "finish"):
         shutil.copytree(HERE / name, work / name)
     first = work / "foundations"
@@ -83,7 +86,10 @@ def assemble(work):
             {name + ".png": {"sprites_across": 48 if module is transitions else 16}}
         )
     write_json(source / "tile_info.json", info)
-    for family in (nature, structures, camps, fixtures, excavations, finishes, facings):
+    for family in (
+        nature, structures, camps, fixtures, excavations, finishes,
+        site_details, construction_materials, facings,
+    ):
         family.apply(source)
     return source
 

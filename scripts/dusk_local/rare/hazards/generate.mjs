@@ -212,14 +212,20 @@ function coil(x,y,c=steel){
     }
     r(x-5,y+2,3,7,bark);dash(x-5,y+3,3,honey)
 }
-function dirtRim(){
-    // Irregular displaced soil leaves the characteristic center visible after discovery.
-    for(const [x,y,d] of [[4,16,3],[8,11,3],[13,9,4],[21,9,4],[25,12,3],[27,18,3],
-        [23,22,4],[19,24,4],[12,24,4],[7,21,4]]){
-        oval(x,y+1,d,2,"#251e28b5");oval(x,y,d,2,"#6c4c3e");
-        dash(x-2,y-1,d,"#b47e55");dash(x,y+1,2,bark)
+function disturbedSoil() {
+    // Patches obscure the body, leaving its identifying jaw or cap visible.
+    for (const [x, y, width, height] of [
+        [5, 17, 5, 4], [8, 11, 4, 3], [23, 11, 4, 3],
+        [26, 18, 4, 4], [22, 23, 6, 3], [11, 24, 5, 3],
+    ]) {
+        oval(x, y + 1, width, height, "#31262c9c");
+        oval(x, y, width, height - 1, "#644d40");
+        dash(x - width + 2, y - 1, width, "#9c7958");
+        dash(x, y + 1, Math.min(3, width), "#514137");
     }
-    for(const [x,y] of [[2,23],[24,7],[7,7],[11,28],[27,25]])dash(x,y,2,cedar)
+    for (const [x, y] of [[3, 23], [23, 7], [8, 7], [12, 28], [27, 25]]) {
+        dash(x, y, 2, "#937459b0");
+    }
 }
 function shard(x,y,size,lean=1){
     const tip=x+Math.round(size*.5)*lean;
@@ -271,7 +277,7 @@ for(const buried of [false,true]){
             poly(ink,x-1,31-y,x+5,31-y,x+2,24-y);
             poly(teal,x,30-y,x+4,30-y,x+2,25-y);dash(x+1,29-y,2,silver)
         }
-        if(buried)dirtRim()
+        if(buried)disturbedSoil()
     })
 }
 function caltrop(x,y,glass){
@@ -304,7 +310,7 @@ for(const fire of [false,true])for(const buried of [false,true]){
             dash(11,14,10,red);dash(13,15,6,ember)
         }
         for(const x of [11,21])pin(x,20,fire?amber:silver);
-        if(buried)dirtRim()
+        if(buried)disturbedSoil()
     })
 }
 
@@ -372,7 +378,6 @@ for(const [id,,kind,h] of wireKinds){
                 wire(17,14,14,13,silver);pin(15,13,h)
             }
         }
-        if(kind==="tesla")tension(amber)
     })
 }
 function bow(x,y){
@@ -528,8 +533,11 @@ placed("temple_flood",()=>{
 
 // Surface accents only. The terrain layer is responsible for the actual hole, spikes or lava.
 placed("pit",()=>{
-    trail("#8c6651",5,13,8,10,12,9);dash(10,10,3,honey);
-    dash(6,15,3,wood);dash(20,23,4,wood);dash(21,24,2,cedar)
+    // Let the connected excavation be the cue. Small earth flecks can
+    // carry across the full floor without turning it into a row of icons.
+    dash(9, 13, 3, "#a5795c81");
+    dash(20, 22, 3, "#4434328a");
+    dash(22, 21, 2, "#a5795c81");
 });
 placed("spike_pit",()=>{
     for(const [x,y] of [[9,18],[15,22],[22,16]]){
@@ -543,9 +551,9 @@ placed("glass_pit",()=>{
     glint(14,21,blue)
 });
 placed("lava",()=>{
-    trail(amber,6,11,11,10,15,13,19,12);dash(9,10,4,gold);
-    trail("#af4636",16,22,20,21,22,18,26,18);dash(22,18,4,gold);
-    dash(11,19,2,gold)
+    dash(8, 11, 4, "#f79c5166");
+    dash(9, 10, 2, "#ffcf7880");
+    dash(21, 19, 4, "#f79c5166");
 });
 
 // These are marks on the world, not pickup stacks or extra furniture.

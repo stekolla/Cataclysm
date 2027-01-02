@@ -2,13 +2,14 @@
 
 from cata_json import read_json, write_json
 import appliance_views
+import station_views
 import storage_views
 import surface_views
 
 
 def apply(source):
     views = {}
-    for family in (appliance_views, storage_views, surface_views):
+    for family in (appliance_views, station_views, storage_views, surface_views):
         for key, frames in family.drawings().items():
             if key in views:
                 raise ValueError(f"Duplicate directional art for {key}")
@@ -32,8 +33,16 @@ def apply(source):
 
     for path in sorted(source.glob("pngs_*/entries.json")):
         entries = read_json(path)
+        # Standalone consoles need the terrain console's foreground above the
+        # actual room floor. Keep their independent directional registrations.
+        direct = {e["id"]: e for e in entries if isinstance(e["id"], str)}
+        consoles = [
+            {"id": key, "fg": direct[terrain]["fg"]}
+            for key, terrain in station_views.CONSOLE_FRONTS.items()
+            if terrain in direct
+        ]
         output = []
-        for entry in entries:
+        for entry in entries + consoles:
             keys = entry["id"]
             keys = [keys] if isinstance(keys, str) else keys
             if not any(k in views for k in keys):

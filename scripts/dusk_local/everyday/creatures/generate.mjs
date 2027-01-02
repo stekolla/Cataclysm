@@ -87,6 +87,9 @@ function create(id,colors,paint,{standing=false,foot=0,swap={}}={}){
     outline();
     if(foot)shadow(foot);
     const ids=[id].flat().map(n=>'mon_'+n),name='wild_'+ids[0].slice(4);
+    // Sprite profiles are drawn facing west. The north-up renderer expects
+    // an east-facing base frame and mirrors it when the creature turns west.
+    grid.forEach(row => row.reverse());
     const entry={id:ids.length===1?ids[0]:ids,fg:name,rotates:false};
     if(standing)entry.bg='dusk_shadow';
     entries.push(entry);
@@ -219,7 +222,7 @@ dead('swimmer','bttsv',()=>{
 });
 dead('nurse','cufqh',()=>{
     trousers('narrow');shambling(true);face();grab(true);
-    stamp(7,1,['     wrrwww','    bwrxrwbb','    bwrrwbbb','      bbbbbb']);
+    stamp(10,1,['  bpppppb',' bpppwpppb',' bppwwwppb',' bhhhwhhhb','  bbbbbbb']);
     stamp(12,9,['    w11','    1k11','     1k22','      1k2']);
     stamp(1,15,['               rmpr','             rrnhh','           rxryoh','        xrrnrih','      xrnroh','    rrroi','  urroi',' uno','t']);
     stamp(1,20,['       h ','  ub','t','u','b']);

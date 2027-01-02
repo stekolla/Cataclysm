@@ -297,7 +297,10 @@ loose("chisel", () => {
 
 for(const [ids,c,d] of [['metal_file',slate,'file'],['soldering_iron soldering_ethanol',teal,'solder'],['needle_bone',bone,'pin'],['needle_wood',wood,'pin'],['awl_steel',wood,'point'],['pipe_cleaner',silver,'brush'],['sandpaper',rust,'paper'],['paint_brush',amber,'paint'],['oxy_torch',iron,'torch']]){
  loose(ids,()=>{
-  if(d==='pin'){line(7,24,24,7,ink,3);line(8,25,24,9,c);loop(23,9,3,4,c);return}
+  if(d==='pin'){
+   line(10,22,21,11,ink,3);line(10,22,21,11,c);
+   loop(20,12,2,3,c);dash(19,10,3,c===wood?amber:bone);return
+  }
   if(d==='paper'){panel(6,8,20,16,rust,wood,oak);for(let i=0;i<40;i++)r(7+i*11%18,10+i*5%13,1,1,i%2?amber:oak);return}
   bevel(5,21,12,14,6,c,amber);bevel(14,15,23,6,d==='file'?6:4,steel,silver);
   if(d==='file')for(let i=0;i<5;i++)line(15+i*2,16-i*2,18+i*2,19-i*2,iron);

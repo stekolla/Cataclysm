@@ -1,6 +1,6 @@
 # Design and review local Dusk tiles
 
-Use this guide for regular map art in **Cataclysm: Fault Lines**. The regular tileset review is paused after Stage 2, Exercise 24. See the
+Use this guide for regular map art in **Cataclysm: Fault Lines**. See the
 [implementation record](#stage-2-implementation) and [remaining work](#remaining-work).
 Start with the [Dusk style guide](change-the-bundled-tileset.md#dusk-style-guide)
 and its [size, container and facing examples](change-the-bundled-tileset.md#local-items-and-furniture).
@@ -323,9 +323,9 @@ with a sparse variant such as the existing guardrail reflector.
 ### Place visible items on furniture
 
 Define a shared profile in [item surfaces](../../scripts/dusk_local/item_surfaces.py)
-for furniture with the same usable space. The 32 initial IDs cover counters,
-tables, desks, benches, chairs, shelves, glazed cases, glass appliances and open
-safes. For each south, west, north and east view, give the center coordinates,
+for furniture with the same usable space. Profiles cover counters,
+tables, desks, benches, beds, sofas, stools, patient couches, chairs, shelves,
+glazed cases, glass appliances and open safes. For each south, west, north and east view, give the center coordinates,
 full sprite size, item capacity and bottom clipping line in 32-pixel coordinates.
 An empty view retains the standard item overlay. Set the maximum volume in mL
 to preserve a recognizable overlay for large objects.
@@ -358,27 +358,47 @@ storage, a rear view with no usable area, and a shelf behind an occluder.
 - Review blocked corners in context. When neither aisle reaches the front, changing
   the drawing cannot create access. Check the placement before changing the rule.
 
-### Prioritize manual decisions
+### Apply the same checks across families
 
-Start with benches, sofas and beds where a turn might break a connected run.
-Then inspect specialty racks, machinery and patient equipment for a clear working
-side. Check lids and gates for believable travel. For walls and openings, decide
-which details must survive damage, construction or a firing slit. Review court
-markings and changes of elevation across multiple cells. Each prompt groups related
-IDs so one decision can address several states. The queue includes intentional reuse.
+- Compare loose objects with a hand tool on the same floor. Keep jewelry smaller
+  than a pistol and distinguish an empty case from a live round by its open rim.
+  Preserve the highlight on the edge of a dark object. Check opaque pixels as well
+  as the overall bounds since a contact shadow can survive a failed drawing.
+- Use [the shared variant selector](../../scripts/dusk_local/visual_variants.py)
+  for a common setting with a different gem, a uniform container with a different
+  label, or a plant with and without produce. Verify exact reconstruction during
+  packing. Keep the footprint and support structure of a plant after harvest.
+- Place [stations](../../scripts/dusk_local/station_views.py) against each wall
+  and compare controls, feed openings and service panels. Give freestanding
+  terminals the room floor underneath. Connected benches keep their joins.
+- Inspect [court markings and ground details](../../scripts/dusk_local/site_details.py)
+  in runs. Keep wax distinct from waxed hardwood. Check firing slits on end pieces,
+  corners and painted walls. Carry the same material through turns and preserve
+  the open path through a [steel gate](../../scripts/dusk_local/construction_materials.py).
+- Author a side-facing creature looking east. The map renderer mirrors that
+  drawing for west. Use silhouette cues for related species, bodies and drone
+  payloads. Keep medical emblems white on green.
+- Inspect a vehicle in working, open and damaged states. Keep the frame around a
+  [shattered pane](../../scripts/dusk_local/vehicle_art.mjs). Distinguish a buried
+  hazard only when the game displays it. Join smoke, fog and spills across their
+  shared edges and animate interior wisps without moving the boundary.
+- Regenerate overmap item notes after local item changes. Compare multi-cell sites
+  in four orientations, at reduced zoom and above ground. Use the
+  [overmap review process](change-the-bundled-tileset.md#rebuild-the-overmap)
+  to check the assembled footprints and record reviewed changes.
 
 ## Remaining work
 
-- **Connected art.** Vertical runs and turns of benches and guardrails retain earlier
-  artwork to preserve joins. Vertical-only stone, reinforced concrete and screen walls
-  also retain prior art. Check these against the revised horizontal runs before extending
-  them. Mixed sandbag heights terminate separately. Tubs assume rectangular footprints.
-- **Elevation.** Slopes currently show an arrow on each cell. Explore one marker per
-  visible group only if direction remains readable under partial visibility. Separate
-  outdoor, natural and deck ladder drawings still need reliable placement context.
-- **Landscape.** Check seasonal variants and partial visibility in more generated
-  locations, particularly tree canopies over banks and shorelines at night.
-- **Next stages.** Resume with Stage 3, Exercise 25, for items, weapons and equipment.
-  Then review characters, worn gear and creatures, followed by vehicles, then effects
-  and hazards. Choose batch sizes from coverage and recognition risk. Keep the review,
-  proposal and approval cycle for each stage.
+- **Context.** The review queue includes intentional reuse. Recheck furniture
+  access in tight rooms, hidden contents, connected bedding and specialty racks
+  in generated locations. Tubs assume rectangular footprints. Mixed sandbag
+  heights terminate separately.
+- **Elevation.** Slopes keep a marker on each cell so partial visibility
+  preserves direction. Separate outdoor, natural and deck ladder drawings
+  still need reliable placement context.
+- **Landscape.** Check seasonal plants, tree canopies, banks and night lighting
+  in more generated locations. Check moving fog against mixed visibility and
+  adjacent clouds of different types.
+- **Recognition.** Inventory and pixel checks cover the atlas mechanically.
+  Use blind recognition for unfamiliar silhouettes or ambiguous states. Keep
+  proven artwork when a family already reads clearly at gameplay zoom.

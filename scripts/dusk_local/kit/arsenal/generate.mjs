@@ -672,6 +672,11 @@ function variants(ids){
 
 const brass={U:"#ca864b",J:gold,D:"#794a39"};
 function rounds(ids,h,tip,kind=brass,count=3,caseHeight=4){
+    // Keep the cartridge family below handgun scale, with a taller
+    // shoulder for rifles and a contrasting tip for special ammunition.
+    count=Math.min(2,count);
+    h=Math.round(h*.74);
+    caseHeight=Math.min(caseHeight,Math.floor(h*.4));
     ground(variants(ids),()=>{
         for(let i=0;i<count;i++){
             const x=14+(i-(count-1)*.5)*6,y=23-h-(i===1?2:0);
@@ -683,7 +688,7 @@ function rounds(ids,h,tip,kind=brass,count=3,caseHeight=4){
             r(x+1,y+caseHeight,1,h-caseHeight-1,kind.J);dash(x+1,y+caseHeight,2,bone);
             dash(x,y+h-1,5,kind.D);dash(x,y+h,5,kind.J);
         }
-    },count===3?10:8)
+    },6)
 }
 rounds("22_lr 22_cphp 22_ratshot",10,rust);
 rounds("380_p 380_FMJ 380_JHP 32_acp",11,slate);
@@ -701,7 +706,7 @@ rounds("5x50heavy 5x50dart",16,teal,black,3,7);
 rounds("8mm_caseless 8mm_hvp 8mm_jhp 8mm_civilian 8mm_caseless_reloaded 8mm_hvp_reloaded 8mm_jhp_reloaded",13,black.U,green,3,3);
 rounds("8mm_inc 8mm_inc_reloaded",13,red,green,3,3);
 rounds("12mm 12mm_makeshift",10,silver,black,2,3);
-function shells(ids,c,height=13,paper=false){
+function shells(ids,c,height=11,paper=false){
     ground(variants(ids),()=>{
         for(const [x,y] of [[9,23],[17,21]]){
             r(x,y-height,6,height,c.D);r(x,y-height,5,height-3,c.U);
@@ -871,7 +876,7 @@ pile("chem_manganese_dioxide material_cement chem_rocket_fuel",black,teal);
 add("ash",()=>{
     // Broken, low mounds with stray flecks for residue left on the floor.
     oval(16,21,11,3,"#0819226b");
-    at(5,12,stamp,[
+    stamp([
         "              v",
         "     s  vbnssv    s",
         "       bnnggsssv",
@@ -883,7 +888,7 @@ add("ash",()=>{
         "  vvsvsvvv k vvvvs",
         "  sv    vv  v     v b",
         "     s     vs      v",
-    ],{s:"#646a70",b:"#b9b8a7",n:"#969892",g:"#868989",v:"#424555"})
+    ],5,12,{s:"#646a70",b:"#b9b8a7",n:"#969892",g:"#868989",v:"#424555"})
 });
 pile("chem_thermite chem_match_head_powder",walnut,red);
 pile("chem_chromium_oxide",green,modern.U);pile("chem_sulphur",brass,lichen);
@@ -895,8 +900,8 @@ function lump(ids,c){
     part(ids,"      JJJJJ/    JJJJJUUUU/  JJUUUUUUUUUU/ JJUUDUUUUUUDUU/ JUUUDUUUUDDDUUU/JUUDDDDDDUUUUUDD/UUDDUUUDUUUUUDDD/ DDDUUUUUUDDDDD/   DDDDDDDDD",c,.08)
 }
 lump("steel_lump shrapnel",black);lump("chunk_sulfur",brass);lump("material_limestone unfinished_cac2",chalk);
-lump("coal_lump unfinished_charcoal",{U:"#273847",J:slate,D:"#13232d"});
-lump("chunk_rubber pitch_wood",{U:"#493744",J:"#76625d",D:"#241f2d"});
+lump("coal_lump unfinished_charcoal",{U:"#273847",J:"#889597",D:"#13232d"});
+lump("chunk_rubber pitch_wood",{U:"#493744",J:"#aa897b",D:"#241f2d"});
 lump("nuclear_waste",green);
 function metal(ids,c){
     part(ids,"   JJJJJJJJJJ/  JJJJJJJJJJJJ/ JUUUUUUUUUUDD/JUUUUUUUUUUDDD/UUUUUUUUUUDDD/UDDDDDDDDDDD/ DDDDDDDDDD",c,.18)

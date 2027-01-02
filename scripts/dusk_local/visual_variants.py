@@ -49,7 +49,8 @@ def vegetation_groups(foregrounds):
     # These registrations share a harvested sprite across closely related plants.
     # The fruiting forms load first. A cutout can remove fruit at harvest.
     shrub_groups = (
-        ("blueberry", "strawberry", "blackberry", "raspberry", "huckleberry"),
+        ("blueberry", "blackberry", "raspberry", "huckleberry"),
+        ("strawberry",),
         ("grape", "peanut"),
         ("lilac", "hydrangea", "rose"),
     )
@@ -93,6 +94,7 @@ EQUIPMENT_SHEETS = {
     "gear.png",
     "items.png",
     "loot.png",
+    "pantry.png",
     "powered.png",
     "specialties.png",
     "tools.png",
@@ -114,6 +116,14 @@ EQUIPMENT_STATES = (
 )
 
 EQUIPMENT_FINISHES = (
+    # Exposed labels and markings change without changing the package.
+    ("can_beans", "pork_beans", "chili", "ravioli", "can_tomato", "can_corn",
+     "con_milk", "milk_evap", "can_coconut", "can_chowder", "can_chicken",
+     "can_pineapple", "can_peach", "dogfood", "catfood"),
+    ("can_tuna", "can_salmon", "can_sardine", "can_herring", "can_clams"),
+    ("1st_aid", "1st_aid_ifak"),
+    ("quikclot", "bfipowder"),
+    ("gold_medal", "silver_medal", "bronze_medal"),
     # Shared cut and hardware in the wardrobe artwork.
     (
         "coat_lab",
@@ -152,6 +162,23 @@ def equipment_groups(equipment_ids, foregrounds):
         frames = [foregrounds[name] for name in candidates if foregrounds.get(name)]
         if frames:
             yield from matching_frames(frames[0], frames[1:])
+
+    # Match settings by construction, leaving worn anchors alone. The
+    # palette pass retains the metal, and the detail pass inlays the gem.
+    for shape in ("ring", "ear", "hairpin", "bracelet", "locket", "necklace", "tiara", "cufflinks"):
+        settings = []
+        for metal in ("gold", "silver", "platinum", "copper"):
+            plain = f"{metal}_{shape}"
+            if plain in foregrounds:
+                settings.append(foregrounds[plain])
+            variant = {"ear": "earring", "necklace": "pendant_necklace"}.get(shape, shape)
+            suffix = f"_{metal}_{variant}"
+            settings.extend(
+                foregrounds[key] for key in equipment_ids
+                if key.endswith(suffix) and not key.startswith("overlay_")
+            )
+        if settings:
+            yield from matching_frames(settings[0], settings[1:])
 
     for finished in EQUIPMENT_FINISHES:
         for prefix in ("", "overlay_worn_"):

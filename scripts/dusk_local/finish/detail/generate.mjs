@@ -316,7 +316,7 @@ function jewel(i,f){
     for(let x of [9,22]){tile(x-2,14,5,10,low);tab(x-4,20,9,m);rim(x,11,6,6,low,m);gem(x,11,c)}
  }else{
    grid=stock(f)
-   if(i.endsWith('earring')){gem(9,18,c);gem(23,18,c)}
+   if(i.endsWith('earring')){gem(11,17,c);gem(21,17,c)}
    else if(i.endsWith('bracelet'))gem(16,21,c)
    else if(i.endsWith('necklace'))gem(16,24,c)
    else if(i.endsWith('grill')){gem(11,17,c);gem(21,17,c)}
@@ -395,7 +395,7 @@ for(const [,i,f,,path] of rows){
     [ceramic,['xxxx ','     ','xxxxx','     ','xxx  '],'document']
    archive(i,c,m);decisions[i]='Shared file symbol for '+desc;continue
  }
- if(i.endsWith('aux_shotgun')||i.endsWith('aux_shotgun2')){alias(i,"mag_shotgun");decisions[i]='Internal magazine integral to parent gun';continue}
+ if(i.endsWith('aux_shotgun')||i.endsWith('aux_shotgun2')){alias(i,"marlin_tubeloader");decisions[i]='Internal magazine integral to parent gun';continue}
  if(/^(debug_.*enchantment|generic_no_ammo|metabolism|nonsensoleum|upstest|clairvoyance_.*rod|fertilizer|mut_quills)$/.test(i)){
   ground(i,()=>{panel(8,7,16,18,deep,amber,rust);triangle(11,10,amber)})
   decisions[i]='Diagnostic marker for internal token or test item';continue

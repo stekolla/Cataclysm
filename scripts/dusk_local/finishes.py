@@ -179,6 +179,30 @@ def window_armor(image, metal):
     return image
 
 
+# Preserve each construction and the full set of connection masks. The
+# recessed slit stays inside the common cap, including vertical end pieces.
+FORTIFICATIONS = {
+    "wood": "t_wall_wood",
+    "wood_underwater": "t_wall_wood_underwater",
+    "log": "t_wall_log",
+    "brick": "t_brick_wall",
+    "adobe": "t_adobe_brick_wall",
+    "stone": "t_rock_wall",
+    "drystone": "t_drystone_wall",
+    "domestic": "t_wall",
+    **{f"domestic_{color}": f"t_wall_{color}" for color in "rwbgyPp"},
+}
+
+
+def firing_slit(image):
+    pen = ImageDraw.Draw(image)
+    pen.rectangle((9, 10, 22, 16), "#0a1721", "#273039")
+    pen.line((10, 11, 21, 11), "#394551")
+    pen.line((10, 15, 21, 15), "#d5ba85")
+    pen.line((11, 16, 20, 16), "#856746")
+    return image
+
+
 def apply(source):
     paths = {path.stem: path for path in source.glob("pngs_*/*.png")}
     records = {
@@ -205,7 +229,8 @@ def apply(source):
         for stem in images:
             picture = images[stem]
             base = f"finish_{finish}_{stem}"
-            picture.save(path.with_name(base + ".png"))
+            paths[base] = path.with_name(base + ".png")
+            picture.save(paths[base])
             stems[stem] = base
             replaced.add(stem)
         new = replace(old, stems)
@@ -216,6 +241,7 @@ def apply(source):
             records[path].append(new)
         else:
             records[path][records[path].index(old)] = new
+        entries.update(dict.fromkeys(new_ids, (path, new)))
         changed.add(path)
 
     def derive(template, ids, name, image, *, bg=False):
@@ -341,6 +367,64 @@ def apply(source):
     key = ("t_window_enhanced", "t_window_enhanced_noglass")
     images = {old_window: window_armor(load(old_window), metal=True)}
     split(key, "armored", images)
+
+    # Fortifications originally aliased solid walls, including every paint.
+    # Keep one set of source frames when two builds have the same structure.
+    slits = {}
+    for kind, base in FORTIFICATIONS.items():
+        key = f"t_fortification_{kind}"
+        if key in entries:
+            path, old = entries[key]
+            remaining = [k for k in old["id"] if k != key] if isinstance(old["id"], list) else []
+            if remaining:
+                old["id"] = remaining
+            else:
+                records[path].remove(old)
+                replaced.update(references(old))
+            changed.add(path)
+        path, original = entries[base]
+        for tile in [original, *original["additional_tiles"]]:
+            for stem in references(tile["fg"]):
+                if stem not in slits:
+                    name = "slit_" + stem
+                    firing_slit(load(stem)).save(path.with_name(name + ".png"))
+                    slits[stem] = name
+        records[path].append({**replace(original, slits), "id": key})
+        changed.add(path)
+
+    # Keep a clear path through open leaves. Plastic glazing has a light
+    # extruded surround, with steel fasteners on reinforced models.
+    for suffix, template in (
+        ("", "t_window_no_curtains"),
+        ("_open", "t_window_no_curtains_open"),
+        ("_with_curtain", "t_curtains"),
+        ("_with_curtain_open", "t_window_open"),
+        ("_with_curtain_open_window_closed", "t_window_domestic"),
+    ):
+        for prefix in ("", "reinforced_"):
+            key = f"t_{prefix}plastic_window{suffix}"
+            image = load(entries[template][1]["fg"])
+            pen = ImageDraw.Draw(image)
+            for x in (3, 28):
+                pen.rectangle((x - 1, 3, x + 1, 28), "#677a7d", "#192933")
+                pen.line((x, 4, x, 27), "#dfdec7")
+                if prefix:
+                    for y in (6, 22):
+                        pen.rectangle((x - 1, y, x + 1, y + 3), "#374c5c")
+                        pen.point((x, y + 1), "#bbd8dc")
+            derive(template, key, "finish_" + key, image, bg=True)
+
+    for key, template in (("t_door_bar_o", "t_door_metal_o"), ("t_door_glass_frosted_o", glass_template)):
+        image = load(entries[template][1]["fg"])
+        pen = ImageDraw.Draw(image)
+        if key == "t_door_bar_o":
+            for y in range(5, 27, 5):
+                pen.rectangle((1, y, 6, y + 1), "#0c1f2b")
+                pen.line((2, y, 5, y), "#a3b4ac")
+        else:
+            pen.rectangle((2, 4, 4, 26), "#91aaa8")
+            pen.line((2, 4, 2, 24), "#d8e2d4")
+        derive(template, key, "finish_" + key, image, bg=True)
 
     # Remove only original finish sprites that have no remaining registrations.
     used = {

@@ -2,6 +2,7 @@
 // Draw east-facing mounts, export north-facing art and corresponding paint masks.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { deflateSync, crc32 } from "node:zlib";
+import { paintShatteredPane } from "../../vehicle_art.mjs";
 const out = new URL("./tiles/", import.meta.url);
 mkdirSync(out, { recursive: true });
 let seed = 0,
@@ -236,6 +237,9 @@ function pane(x, y, w, h) {
     );
     line(x + 4, y + h - 6, x + w - 6, y + 3, "#3e7782", 2);
     line(x + 10, y + h - 5, x + w - 4, y + 6, "#3d6875");
+}
+function shatteredPane(x, y, w, h) {
+    paintShatteredPane({ tile, poly, trail }, x, y, w, h);
 }
 function crack(x = 16, y = 16, radius = 12) {
     for (let i = 0; i < 7; i++) {
@@ -673,6 +677,7 @@ for(const [family,shapes] of [
             poly(ink,0,9,11,9,31,23,31,32,0,32);
             poly(flexible?"#356f74":"#295369",2,12,11,12,29,24,29,32,2,32);
             line(4,26,14,17,lit,2);line(9,29,18,20,steel);
+            if (b && !armored) shatteredPane(4, 18, 17, 13);
             trail(edge,1,8,11,8,29,20);
             if(armored){
                 line(5,10,5,31,steel,2);line(11,12,11,31,slip,2);line(17,15,17,31,slip,2);
@@ -684,6 +689,7 @@ for(const [family,shapes] of [
             r(4,0,2,32,"#47838e");r(28,0,2,32,steel);
             poly("#2e596a",6,0,28,0,28,6,6,25);line(7,24,26,6,"#578697",2);
             line(10,29,25,15,"#3f727e");
+            if (b && !armored) shatteredPane(6, 0, 22, 32);
             if(armored){
                 for(const y of [5,15,25]){dash(4,y,24,deep);dash(4,y+1,24,steel)}
                 for(const x of [5,26]){r(x,0,2,32,slip);bolt(x,5);bolt(x,25)}
@@ -691,7 +697,8 @@ for(const [family,shapes] of [
             if(hasEdge||shape==="plain")dash(0,0,32,ink);
             if(side)turn(-1)
         }
-        if(b)crack();corners(id)
+        if (b && armored) crack();
+        corners(id)
     },true)
 }
 // A self-contained pane with two straight jambs. Shape the outside edge
@@ -701,10 +708,14 @@ function cornerGlass(rounded, armored, broken) {
     r(1, 0, 31, 31, body);
     r(2, 0, 1, 30, lit);
     dash(2, 29, 30, rim);
-    pane(3, 0, 29, 29);
-    line(6, 17, 16, 7, teal);
-    line(8, 17, 14, 11, blue);
-    if (broken) crack(15, 19, 8);
+    if (broken && !armored) {
+        shatteredPane(3, 0, 29, 29);
+    } else {
+        pane(3, 0, 29, 29);
+        line(6, 17, 16, 7, teal);
+        line(8, 17, 14, 11, blue);
+        if (broken) crack(15, 19, 8);
+    }
     if (armored) {
         for (const x of [9, 19]) {
             r(x, 0, 4, 29, ink);
@@ -766,7 +777,7 @@ function door(id,b,open){
             if(internal){r(15,6,2,20,ink);dash(7,12,16,h)}
             else{dash(7,12,17,d);dash(7,13,17,h);dash(7,20,17,d)}
         }else{
-            pane(4,8,24,17);
+            (b && !armored ? shatteredPane : pane)(4, 8, 24, 17);
             if(armored)for(const x of [8,15,22]){r(x,9,2,15,deep);r(x,9,1,15,steel)}
             if(id.includes("front_"))panel(19,0,8,11,c,h,d)
         }
@@ -781,7 +792,10 @@ function door(id,b,open){
             panel(5,5,9,4,slip,edge,ink);dash(7,6,5,silver);
             if(sliding)dash(4,26,22,amber)
         }
-        if(b){if(plain)tear();else crack()}
+        if (b) {
+            if (plain) tear();
+            else if (armored) crack();
+        }
     }
     if(across)turn(trunk||id.endsWith("_rear")?-1:1);
     else if(id.endsWith("_right"))flipY()
@@ -794,7 +808,9 @@ for(const [ids,mat] of [
     ["v_hdshutter v_hdshutter_superalloy","heavy"]
 ]){
     part(ids,(b,o)=>{
-        floorPan();if(!ids.includes("aisle"))pane(2,2,28,28);
+        floorPan();
+        if (!o && !ids.includes("aisle")) pane(2, 2, 28, 28);
+        if (o) dash(8, 30, 16, edge);
         const [c,h,d]=trim[mat];
         for(let x=0;x<32;x+=4){
             if(o&&x>=8&&x<24)continue;
@@ -1861,10 +1877,9 @@ for(const id of ["jet_thruster","jet_thruster_external"]){
             dash(0, 2, 32, lit);
             dash(0, 9, 32, "#47838e");
             r(0, 27, 32, 5, body);
-            pane(2, 11, 28, 16);
-            dash(4, 14, 24, slate);
+            (b ? shatteredPane : pane)(2, 11, 28, 16);
+            if (!b) dash(4, 14, 24, slate);
             r(14, 11, 4, 16, deep);
-            if (b) crack();
             if (right) flipY();
         }, true);
         part("reinforced_windshield_barred_" + side, b => {
@@ -2058,13 +2073,14 @@ for (const side of ["left", "right"]) {
     }, true, true);
     part("board_medical_emblem_" + side, broken => {
         bodyPanel("board", "vertical", "metal", false);
-        r(0, 10, 32, 12, rust);
-        dash(0, 10, 32, red);
+        // Match the hospital sign so emergency vehicles read in the same family.
+        r(0, 11, 32, 10, "#c3d0af");
+        dash(0, 11, 32, "#dee5cc");
         oval(16, 16, 12, 12, ink);
-        oval(16, 16, 11, 11, cold);
-        for (const [x,y] of [[0,9],[8,5],[8,-5]])
-            line(15-x, 15-y, 15+x, 15+y, "#30527c", 3);
-        r(16, 10, 1, 13, bone);
+        oval(16, 16, 11, 11, "#405f4b");
+        dash(11, 8, 9, "#6e9270");
+        r(14, 9, 5, 15, "#f5f8f1");
+        r(9, 14, 15, 5, "#f5f8f1");
         if (broken) tear();
         if (side === "right") flipY();
     }, true);

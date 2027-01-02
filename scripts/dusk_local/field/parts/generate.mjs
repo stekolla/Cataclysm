@@ -1195,7 +1195,7 @@ part("frame_wood_deck", () => {
 batch(
     [
         ["sheet_metal_lit", steel, silver, iron, 1],
-        ["sheet_carbon", carbon, slate, deep, 2],
+        ["sheet_carbon", carbon, "#8298a1", deep, 2],
         ["aluminium_sheet", silver, cold, steel, 0],
         ["steel_plate", slate, steel, iron, 3],
         ["carbon_plate", carbon, ice, deep, 4],

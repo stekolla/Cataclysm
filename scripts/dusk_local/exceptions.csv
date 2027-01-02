@@ -406,20 +406,12 @@ field_type,fd_null,,Invisible field controller or ambient effect
 field_type,fd_push_items,,Invisible field controller or ambient effect
 field_type,fd_shadow,,Invisible field controller or ambient effect
 field_type,fd_shock_vent,,Invisible field controller or ambient effect
-furniture,f_artifact_analyzer_console,t_console,Same visible construction
 furniture,f_bathtub_money,f_bathtub,Same visible construction
-furniture,f_beaver_dam,t_wall_log,Same visible construction
 furniture,f_chair_folding,f_chair,Same visible construction
 furniture,f_concrete_lump,f_boulder_medium,Same visible construction
-furniture,f_console_broken_table,t_console_broken,Same visible construction
-furniture,f_console_table,t_console,Same visible construction
 furniture,f_decorative_tree,t_tree_pine,Same visible construction
 furniture,f_earthbag_wall,f_sandbag_wall,Same visible construction
 furniture,f_fake_bench_hands,,Internal furniture marker
-furniture,f_lake_detritus,f_leaves_pile,Same visible construction
-furniture,f_lake_eelgrass,f_cattails_harvested,Same visible construction
-furniture,f_lake_hornwort,f_chamomile,Same visible construction
-furniture,f_lake_liverwort,f_burdock,Same visible construction
 furniture,f_no_item,,Internal furniture marker
 furniture,f_region_flower,,Regional substitution
 furniture,f_region_flower_decorative,,Regional substitution
@@ -1235,8 +1227,6 @@ mutation,overlay_mutation_hair_treated,,Uses the base character silhouette witho
 mutation,overlay_mutation_hair_white,,Uses the base character silhouette without an extra mutation layer
 mutation,overlay_mutation_seer_mark,,Uses the base character silhouette without an extra mutation layer
 terrain,t_airbridge_metal,t_grate,Same visible construction
-terrain,t_airbridge_wood,t_grate,Same visible construction
-terrain,t_alluvial_deposit,t_bog_iron,Same visible construction
 terrain,t_ballistic_door_glass_c,t_reinforced_door_glass_c,Same visible construction
 terrain,t_ballistic_door_glass_o,t_reinforced_door_glass_o,Same visible construction
 terrain,t_ballistic_glass,t_reinforced_glass,Same visible construction
@@ -1249,7 +1239,6 @@ terrain,t_carpet_metal,t_carpet_yellow,Same visible construction
 terrain,t_chickenwire_fence,t_chainfence,Same visible construction
 terrain,t_chickenwire_gate_c,t_chaingate_c,Same visible construction
 terrain,t_chickenwire_gate_o,t_chaingate_o,Same visible construction
-terrain,t_clay_bog,t_mud,Same visible construction
 terrain,t_concrete_dock_deep_pile,t_concrete_wall,Same visible construction
 terrain,t_concrete_y,t_pavement_y,Same visible construction
 terrain,t_deck_coating_no_roof,t_pavement,Same visible construction
@@ -1257,8 +1246,6 @@ terrain,t_deck_coating_no_roof_r,t_floor_red,Same visible construction
 terrain,t_deck_coating_no_roof_y,t_pavement_y,Same visible construction
 terrain,t_dock,t_floor,Same visible construction
 terrain,t_dock_deep_pile,t_column,Same visible construction
-terrain,t_door_bar_o,t_door_metal_o,Same visible construction
-terrain,t_door_glass_frosted_o,t_door_glass_o,Same visible construction
 terrain,t_door_glass_lab_c,t_door_glass_c,Same visible construction
 terrain,t_door_glass_lab_o,t_door_glass_o,Same visible construction
 terrain,t_door_lab_b,t_door_b,Same visible construction
@@ -1275,17 +1262,6 @@ terrain,t_drill_string,t_little_column,Same visible construction
 terrain,t_fence_metal,t_metal_railing,Same visible construction
 terrain,t_floating_plastic_sand,t_sand,Same visible construction
 terrain,t_floor_brood_fake,,Open air
-terrain,t_fortification_domestic_P,t_wall_P,Same visible construction
-terrain,t_fortification_domestic_b,t_wall_b,Same visible construction
-terrain,t_fortification_domestic_g,t_wall_g,Same visible construction
-terrain,t_fortification_domestic_p,t_wall_p,Same visible construction
-terrain,t_fortification_domestic_r,t_wall_r,Same visible construction
-terrain,t_fortification_domestic_w,t_wall_w,Same visible construction
-terrain,t_fortification_domestic_y,t_wall_y,Same visible construction
-terrain,t_gate_metal_c,t_fencegate_c,Same visible construction
-terrain,t_gate_metal_o,t_fencegate_o,Same visible construction
-terrain,t_grave,t_dirtmound,Same visible construction
-terrain,t_grave_new,t_dirtmound,Same visible construction
 terrain,t_junk_floor,t_scrap_floor,Same visible construction
 terrain,t_lake_bed,t_sand,Same visible construction
 terrain,t_lake_bed_concrete,t_concrete,Same visible construction
@@ -1297,7 +1273,6 @@ terrain,t_linoleum_white_no_roof,t_linoleum_white,Same visible construction
 terrain,t_mdoor_frame,t_door_frame,Same visible construction
 terrain,t_metal_dock,t_metal_floor,Same visible construction
 terrain,t_metal_dock_deep,t_grate,Same visible construction
-terrain,t_metal_flat_roof,t_flat_roof,Same visible construction
 terrain,t_metal_floor_no_roof,t_metal_floor,Same visible construction
 terrain,t_metal_floor_underwater,t_metal_floor,Same visible construction
 terrain,t_metal_grate_window,t_window_bars,Same visible construction
@@ -1319,16 +1294,6 @@ terrain,t_pavement_hw_air,t_pavement,Same visible construction
 terrain,t_pavement_y_bg_dp,t_pavement_y,Same visible construction
 terrain,t_pavement_y_hw_air,t_pavement_y,Same visible construction
 terrain,t_pillar,t_column,Same visible construction
-terrain,t_plastic_window,t_window_no_curtains,Same visible construction
-terrain,t_plastic_window_open,t_window_no_curtains_open,Same visible construction
-terrain,t_plastic_window_with_curtain,t_curtains,Same visible construction
-terrain,t_plastic_window_with_curtain_open,t_window_open,Same visible construction
-terrain,t_plastic_window_with_curtain_open_window_closed,t_window_domestic,Same visible construction
-terrain,t_rdoor_b,t_door_b,Same visible construction
-terrain,t_rdoor_boarded,t_door_boarded,Same visible construction
-terrain,t_rdoor_boarded_damaged,t_door_b,Same visible construction
-terrain,t_rdoor_c,t_door_c,Same visible construction
-terrain,t_rdoor_o,t_door_o,Same visible construction
 terrain,t_real_fake_air,,Open air
 terrain,t_region_grass,,Regional substitution
 terrain,t_region_groundcover,,Regional substitution
@@ -1347,11 +1312,6 @@ terrain,t_region_tree_nut,,Regional substitution
 terrain,t_region_tree_shade,,Regional substitution
 terrain,t_reinforced_door_glass_lab_c,t_reinforced_door_glass_c,Same visible construction
 terrain,t_reinforced_door_glass_lab_o,t_reinforced_door_glass_o,Same visible construction
-terrain,t_reinforced_plastic_window,t_window_no_curtains,Same visible construction
-terrain,t_reinforced_plastic_window_open,t_window_no_curtains_open,Same visible construction
-terrain,t_reinforced_plastic_window_with_curtain,t_curtains,Same visible construction
-terrain,t_reinforced_plastic_window_with_curtain_open,t_window_open,Same visible construction
-terrain,t_reinforced_plastic_window_with_curtain_open_window_closed,t_window_domestic,Same visible construction
 terrain,t_rock_border,t_rock,Same visible construction
 terrain,t_rock_roof,t_rock_floor,Same visible construction
 terrain,t_secretdoor_metal_c,t_wall_metal,Same visible construction
@@ -1364,14 +1324,11 @@ terrain,t_stairs_down_no_roof,t_stairs_down,Same visible construction
 terrain,t_stairs_down_underwater,t_stairs_down,Same visible construction
 terrain,t_stairs_up_underwater,t_stairs_up,Same visible construction
 terrain,t_station_disc,t_machinery_electronic,Same visible construction
-terrain,t_tar_flat_roof,t_flat_roof,Same visible construction
 terrain,t_tempered_glass_open,t_window_no_curtains_open,Same visible construction
 terrain,t_tempered_glass_window,t_window_no_curtains,Same visible construction
 terrain,t_tempered_glass_with_curtain,t_curtains,Same visible construction
 terrain,t_tempered_glass_with_curtain_open,t_window_open,Same visible construction
 terrain,t_tempered_glass_with_curtain_open_window_closed,t_window_domestic,Same visible construction
-terrain,t_thatch_roof,t_flat_roof,Same visible construction
-terrain,t_tile_flat_roof,t_flat_roof,Same visible construction
 terrain,t_underwater_drill_string,t_little_column,Same visible construction
 terrain,t_wall_bulkhead,t_wall_metal,Same visible construction
 terrain,t_wall_bulkhead_underwater,t_wall_metal,Same visible construction
