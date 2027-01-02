@@ -4,6 +4,7 @@
 #include "activity_handlers.h"
 #include "avatar.h"
 #include "avatar_functions.h"
+#include "cached_options.h"
 #include "calendar.h"
 #include "cata_utility.h"
 #include "catacharset.h"
@@ -39,7 +40,6 @@
 #include "string_id.h"
 #include "string_input_popup.h"
 #include "string_utils.h"
-#include "tileray.h"
 #include "translations.h"
 #include "ui.h"
 #include "ui/action_hints.h"
@@ -377,13 +377,7 @@ void veh_interact::allocate_windows() {
     const int pane_w = (grid_w / 3) - 1;
 
     const int disp_w = grid_w - (pane_w * 2) - 2;
-#if defined(TILES)
-    // Larger display area when using graphical tiles mode
-    const bool use_tiles_layout = get_option<bool>("VEHICLE_EDIT_TILES") && tilecontext;
-    const int disp_h = page_size * (use_tiles_layout ? 0.65 : 0.45);
-#else
-    const int disp_h = page_size * 0.45;
-#endif
+    const int disp_h = page_size * 0.65;
     const int parts_h = page_size - disp_h;
     const int parts_y = pane_y + disp_h;
 
@@ -2496,85 +2490,42 @@ auto veh_interact::preview_at(tripoint_mnt_veh center) const -> vehicle_preview 
         selected = issues[issue_index].part;
     } else if (highlight_part >= 0 && highlight_part < static_cast<int>(parts_here.size())) {
         selected = parts_here[highlight_part];
+    } else if (!classic_layout && tabs.active() == installed && !install_info
+               && !parts_here.empty()) {
+        // The parts list focuses the first row until the player moves its selection.
+        selected = parts_here.front();
     }
-    return {*veh, center, selected, install_info ? sel_vpart_info : nullptr, preview_view};
+    return {*veh,         center,
+            selected,     install_info ? sel_vpart_info : nullptr,
+            preview_view, center == vehicle_cursor && mount_obstructed};
 }
 
 void veh_interact::display_veh(const text_grid& pane, tripoint_mnt_veh center) {
-    const auto preview = preview_at(center);
     pane.clear();
 #if defined(TILES)
-    if (get_option<bool>("VEHICLE_EDIT_TILES") && tilecontext) {
+    if (tilecontext) {
+        int rows = 0;
+        if (debug_mode && pane.height() > 3) {
+            const auto pivot = veh->pivot_point();
+            const auto com = veh->local_center_of_mass();
+            mvwprintz(pane, point(0, rows++), c_green, "CoM   %d,%d", com.x(), com.y());
+            mvwprintz(pane, point(0, rows++), c_red, "Pivot %d,%d", pivot.x(), pivot.y());
+            mvwprintz(pane, point(0, rows++), c_dark_gray, "Cur   %d,%d", center.x(), center.y());
+        }
         pane.present();
-        tilecontext->display_vehicle(preview, pane, preview_zoom);
+        const auto canvas =
+            rows == 0
+                ? pane
+                : text_grid(pane.origin() + point(0, rows),
+                            point(pane.width(), pane.height() - rows));
+        tilecontext->display_vehicle(preview_at(center), canvas, preview_zoom);
         return;
     }
+#else
+    (void)center;
 #endif
-    const point h_size = point(pane.width(), pane.height()) / 2;
-
-    if (debug_mode) {
-        // show CoM, pivot in debug mode
-
-        auto pivot = veh->pivot_point();
-        auto com = veh->local_center_of_mass();
-
-        mvwprintz(pane, point_zero, c_green, "CoM   %d,%d", com.x(), com.y());
-        // NOLINTNEXTLINE(cata-use-named-point-constants)
-        mvwprintz(pane, point(0, 1), c_red, "Pivot %d,%d", pivot.x(), pivot.y());
-        mvwprintz(pane, point(0, 2), c_dark_gray, "Cur   %d,%d", center.x(), center.y());
-
-        const auto com_s = (com - center).xy().rotate(3) + h_size;
-        const auto pivot_s = (pivot - center).xy().rotate(3) + h_size;
-
-        for (int x = 0; x < pane.width(); ++x) {
-            if (x <= com_s.x()) { mvwputch(pane, point(x, com_s.y()), c_green, LINE_OXOX); }
-
-            if (x >= pivot_s.x()) { mvwputch(pane, point(x, pivot_s.y()), c_red, LINE_OXOX); }
-        }
-
-        for (int y = 0; y < pane.height(); ++y) {
-            if (y <= com_s.y()) { mvwputch(pane, point(com_s.x(), y), c_green, LINE_XOXO); }
-
-            if (y >= pivot_s.y()) { mvwputch(pane, point(pivot_s.x(), y), c_red, LINE_XOXO); }
-        }
-    }
-
-    // Draw guidelines to make current selection point more visible.
-    for (int y = 0; y < pane.height(); ++y) {
-        mvwputch(pane, point(h_size.x, y), c_dark_gray, LINE_XOXO);
-    }
-
-    for (int x = 0; x < pane.width(); ++x) {
-        mvwputch(pane, point(x, h_size.y), c_dark_gray, LINE_OXOX);
-    }
-
-    nc_color col = c_black;
-    int sym = ' ';
-    for (const auto& cell : preview.cells()) {
-        const auto q = (cell.mount - center).xy().rotate(3);
-        const auto* part = cell.candidate ? nullptr : &veh->cpart(cell.index);
-        const auto angle = normalize(270_degrees + (part ? part->direction : 0_degrees));
-        int glyph = tileray(angle).dir_symbol(
-            part ? veh->part_sym(cell.index, true) : cell.candidate->sym);
-        auto color =
-            part ? veh->part_color(
-                       cell.index,
-                       preview.view != vehicle_view::inspect || cell.index == preview.selected)
-                 : cell.candidate->color;
-        if (preview.view == vehicle_view::damage && part && part->damage_percent() > 0) {
-            glyph = part->is_broken() ? 'X' : '!';
-            color = part->is_broken() ? c_light_red : c_yellow;
-        }
-        if (cell.mount == center) {
-            col = color;
-            sym = glyph;
-        } else {
-            mvwputch(pane, h_size + q.raw(), color, special_symbol(glyph));
-        }
-    }
-    mvwputch(pane, h_size,
-             center == vehicle_cursor && mount_obstructed ? red_background(col) : hilite(col),
-             special_symbol(sym));
+    trim_and_print(
+        pane, point_zero, pane.width(), menu_style::description(), _("Preview unavailable"));
     pane.present();
 }
 
@@ -3006,6 +2957,12 @@ void veh_interact::display_editor() {
         w_border, preview,
         string_format(_("[%s] %s"), context.get_desc("VEHICLE_PREVIEW", 1),
                       preview_at(vehicle_cursor).title()));
+    auto bounds = preview.interior;
+    if (preview_view == vehicle_view::damage && bounds.height > 1) {
+        --bounds.height;
+        trim_and_print(w_border, point(bounds.x, bounds.y + bounds.height), bounds.width,
+                       menu_style::description(), _("Bar length = damage"));
+    }
     auto center = vehicle_cursor;
     if (active == roadside) {
         const auto& pane = panes[1];
@@ -3046,7 +3003,7 @@ void veh_interact::display_editor() {
         }
         w_border.present();
     }
-    display_veh(grid(preview.interior), center);
+    display_veh(grid(bounds), center);
 }
 
 void veh_interact::display_report(const menu_style::menu_layout& layout) {

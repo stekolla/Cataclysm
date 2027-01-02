@@ -2021,11 +2021,6 @@ void options_manager::add_options_graphics() {
         translate_marker("If true, map tiles and entities can be tinted by colored light sources."),
         default_colored_lighting, COPT_HEADLESS_HIDE);
 
-    add("VEHICLE_EDIT_TILES", graphics, translate_marker("Graphical vehicle display"),
-        translate_marker(
-            "If true, the vehicle interaction screen will display vehicle parts using graphical tiles instead of ASCII symbols."),
-        true, COPT_HEADLESS_HIDE);
-
     add("USE_CHARACTER_PREVIEW", graphics, translate_marker("Enable character preview window"),
         translate_marker(
             "Show the character preview in Identity and Overview during character creation.  "

@@ -45,7 +45,7 @@ template <> struct tint_helper<furn_t> {
 
 template <> struct tint_helper<vpart_info> {
     static auto& get_flags(const vpart_info& t) { return t.get_flags(); }
-    static auto& get_typestr(const vpart_info& t) { return t.get_id().str(); }
+    static auto& get_typestr(const vpart_info& t) { return t.id.str(); }
 };
 
 template <> struct tint_helper<monster> {

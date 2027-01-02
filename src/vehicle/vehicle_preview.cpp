@@ -9,6 +9,7 @@
 #include <set>
 
 #if defined(TILES)
+#    include "cached_options.h"
 #    include "cata_tiles.h"
 #    include "cata_utility.h"
 #    include "sdltiles.h"
@@ -61,7 +62,9 @@ auto vehicle_preview::cells() const -> std::vector<vehicle_preview_cell> {
             case vehicle_view::exterior: {
                 index = veh.part_displayed_at(mount);
                 const int roof = veh.roof_at_part(frame);
-                if (roof >= 0 && !veh.part_flag(index, "NO_ROOF_NEEDED")) { index = roof; }
+                if (roof >= 0 && (index < 0 || !veh.part_flag(index, "NO_ROOF_NEEDED"))) {
+                    index = roof;
+                }
                 break;
             }
             case vehicle_view::interior:
@@ -78,7 +81,8 @@ auto vehicle_preview::cells() const -> std::vector<vehicle_preview_cell> {
                 // Surface hidden damage even under intact roof or armour.
                 index = veh.part_displayed_at(mount);
                 for (int p : veh.parts_at_relative(mount, true)) {
-                    if (veh.cpart(p).damage_percent() > veh.cpart(index).damage_percent()) {
+                    if (index < 0
+                        || veh.cpart(p).damage_percent() > veh.cpart(index).damage_percent()) {
                         index = p;
                     }
                 }
@@ -112,10 +116,13 @@ void cata_tiles::display_vehicle(const vehicle_preview& preview, const text_grid
                 lit_level::BRIGHT, false, 0, true, height);
         };
 
+    const auto pixel_at = [&](tripoint_mnt_veh mount) {
+        const auto q = (mount - preview.center).xy().rotate(3);
+        return center + point(q.x() * tile_width, q.y() * tile_height);
+    };
     bool occupied = false;
     for (const auto& cell : preview.cells()) {
-        const auto q = (cell.mount - preview.center).xy().rotate(3);
-        const point pixel = center + point(q.x() * tile_width, q.y() * tile_height);
+        const point pixel = pixel_at(cell.mount);
         const auto* part = cell.candidate ? nullptr : &preview.veh.cpart(cell.index);
         char mod = 0;
         const auto id = part ? vehicle_part_sprite(*part, mod) : cell.candidate->get_id();
@@ -139,5 +146,25 @@ void cata_tiles::display_vehicle(const vehicle_preview& preview, const text_grid
     }
     if (occupied) { draw({"highlight", C_NONE, empty, 0, 0}, center, {}); }
     draw({"cursor", C_NONE, empty, 0, 0}, center, {});
+    if (preview.obstructed) {
+        const auto red = color_to_sdl(c_light_red);
+        geometry->rect(renderer, center, tile_width, 2, red);
+        geometry->rect(renderer, center + point(0, tile_height - 2), tile_width, 2, red);
+        geometry->rect(renderer, center, 2, tile_height, red);
+        geometry->rect(renderer, center + point(tile_width - 2, 0), 2, tile_height, red);
+    }
+    if (debug_mode) {
+        const auto middle = point(tile_width, tile_height) / 2;
+        const point com = pixel_at(preview.veh.local_center_of_mass()) + middle;
+        const point pivot = pixel_at(preview.veh.pivot_point()) + middle;
+        const point start = area.window_pos_pixel;
+        const point end = start + area.window_size_pixel;
+        const auto green = color_to_sdl(c_green);
+        const auto red = color_to_sdl(c_red);
+        geometry->rect(renderer, point(start.x, com.y), std::max(0, com.x - start.x), 1, green);
+        geometry->rect(renderer, point(com.x, start.y), 1, std::max(0, com.y - start.y), green);
+        geometry->rect(renderer, pivot, std::max(0, end.x - pivot.x), 1, red);
+        geometry->rect(renderer, pivot, 1, std::max(0, end.y - pivot.y), red);
+    }
 }
 #endif

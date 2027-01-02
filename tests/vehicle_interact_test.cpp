@@ -17,6 +17,8 @@
 #include "type_id.h"
 #include "vehicle/veh_type.h"
 #include "vehicle/vehicle.h"
+#include "vehicle/vehicle_display.h"
+#include "vehicle/vehicle_preview.h"
 #include "vehicle/vehicle_work.h"
 #include "vehicle/vpart_range.h"
 
@@ -248,4 +250,51 @@ TEST_CASE(
     CHECK(veh->fuel_capacity(itype_id("battery")) == capacity + (lost ? 0 : preview.capacity));
     REQUIRE(other);
     CHECK(veh->find_part(*other) >= 0);
+}
+
+TEST_CASE(
+    "vehicle_preview_resolves_the_selected_layer_without_installing",
+    "[data][vehicle][veh_interact]") {
+    vehicle veh;
+    const auto mount = tripoint_mnt_veh::zero();
+    const int frame = veh.install_part(mount, vpart_id("frame_vertical"), true);
+    const int seat = veh.install_part(mount, vpart_id("seat"), true);
+    const int roof = veh.install_part(mount, vpart_id("roof"), true);
+    const int battery = veh.install_part(mount, vpart_id("storage_battery"), true);
+    REQUIRE(frame >= 0);
+    REQUIRE(seat >= 0);
+    REQUIRE(roof >= 0);
+    REQUIRE(battery >= 0);
+
+    vehicle_preview preview{veh, mount, battery};
+    const auto check_layer = [&](vehicle_view view, int expected) {
+        preview.view = view;
+        const auto cells = preview.cells();
+        REQUIRE(cells.size() == 1);
+        CHECK(cells.front().index == expected);
+    };
+    check_layer(vehicle_view::inspect, battery);
+    check_layer(vehicle_view::exterior, roof);
+    check_layer(vehicle_view::interior, seat);
+    check_layer(vehicle_view::structure, frame);
+    veh.set_hp(veh.part(battery), 0);
+    check_layer(vehicle_view::damage, battery);
+    char mod = 0;
+    CHECK(vehicle_part_sprite(veh.cpart(battery), mod) == vpart_id("storage_battery"));
+    CHECK(mod == 2);
+
+    const int count = veh.part_count();
+    preview.view = vehicle_view::inspect;
+    preview.candidate = &veh.part_info(seat);
+    for (const auto target : {mount, tripoint_mnt_veh(1, 0, 0)}) {
+        preview.center = target;
+        const auto cells = preview.cells();
+        REQUIRE(cells.size() == (target == mount ? 1 : 2));
+        const auto ghost = std::find_if(cells.begin(), cells.end(), [&](const auto& cell) {
+            return cell.mount == target;
+        });
+        REQUIRE(ghost != cells.end());
+        CHECK(ghost->candidate == preview.candidate);
+        CHECK(veh.part_count() == count);
+    }
 }

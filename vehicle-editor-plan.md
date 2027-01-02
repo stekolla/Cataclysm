@@ -5,8 +5,8 @@ shortcuts, available mounts and instant results have no authority over gameplay.
 
 **Release goal.** A player opening an unfamiliar vehicle can see known obstacles to driving and
 leave without taking an action. A builder can go directly to the examined mount, preview work,
-complete it through the existing activity system and continue there. Both paths must work with
-the current graphical preview and with graphical vehicle display disabled.
+complete it through the existing activity system and continue there. Both paths use the
+graphical preview. Selection and work must still function when individual sprites are missing.
 
 ## Implementation sequence
 
@@ -30,7 +30,7 @@ below pass. Avoid a permanent second editor or a new player option.
   including removal, frame shifts and multiple similar parts. If a target disappeared,
   refresh selection and require a fresh choice before acting. Never retain part pointers
   across activities.
-- **Gate** — Switching graphical display or redrawing a stack selects the same part and
+- **Gate** — Switching preview views or redrawing a stack selects the same part and
   produces the same action target. External part selection still works.
 
 ### 2. Build the common frame and roadside Overview
@@ -110,19 +110,19 @@ below pass. Avoid a permanent second editor or a new player option.
 
 ### 6. Integrate revised sprites independently
 
-- During steps 1–5 use the existing [vehicle preview](src/vehicle/vehicle_preview.cpp)
-  and symbol fallback behind the current graphical display option. Limit the editor's
+- Use the [vehicle preview](src/vehicle/vehicle_preview.cpp) for all vehicle drawings.
+  Retire the symbol display and its graphics option. Limit the editor's
   request to vehicle, mount, selected part, candidate, view, highlights, bounds and zoom.
   Keep eligibility, cursor movement and stack inspection usable with no art.
 - Leave sprite lookup, variations, rotation, composition, tint and scale in the rendering
   owner. Do not introduce atlas coordinates, tile ID conventions, asset changes, a second
   sprite cache or a speculative renderer API. Use [grid_overlay](src/ui/grid_overlay.h)
   for clipping. Verify map zoom and clipping are restored after redraw, resize and exit.
-- When the revised renderer is available, adapt the preview alone. Add exterior, interior,
+- Use the shared sprite renderer in the preview. Add exterior, interior,
   structure, damage and placement views using supported capabilities. Keep the default
   clean, with only the selected mount highlighted. Use text cues alongside color.
   Support missing art, open and broken parts, directional parts and custom shapes.
-- **Gate** — Repeat the same selection and activity cases with each available renderer.
+- **Gate** — Repeat selection and activity cases across preview views and zoom levels.
   The editor can ship independently of new art. Track unsupported visual modes explicitly.
 
 ## Feature parity checklist

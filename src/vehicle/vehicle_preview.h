@@ -16,13 +16,14 @@ struct vehicle_preview_cell {
     const vpart_info* candidate = nullptr;
 };
 
-// The editor supplies a live selection. Neither presentation edits the vehicle.
+// The editor supplies a live selection. Drawing never edits the vehicle.
 struct vehicle_preview {
     const vehicle& veh;
     tripoint_mnt_veh center;
     int selected = -1;
     const vpart_info* candidate = nullptr;
     vehicle_view view = vehicle_view::inspect;
+    bool obstructed = false;
 
     auto cells() const -> std::vector<vehicle_preview_cell>;
     auto title() const -> std::string;
