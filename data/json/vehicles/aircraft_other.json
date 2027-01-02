@@ -615,8 +615,12 @@
       { "x": 9, "y": 1, "parts": [ "frame_horizontal_2", "headlight", "halfboard_ne" ] },
       { "x": 6, "y": 0, "parts": [ "frame_vertical_2", "roof", "door_internal" ] },
       { "x": 8, "y": 2, "parts": [ "frame_horizontal", "windshield_ne_edge" ] },
-      { "x": 1, "y": 2, "parts": [ "frame_horizontal", "wheel_mount_medium", "windshield", "wheel", "v_shutter" ] },
-      { "x": 8, "y": -1, "parts": [ "frame_horizontal", "windshield" ] },
+      {
+        "x": 1,
+        "y": 2,
+        "parts": [ "frame_horizontal", "wheel_mount_medium", "windshield_vertical_right", "wheel", "v_shutter" ]
+      },
+      { "x": 8, "y": -1, "parts": [ "frame_horizontal", "windshield_horizontal_front" ] },
       { "x": -1, "y": 1, "parts": [ "frame_horizontal_2", "roof", "board_horizontal" ] },
       {
         "x": 4,
@@ -634,7 +638,7 @@
         "y": -1,
         "parts": [ "frame_horizontal_2", "roof", "reclining_seat_leather", "seatbelt", "aisle_lights" ]
       },
-      { "x": 8, "y": 0, "parts": [ "frame_horizontal", "windshield", "inboard_mirror" ] },
+      { "x": 8, "y": 0, "parts": [ "frame_horizontal", "windshield_horizontal_front", "inboard_mirror" ] },
       {
         "x": -2,
         "y": 1,
@@ -645,7 +649,7 @@
         "y": 1,
         "parts": [ "frame_horizontal_2", "roof", "reclining_seat_leather", "seatbelt", "aisle_lights" ]
       },
-      { "x": 3, "y": -2, "parts": [ "frame_vertical", "windshield", "v_shutter" ] },
+      { "x": 3, "y": -2, "parts": [ "frame_vertical", "windshield_vertical_left", "v_shutter" ] },
       {
         "x": 5,
         "y": -1,
@@ -660,40 +664,44 @@
       { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "roof", "aisle_horizontal" ] },
       { "x": 6, "y": -1, "parts": [ "frame_horizontal_2", "roof", "board_horizontal" ] },
       { "x": 5, "y": 0, "parts": [ "frame_vertical_2", "roof", "trunk_floor" ] },
-      { "x": 0, "y": -2, "parts": [ "frame_vertical", "windshield", "v_shutter" ] },
-      { "x": 0, "y": 2, "parts": [ "frame_vertical", "windshield_horizontal_front", "v_shutter" ] },
+      { "x": 0, "y": -2, "parts": [ "frame_vertical", "windshield_vertical_left", "v_shutter" ] },
+      { "x": 0, "y": 2, "parts": [ "frame_vertical", "windshield_vertical_right", "v_shutter" ] },
       {
         "x": -2,
         "y": 2,
-        "parts": [ "frame_vertical", "board_vertical", { "part": "tank_55gal_drum", "fuel": "avgas" } ]
+        "parts": [ "frame_vertical", "board_vertical_right", { "part": "tank_55gal_drum", "fuel": "avgas" } ]
       },
-      { "x": 7, "y": 2, "parts": [ "frame_vertical", "windshield_horizontal_front" ] },
+      { "x": 7, "y": 2, "parts": [ "frame_vertical", "windshield_vertical_right" ] },
       { "x": 7, "y": 0, "parts": [ "frame_vertical_2", "roof", "aisle_vertical", "aisle_lights" ] },
-      { "x": 7, "y": -2, "parts": [ "frame_vertical", "windshield" ] },
-      { "x": 8, "y": 1, "parts": [ "frame_horizontal", "windshield" ] },
+      { "x": 7, "y": -2, "parts": [ "frame_vertical", "windshield_vertical_left" ] },
+      { "x": 8, "y": 1, "parts": [ "frame_horizontal", "windshield_horizontal_front" ] },
       {
         "x": 1,
         "y": 1,
         "parts": [ "frame_horizontal_2", "roof", "reclining_seat_leather", "seatbelt", "aisle_lights" ]
       },
-      { "x": -1, "y": -2, "parts": [ "frame_vertical", "board_vertical" ] },
+      { "x": -1, "y": -2, "parts": [ "frame_vertical", "board_vertical_left" ] },
       { "x": -2, "y": 0, "parts": [ "frame_vertical_2", "aisle_vertical", "roof", "aisle_lights" ] },
       { "x": 0, "y": -1, "parts": [ "frame_horizontal_2", "roof", "minifridge" ] },
-      { "x": 1, "y": -2, "parts": [ "frame_horizontal", "wheel_mount_medium", "windshield", "wheel", "v_shutter" ] },
+      {
+        "x": 1,
+        "y": -2,
+        "parts": [ "frame_horizontal", "wheel_mount_medium", "windshield_vertical_left", "wheel", "v_shutter" ]
+      },
       {
         "x": 2,
         "y": -1,
         "parts": [ "frame_horizontal_2", "roof", "reclining_seat_leather", "seatbelt", "aisle_lights" ]
       },
-      { "x": -2, "y": -2, "parts": [ "frame_vertical", "board_vertical" ] },
+      { "x": -2, "y": -2, "parts": [ "frame_vertical", "board_vertical_left" ] },
       { "x": 7, "y": 1, "parts": [ "frame_vertical_2", "roof", "seat", "drive_by_wire_controls" ] },
-      { "x": 2, "y": -2, "parts": [ "frame_vertical", "windshield", "v_shutter" ] },
-      { "x": 6, "y": -2, "parts": [ "frame_vertical", "board_vertical" ] },
-      { "x": 4, "y": 2, "parts": [ "frame_vertical", "windshield", "v_shutter" ] },
+      { "x": 2, "y": -2, "parts": [ "frame_vertical", "windshield_vertical_left", "v_shutter" ] },
+      { "x": 6, "y": -2, "parts": [ "frame_vertical", "board_vertical_left" ] },
+      { "x": 4, "y": 2, "parts": [ "frame_vertical", "windshield_vertical_right", "v_shutter" ] },
       { "x": 5, "y": 1, "parts": [ "frame_horizontal_2", "roof", "aisle_horizontal" ] },
-      { "x": 6, "y": 2, "parts": [ "frame_vertical", "board_vertical" ] },
+      { "x": 6, "y": 2, "parts": [ "frame_vertical", "board_vertical_right" ] },
       { "x": 5, "y": 2, "parts": [ "frame_vertical", "door_sliding" ] },
-      { "x": 2, "y": 2, "parts": [ "frame_vertical", "windshield", "v_shutter" ] },
+      { "x": 2, "y": 2, "parts": [ "frame_vertical", "windshield_vertical_right", "v_shutter" ] },
       {
         "x": 4,
         "y": -1,
@@ -707,8 +715,8 @@
         "y": -1,
         "parts": [ "frame_horizontal_2", "roof", "reclining_seat_leather", "seatbelt", "aisle_lights" ]
       },
-      { "x": -1, "y": 2, "parts": [ "frame_vertical", "board_vertical" ] },
-      { "x": 3, "y": 2, "parts": [ "frame_vertical", "windshield", "v_shutter" ] },
+      { "x": -1, "y": 2, "parts": [ "frame_vertical", "board_vertical_right" ] },
+      { "x": 3, "y": 2, "parts": [ "frame_vertical", "windshield_vertical_right", "v_shutter" ] },
       { "x": 6, "y": 1, "parts": [ "frame_horizontal_2", "roof", "board_horizontal" ] },
       { "x": -2, "y": -1, "parts": [ "frame_horizontal_2", "roof", "seat" ] },
       { "x": 2, "y": 0, "parts": [ "frame_vertical_2", "roof", "trunk_floor" ] },
@@ -723,8 +731,8 @@
         "y": 1,
         "parts": [ "frame_horizontal_2", "roof", "reclining_seat_leather", "seatbelt", "aisle_lights" ]
       },
-      { "x": 5, "y": -2, "parts": [ "frame_vertical", "windshield", "v_shutter" ] },
-      { "x": 4, "y": -2, "parts": [ "frame_vertical", "windshield", "v_shutter" ] },
+      { "x": 5, "y": -2, "parts": [ "frame_vertical", "windshield_vertical_left", "v_shutter" ] },
+      { "x": 4, "y": -2, "parts": [ "frame_vertical", "windshield_vertical_left", "v_shutter" ] },
       { "x": 3, "y": 3, "part": "wing_metal_external_horizontal" },
       { "x": 3, "y": 4, "part": "wing_metal_external_horizontal" },
       { "x": 3, "y": 5, "part": "wing_metal_external_horizontal" },
@@ -825,16 +833,16 @@
       { "x": 6, "y": 0, "parts": [ "frame_vertical_2", "roof", "door_internal" ] },
       { "x": 8, "y": 2, "parts": [ "frame_horizontal", "windshield_ne_edge" ] },
       { "x": 1, "y": 2, "parts": [ "frame_horizontal", "wheel_mount_medium", "wheel", "door_sliding" ] },
-      { "x": 8, "y": -1, "parts": [ "frame_horizontal", "windshield" ] },
+      { "x": 8, "y": -1, "parts": [ "frame_horizontal", "windshield_horizontal_front" ] },
       { "x": -1, "y": 1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
       { "x": 4, "y": 1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
       { "x": 0, "y": 1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
       { "x": -1, "y": 0, "parts": [ "frame_vertical_2", "roof", "cargo_space", "aisle_lights" ] },
       { "x": 3, "y": -1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
-      { "x": 8, "y": 0, "parts": [ "frame_horizontal", "windshield", "inboard_mirror" ] },
+      { "x": 8, "y": 0, "parts": [ "frame_horizontal", "windshield_horizontal_front", "inboard_mirror" ] },
       { "x": -2, "y": 1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
       { "x": 3, "y": 1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
-      { "x": 3, "y": -2, "parts": [ "frame_vertical", "board_vertical" ] },
+      { "x": 3, "y": -2, "parts": [ "frame_vertical", "board_vertical_left" ] },
       { "x": 5, "y": -1, "parts": [ "frame_horizontal_2", "roof", "aisle_horizontal" ] },
       {
         "x": 7,
@@ -850,25 +858,25 @@
       {
         "x": -2,
         "y": 2,
-        "parts": [ "frame_vertical", "board_vertical", { "part": "tank_55gal_drum", "fuel": "avgas" } ]
+        "parts": [ "frame_vertical", "board_vertical_right", { "part": "tank_55gal_drum", "fuel": "avgas" } ]
       },
-      { "x": 7, "y": 2, "parts": [ "frame_vertical", "windshield_horizontal_front" ] },
+      { "x": 7, "y": 2, "parts": [ "frame_vertical", "windshield_vertical_right" ] },
       { "x": 7, "y": 0, "parts": [ "frame_vertical_2", "roof", "aisle_vertical", "aisle_lights" ] },
-      { "x": 7, "y": -2, "parts": [ "frame_vertical", "windshield" ] },
-      { "x": 8, "y": 1, "parts": [ "frame_horizontal", "windshield" ] },
+      { "x": 7, "y": -2, "parts": [ "frame_vertical", "windshield_vertical_left" ] },
+      { "x": 8, "y": 1, "parts": [ "frame_horizontal", "windshield_horizontal_front" ] },
       { "x": 1, "y": 1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
-      { "x": -1, "y": -2, "parts": [ "frame_vertical", "board_vertical" ] },
+      { "x": -1, "y": -2, "parts": [ "frame_vertical", "board_vertical_left" ] },
       { "x": -2, "y": 0, "parts": [ "frame_vertical_2", "roof", "cargo_space" ] },
       { "x": 0, "y": -1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
       { "x": 1, "y": -2, "parts": [ "frame_horizontal", "wheel_mount_medium", "wheel", "door_sliding" ] },
       { "x": 2, "y": -1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
-      { "x": -2, "y": -2, "parts": [ "frame_vertical", "board_vertical" ] },
+      { "x": -2, "y": -2, "parts": [ "frame_vertical", "board_vertical_left" ] },
       { "x": 7, "y": 1, "parts": [ "frame_vertical_2", "roof", "seat", "drive_by_wire_controls" ] },
       { "x": 2, "y": -2, "parts": [ "frame_vertical", "door_sliding" ] },
-      { "x": 6, "y": -2, "parts": [ "frame_vertical", "board_vertical" ] },
-      { "x": 4, "y": 2, "parts": [ "frame_vertical", "board_vertical" ] },
+      { "x": 6, "y": -2, "parts": [ "frame_vertical", "board_vertical_left" ] },
+      { "x": 4, "y": 2, "parts": [ "frame_vertical", "board_vertical_right" ] },
       { "x": 5, "y": 1, "parts": [ "frame_horizontal_2", "roof", "aisle_horizontal" ] },
-      { "x": 6, "y": 2, "parts": [ "frame_vertical", "board_vertical" ] },
+      { "x": 6, "y": 2, "parts": [ "frame_vertical", "board_vertical_right" ] },
       { "x": 5, "y": 2, "parts": [ "frame_vertical", "door_sliding" ] },
       { "x": 2, "y": 2, "parts": [ "frame_vertical", "door_sliding" ] },
       { "x": 4, "y": -1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
@@ -876,8 +884,8 @@
       { "x": 1, "y": 0, "parts": [ "frame_vertical_2", "roof", "cargo_space", "aisle_lights" ] },
       { "x": 3, "y": 0, "parts": [ "roof", "frame_cross", "cargo_space" ] },
       { "x": 1, "y": -1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
-      { "x": -1, "y": 2, "parts": [ "frame_vertical", "board_vertical" ] },
-      { "x": 3, "y": 2, "parts": [ "frame_vertical", "board_vertical" ] },
+      { "x": -1, "y": 2, "parts": [ "frame_vertical", "board_vertical_right" ] },
+      { "x": 3, "y": 2, "parts": [ "frame_vertical", "board_vertical_right" ] },
       { "x": 6, "y": 1, "parts": [ "frame_horizontal_2", "roof", "board_horizontal" ] },
       { "x": -2, "y": -1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
       { "x": 2, "y": 0, "parts": [ "frame_vertical_2", "roof", "cargo_space" ] },
@@ -888,8 +896,8 @@
       },
       { "x": 8, "y": -2, "parts": [ "frame_horizontal", "windshield_nw_edge" ] },
       { "x": 2, "y": 1, "parts": [ "frame_horizontal_2", "roof", "cargo_space" ] },
-      { "x": 5, "y": -2, "parts": [ "frame_vertical", "board_vertical" ] },
-      { "x": 4, "y": -2, "parts": [ "frame_vertical", "board_vertical" ] },
+      { "x": 5, "y": -2, "parts": [ "frame_vertical", "board_vertical_left" ] },
+      { "x": 4, "y": -2, "parts": [ "frame_vertical", "board_vertical_left" ] },
       { "x": 3, "y": 3, "part": "wing_metal_external_horizontal" },
       { "x": 3, "y": 4, "part": "wing_metal_external_horizontal" },
       { "x": 3, "y": 5, "part": "wing_metal_external_horizontal" },
@@ -1034,9 +1042,9 @@
     "blueprint": [
       "  |&       ",
       "! {|!      ",
-      "{-=G=BB147 ",
+      "{a=G=BB147 ",
       " TEFF--2S8>",
-      "{-=G=BB369 ",
+      "{b=G=BB369 ",
       "# {|#      ",
       "  |(       "
     ],
@@ -1100,7 +1108,9 @@
       "!": [ "wing_carbon_external_left" ],
       "&": [ "lit_wing_carbon_external_left" ],
       "#": [ "wing_carbon_external_right" ],
-      "(": [ "lit_wing_carbon_external_right" ]
+      "(": [ "lit_wing_carbon_external_right" ],
+      "a": [ "xlframe_vertical", "carbon_halfboard_vertical_left" ],
+      "b": [ "xlframe_vertical", "carbon_halfboard_vertical_right" ]
     },
     "items": [
       { "x": 0, "y": 0, "chance": 100, "item_groups": [ "pilot_bail_kit" ] },
@@ -1119,9 +1129,9 @@
     "blueprint": [
       "  |&       ",
       "  |b!      ",
-      "! |B=--147 ",
+      "! |B=aa147 ",
       "|-=FGET2S8>",
-      "# |B=--369 ",
+      "# |B=cc369 ",
       "  |b#      ",
       "  |(       "
     ],
@@ -1184,7 +1194,9 @@
       "!": [ "wing_carbon_external_left" ],
       "&": [ "lit_wing_carbon_external_left" ],
       "#": [ "wing_carbon_external_right" ],
-      "(": [ "lit_wing_carbon_external_right" ]
+      "(": [ "lit_wing_carbon_external_right" ],
+      "a": [ "xlframe_vertical", "carbon_halfboard_vertical_left" ],
+      "c": [ "xlframe_vertical", "carbon_halfboard_vertical_right" ]
     },
     "items": [
       { "x": 0, "y": 0, "chance": 100, "item_groups": [ "pilot_bail_kit" ] },
@@ -1354,12 +1366,12 @@
       {
         "x": -7,
         "y": -1,
-        "parts": [ "xlframe_vertical_2", "engine_turbine_large", "alternator_car", "carbon_halfboard_vertical" ]
+        "parts": [ "xlframe_vertical_2", "engine_turbine_large", "alternator_car", "carbon_halfboard_vertical_left" ]
       },
       {
         "x": -7,
         "y": 1,
-        "parts": [ "xlframe_vertical_2", "engine_turbine_large", "alternator_car", "carbon_halfboard_vertical" ]
+        "parts": [ "xlframe_vertical_2", "engine_turbine_large", "alternator_car", "carbon_halfboard_vertical_right" ]
       },
       { "x": -7, "y": -2, "parts": [ "xlframe_vertical_2", "bomber controls", "trunk_carbon" ] },
       { "x": -8, "y": -2, "parts": [ "xlframe_vertical_2", "carbon_halfboard_vertical_T_left" ] },
@@ -1410,7 +1422,7 @@
       { "x": -5, "y": -2, "part": "wing_carbon_external_horizontal" },
       { "x": -4, "y": -2, "part": "wing_carbon_external_left" },
       { "x": -8, "y": -1, "part": "lit_wing_carbon_external_horizontal" },
-      { "x": -7, "y": -1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical" ] },
+      { "x": -7, "y": -1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical_left" ] },
       { "x": -6, "y": -1, "parts": [ "xlframe_vertical", "carbon_halfboard_horizontal", "wing_carbon_horizontal" ] },
       {
         "x": -5,
@@ -1487,7 +1499,7 @@
       },
       { "x": 1, "y": 0, "part": "xlframe_vertical" },
       { "x": -8, "y": 1, "part": "lit_wing_carbon_external_horizontal" },
-      { "x": -7, "y": 1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical" ] },
+      { "x": -7, "y": 1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical_right" ] },
       { "x": -6, "y": 1, "parts": [ "xlframe_vertical", "carbon_halfboard_horizontal", "wing_carbon_horizontal" ] },
       {
         "x": -5,
@@ -1520,7 +1532,7 @@
       { "x": -6, "y": -1, "part": "wing_carbon_external_horizontal" },
       { "x": -5, "y": -1, "parts": [ "xlframe_vertical", "trunk_carbon" ] },
       { "x": -4, "y": -1, "parts": [ "xlframe_vertical", "carbon_halfboard_horizontal", "wing_carbon_horizontal" ] },
-      { "x": -3, "y": -1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical" ] },
+      { "x": -3, "y": -1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical_left" ] },
       { "x": -2, "y": -1, "part": "xlframe_vertical" },
       { "x": -1, "y": -1, "part": "xlframe_vertical" },
       { "x": 0, "y": -1, "parts": [ "xlframe_vertical", "door_vertical_left" ] },
@@ -1595,8 +1607,8 @@
         "parts": [ "xlframe_vertical", "trunk_carbon", "bomber controls", "wing_carbon_horizontal" ]
       },
       { "x": -4, "y": 1, "parts": [ "xlframe_vertical", "carbon_halfboard_horizontal", "wing_carbon_horizontal" ] },
-      { "x": -3, "y": 1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical" ] },
-      { "x": -2, "y": 1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical" ] },
+      { "x": -3, "y": 1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical_right" ] },
+      { "x": -2, "y": 1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical_right" ] },
       { "x": -1, "y": 1, "parts": [ "xlframe_vertical", "windshield_se" ] },
       { "x": 0, "y": 1, "parts": [ "xlframe_vertical", "door_vertical_right" ] },
       { "x": 1, "y": 1, "parts": [ "xlframe_ne", "windshield_ne" ] },
@@ -1765,7 +1777,7 @@
       {
         "x": -7,
         "y": -1,
-        "parts": [ "xlframe_vertical_2", "engine_turbine_large", "alternator_car", "carbon_halfboard_vertical" ]
+        "parts": [ "xlframe_vertical_2", "engine_turbine_large", "alternator_car", "carbon_halfboard_vertical_left" ]
       },
       { "x": -7, "y": 1, "part": "xlframe_vertical_2" },
       { "x": -7, "y": -2, "parts": [ "xlframe_vertical_2", "bomber controls", "trunk_carbon" ] },
@@ -1806,11 +1818,11 @@
       "         BBEi          ",
       "          BBBf         ",
       "          BBBBf        ",
-      " Bf    eIGIGIGIIhgGGa  ",
-      "BBBBfeRMdNNNNNPcTMbGGKa",
-      "IIIZZYXWTVTVTVTTTUTSGKK",
-      "BBBBAJRMQNNNNNPONMLGGKF",
-      " BA    JIGIGIGIIIHGGF  ",
+      " Bf    eojojojoohgjka  ",
+      "BBBBfeRMdNNNNNPcTMbGkKa",
+      "IIIZZYXWTVTVTVTTTUTSlKK",
+      "BBBBAJRMQNNNNNPONMLGmKF",
+      " BA    JpnpnpnpppHnmF  ",
       "          BBBBA        ",
       "          BBBA         ",
       "         BBEC          ",
@@ -1856,7 +1868,14 @@
       "f": [ "wing_metal_external_left" ],
       "g": [ "xlframe_vertical", "board_nw", "roof" ],
       "h": [ "xlframe_vertical", "hatch", "roof" ],
-      "i": [ "xlframe_vertical", "halfboard_vertical", "wheel_small" ]
+      "i": [ "xlframe_vertical", "halfboard_vertical", "wheel_small" ],
+      "j": [ "xlframe_vertical", "windshield_vertical_left", "roof" ],
+      "k": [ "xlframe_vertical", "windshield_nw", "roof" ],
+      "l": [ "xlframe_vertical", "windshield_horizontal_front", "roof" ],
+      "m": [ "xlframe_vertical", "windshield_ne", "roof" ],
+      "n": [ "xlframe_vertical", "windshield_vertical_right", "roof" ],
+      "o": [ "xlframe_vertical", "board_vertical_left", "roof" ],
+      "p": [ "xlframe_vertical", "board_vertical_right", "roof" ]
     }
   },
   {
@@ -1882,13 +1901,13 @@
       " AAAu                AAAAAAA             ",
       " AAAA                AAAAAAAu            ",
       " AAAAu               AAAAAAAA            ",
-      " AAAAA       4EEEEEFEIEHFGFEFEFEEEqE!2   ",
-      " AAAAA4EETTTEEgMlLQRQRQSQRQLPOPOLQNpFFF2 ",
-      "  4EEaagNNNNNLgnmXQRQRQSQRQLPOPOLQlLNkFF2",
-      "jiiiiiigNhhhNLgfNSeSeSeSeSeSeSeSNSNdcbFF9",
-      "  3EEaagNNNNNLgZYXQRQRQWQRQLPOPOLVELNUFF1",
-      " AAAAA3EETTTEEgRRLQRQRQSQRQLPOPOLNMLFFF1 ",
-      " AAAAA       3EEEEEFEIEHFGFEFEFEEE!E!1   ",
+      " AAAAA       4GGGGGzGzGHzGzGzGzGGGqG!2   ",
+      " AAAAA4EETTTEEgMlLQRQRQSQRQLPOPOLQNpzz02 ",
+      "  4EEaagNNNNNLgnmXQRQRQSQRQLPOPOLQlLNkF02",
+      "jiiiiiigNhhhNLgfNSeSeSeSeSeSeSeSNSNdcbFI9",
+      "  3EEaagNNNNNLgZYXQRQRQWQRQLPOPOLVELNUF51",
+      " AAAAA3EETTTEEgRRLQRQRQSQRQLPOPOLNML6651 ",
+      " AAAAA       3yyyyy6y6y76y6y6y6yyy8y81   ",
       " AAAAv               AAAAAAAA            ",
       " AAAA                AAAAAAAv            ",
       " AAAv                AAAAAAA             ",
@@ -1927,8 +1946,8 @@
       "4": [ "xlframe_vertical", "board_sw", "roof" ],
       "E": [ "xlframe_vertical", "board_vertical", "roof" ],
       "F": [ "xlframe_vertical", "windshield", "roof" ],
-      "G": [ "xlframe_vertical", "board_vertical", "roof" ],
-      "H": [ "xlframe_vertical", "board_vertical", "hatch", "roof" ],
+      "G": [ "xlframe_vertical", "board_vertical_left", "roof" ],
+      "H": [ "xlframe_vertical", "board_vertical_left", "hatch", "roof" ],
       "I": [ "xlframe_vertical", "windshield_horizontal_front", "roof" ],
       "J": [ "xlframe_vertical", "windshield_vertical_left" ],
       "K": [ "xlframe_vertical", "windshield_sw" ],
@@ -1977,7 +1996,14 @@
       "u": [ "lit_wing_metal_external_left" ],
       "v": [ "lit_wing_metal_external_right" ],
       "w": [ "lit_wing_metal_external_horizontal" ],
-      "!": [ "xlframe_vertical", "halfboard_vertical", "roof" ]
+      "!": [ "xlframe_vertical", "halfboard_vertical_left", "roof" ],
+      "y": [ "xlframe_vertical", "board_vertical_right", "roof" ],
+      "z": [ "xlframe_vertical", "windshield_vertical_left", "roof" ],
+      "0": [ "xlframe_vertical", "windshield_nw", "roof" ],
+      "5": [ "xlframe_vertical", "windshield_ne", "roof" ],
+      "6": [ "xlframe_vertical", "windshield_vertical_right", "roof" ],
+      "7": [ "xlframe_vertical", "board_vertical_right", "hatch", "roof" ],
+      "8": [ "xlframe_vertical", "halfboard_vertical_right", "roof" ]
     },
     "color_palette": "aircraft_commercial",
     "items": [
@@ -2067,13 +2093,13 @@
       " AAAu                AAAAAAA             ",
       " AAAA                AAAAAAAu            ",
       " AAAAu               AAAAAAAA            ",
-      " AAAAA       4EEEEEEEEEEEGEEEEEEEEqE!2   ",
-      " AAAAA4EETTTEEhhhhhhhhhShhhLhhhhLSNpFFF2 ",
-      "  4EEaaghhhhhhhhhhhhhhhShhhLhhhhLSlLNkFF2",
-      "jiiiiiigSSSSSSSSSSSSSSSSSSSSSSSSNSNdcbFF9",
-      "  3EEaaghhhhhhhhhhhhhhhShhhLhhhhLVELNUFF1",
-      " AAAAA3EETTTEEhhhhhhhhhShhhLhhhhLNMLFFF1 ",
-      " AAAAA       3EEEEEEEEEEEGEEEEEEEE!E!1   ",
+      " AAAAA       4GGGGGGGGGGGGGGGGGGGGqG!2   ",
+      " AAAAA4EETTTEEhhhhhhhhhShhhLhhhhLSNpzz02 ",
+      "  4EEaaghhhhhhhhhhhhhhhShhhLhhhhLSlLNkF02",
+      "jiiiiiigSSSSSSSSSSSSSSSSSSSSSSSSNSNdcbFI9",
+      "  3EEaaghhhhhhhhhhhhhhhShhhLhhhhLVELNUF51",
+      " AAAAA3EETTTEEhhhhhhhhhShhhLhhhhLNML6651 ",
+      " AAAAA       3yyyyyyyyyyyyyyyyyyyy7y71   ",
       " AAAAv               AAAAAAAA            ",
       " AAAA                AAAAAAAv            ",
       " AAAv                AAAAAAA             ",
@@ -2112,7 +2138,7 @@
       "4": [ "xlframe_vertical", "board_sw", "roof" ],
       "E": [ "xlframe_vertical", "board_vertical", "roof" ],
       "F": [ "xlframe_vertical", "windshield", "roof" ],
-      "G": [ "xlframe_vertical", "board_vertical", "roof" ],
+      "G": [ "xlframe_vertical", "board_vertical_left", "roof" ],
       "H": [ "xlframe_vertical", "board_vertical", "hatch", "roof" ],
       "I": [ "xlframe_vertical", "windshield_horizontal_front", "roof" ],
       "J": [ "xlframe_vertical", "windshield_vertical_left" ],
@@ -2162,7 +2188,13 @@
       "u": [ "lit_wing_metal_external_left" ],
       "v": [ "lit_wing_metal_external_right" ],
       "w": [ "lit_wing_metal_external_horizontal" ],
-      "!": [ "xlframe_vertical", "halfboard_vertical", "roof" ]
+      "!": [ "xlframe_vertical", "halfboard_vertical_left", "roof" ],
+      "y": [ "xlframe_vertical", "board_vertical_right", "roof" ],
+      "z": [ "xlframe_vertical", "windshield_vertical_left", "roof" ],
+      "0": [ "xlframe_vertical", "windshield_nw", "roof" ],
+      "5": [ "xlframe_vertical", "windshield_ne", "roof" ],
+      "6": [ "xlframe_vertical", "windshield_vertical_right", "roof" ],
+      "7": [ "xlframe_vertical", "halfboard_vertical_right", "roof" ]
     },
     "color_palette": "aircraft_commercial"
   },
@@ -2314,21 +2346,25 @@
       {
         "x": -9,
         "y": -1,
-        "parts": [ "xlframe_vertical", "carbon_halfboard_vertical", "wheel_mount_medium", "wheel" ]
+        "parts": [ "xlframe_vertical", "carbon_halfboard_vertical_left", "wheel_mount_medium", "wheel" ]
       },
-      { "x": -9, "y": 1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical", "wheel_mount_medium", "wheel" ] },
+      {
+        "x": -9,
+        "y": 1,
+        "parts": [ "xlframe_vertical", "carbon_halfboard_vertical_right", "wheel_mount_medium", "wheel" ]
+      },
       { "x": -9, "y": 0, "parts": [ "xlframe_vertical", "carbon_halfboard_horizontal_rear" ] },
       { "x": -9, "y": -3, "part": "wing_carbon_external_horizontal" },
       { "x": -9, "y": 3, "part": "wing_carbon_external_horizontal" },
       {
         "x": -10,
         "y": -1,
-        "parts": [ "xlframe_vertical_2", "carbon_halfboard_vertical", "engine_turbine_large", "alternator_car" ]
+        "parts": [ "xlframe_vertical_2", "carbon_halfboard_vertical_left", "engine_turbine_large", "alternator_car" ]
       },
       {
         "x": -10,
         "y": 1,
-        "parts": [ "xlframe_vertical_2", "carbon_halfboard_vertical", "engine_turbine_large", "alternator_car" ]
+        "parts": [ "xlframe_vertical_2", "carbon_halfboard_vertical_right", "engine_turbine_large", "alternator_car" ]
       },
       { "x": -11, "y": -1, "part": "jet_thruster_external" },
       { "x": -11, "y": 1, "part": "jet_thruster_external" },

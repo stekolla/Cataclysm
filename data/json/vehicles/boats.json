@@ -24,50 +24,78 @@
       { "x": 0, "y": 0, "parts": [ "frame_cross", "seat", "seatbelt", "controls", "dashboard", "roof", "metal_boat_hull" ] },
       { "x": 0, "y": 1, "parts": [ "frame_cross", "seat", "seatbelt", "roof", "metal_boat_hull" ] },
       { "x": 0, "y": 2, "parts": [ "frame_cross", "seat", "seatbelt", "roof", "metal_boat_hull" ] },
-      { "x": 0, "y": 3, "parts": [ "frame_vertical", "door", "metal_boat_hull" ] },
-      { "x": 0, "y": -1, "parts": [ "frame_vertical", "door", "metal_boat_hull" ] },
-      { "x": 1, "y": -1, "parts": [ "frame_vertical", "windshield", "wheel_mount_medium_steerable", "wheel_wide" ] },
-      { "x": 1, "y": 0, "parts": [ "frame_cross", "windshield", "metal_boat_hull" ] },
-      { "x": 1, "y": 1, "parts": [ "frame_cross", "windshield", "metal_boat_hull" ] },
-      { "x": 1, "y": 2, "parts": [ "frame_cross", "windshield", "metal_boat_hull" ] },
-      { "x": 1, "y": 3, "parts": [ "frame_vertical", "windshield", "wheel_mount_medium_steerable", "wheel_wide" ] },
+      { "x": 0, "y": 3, "parts": [ "frame_vertical", "door_front_right", "metal_boat_hull" ] },
+      { "x": 0, "y": -1, "parts": [ "frame_vertical", "door_front_left", "metal_boat_hull" ] },
+      {
+        "x": 1,
+        "y": -1,
+        "parts": [ "frame_vertical", "windshield_nw", "wheel_mount_medium_steerable", "wheel_wide" ]
+      },
+      { "x": 1, "y": 0, "parts": [ "frame_cross", "windshield_horizontal_front", "metal_boat_hull" ] },
+      { "x": 1, "y": 1, "parts": [ "frame_cross", "windshield_horizontal_front", "metal_boat_hull" ] },
+      { "x": 1, "y": 2, "parts": [ "frame_cross", "windshield_horizontal_front", "metal_boat_hull" ] },
+      { "x": 1, "y": 3, "parts": [ "frame_vertical", "windshield_ne", "wheel_mount_medium_steerable", "wheel_wide" ] },
       { "x": 2, "y": -1, "parts": [ "frame_nw", "halfboard_nw", "metal_boat_hull" ] },
-      { "x": 2, "y": 0, "parts": [ "frame_horizontal", "halfboard_horizontal", "headlight", "metal_boat_hull" ] },
+      {
+        "x": 2,
+        "y": 0,
+        "parts": [ "frame_horizontal", "halfboard_horizontal_front", "headlight", "metal_boat_hull" ]
+      },
       {
         "x": 2,
         "y": 1,
-        "parts": [ "frame_horizontal", "halfboard_horizontal", "metal_boat_hull", "engine_v6", "alternator_truck", "battery_car" ]
+        "parts": [ "frame_horizontal", "halfboard_horizontal_front", "metal_boat_hull", "engine_v6", "alternator_truck", "battery_car" ]
       },
-      { "x": 2, "y": 2, "parts": [ "frame_horizontal", "halfboard_horizontal", "headlight", "metal_boat_hull" ] },
+      {
+        "x": 2,
+        "y": 2,
+        "parts": [ "frame_horizontal", "halfboard_horizontal_front", "headlight", "metal_boat_hull" ]
+      },
       { "x": 2, "y": 3, "parts": [ "frame_ne", "halfboard_ne", "metal_boat_hull" ] },
       {
         "x": -1,
         "y": -1,
-        "parts": [ "frame_vertical", "windshield", "metal_boat_hull", { "part": "tank", "fuel": "gasoline" } ]
+        "parts": [ "frame_vertical", "windshield_sw", "metal_boat_hull", { "part": "tank", "fuel": "gasoline" } ]
       },
-      { "x": -1, "y": 0, "parts": [ "frame_cross", "windshield", "metal_boat_hull" ] },
-      { "x": -1, "y": 1, "parts": [ "frame_cross", "windshield", "metal_boat_hull" ] },
-      { "x": -1, "y": 2, "parts": [ "frame_cross", "windshield", "metal_boat_hull" ] },
+      { "x": -1, "y": 0, "parts": [ "frame_cross", "windshield_horizontal_rear", "metal_boat_hull" ] },
+      { "x": -1, "y": 1, "parts": [ "frame_cross", "windshield_horizontal_rear", "metal_boat_hull" ] },
+      { "x": -1, "y": 2, "parts": [ "frame_cross", "windshield_horizontal_rear", "metal_boat_hull" ] },
       {
         "x": -1,
         "y": 3,
-        "parts": [ "frame_vertical", "windshield", "metal_boat_hull", { "part": "tank", "fuel": "gasoline" } ]
+        "parts": [ "frame_vertical", "windshield_se", "metal_boat_hull", { "part": "tank", "fuel": "gasoline" } ]
       },
-      { "x": -2, "y": -1, "parts": [ "frame_vertical", "halfboard_vertical", "metal_boat_hull" ] },
+      { "x": -2, "y": -1, "parts": [ "frame_vertical", "halfboard_vertical_left", "metal_boat_hull" ] },
       { "x": -2, "y": 0, "parts": [ "frame_cross", "cargo_space", "metal_boat_hull" ] },
       { "x": -2, "y": 1, "parts": [ "frame_cross", "cargo_space", "metal_boat_hull" ] },
       { "x": -2, "y": 2, "parts": [ "frame_cross", "cargo_space", "metal_boat_hull" ] },
-      { "x": -2, "y": 3, "parts": [ "frame_vertical", "halfboard_vertical", "metal_boat_hull" ] },
-      { "x": -3, "y": -1, "parts": [ "frame_vertical", "halfboard_vertical", "wheel_mount_medium", "wheel_wide" ] },
+      { "x": -2, "y": 3, "parts": [ "frame_vertical", "halfboard_vertical_right", "metal_boat_hull" ] },
+      {
+        "x": -3,
+        "y": -1,
+        "parts": [ "frame_vertical", "halfboard_vertical_left", "wheel_mount_medium", "wheel_wide" ]
+      },
       { "x": -3, "y": 0, "parts": [ "frame_cross", "cargo_space", "metal_boat_hull" ] },
       { "x": -3, "y": 1, "parts": [ "frame_cross", "cargo_space", "metal_boat_hull" ] },
       { "x": -3, "y": 2, "parts": [ "frame_cross", "cargo_space", "metal_boat_hull" ] },
-      { "x": -3, "y": 3, "parts": [ "frame_vertical", "halfboard_vertical", "wheel_mount_medium", "wheel_wide" ] },
-      { "x": -4, "y": -1, "parts": [ "frame_vertical", "halfboard_vertical", "wheel_mount_medium", "wheel_wide" ] },
+      {
+        "x": -3,
+        "y": 3,
+        "parts": [ "frame_vertical", "halfboard_vertical_right", "wheel_mount_medium", "wheel_wide" ]
+      },
+      {
+        "x": -4,
+        "y": -1,
+        "parts": [ "frame_vertical", "halfboard_vertical_left", "wheel_mount_medium", "wheel_wide" ]
+      },
       { "x": -4, "y": 0, "parts": [ "frame_cross", "cargo_space", "metal_boat_hull" ] },
       { "x": -4, "y": 1, "parts": [ "frame_cross", "cargo_space", "metal_boat_hull" ] },
       { "x": -4, "y": 2, "parts": [ "frame_cross", "cargo_space", "metal_boat_hull" ] },
-      { "x": -4, "y": 3, "parts": [ "frame_vertical", "halfboard_vertical", "wheel_mount_medium", "wheel_wide" ] },
+      {
+        "x": -4,
+        "y": 3,
+        "parts": [ "frame_vertical", "halfboard_vertical_right", "wheel_mount_medium", "wheel_wide" ]
+      },
       { "x": -5, "y": -1, "parts": [ "frame_sw", "halfboard_sw", "metal_boat_hull" ] },
       { "x": -5, "y": 0, "parts": [ "frame_cross", "cargo_space", "metal_boat_hull" ] },
       { "x": -5, "y": 1, "parts": [ "frame_cross", "cargo_space", "metal_boat_hull" ] },
@@ -227,7 +255,7 @@
         "y": 0,
         "parts": [ "frame_cross", "aluminium_boat_hull", "seat", "seatbelt", "controls", "dashboard" ]
       },
-      { "x": 1, "y": 0, "parts": [ "frame_cross", "aluminium_boat_hull", "windshield" ] },
+      { "x": 1, "y": 0, "parts": [ "frame_cross", "aluminium_boat_hull", "windshield_horizontal_front" ] },
       { "x": 2, "y": 0, "parts": [ "frame_vertical", "aluminium_boat_hull" ] },
       { "x": -2, "y": 1, "parts": [ "frame_se", "aluminium_boat_hull" ] },
       { "x": -1, "y": 1, "parts": [ "frame_vertical", "aluminium_boat_hull" ] },
@@ -269,7 +297,7 @@
         "y": 0,
         "parts": [ "xlframe_cross", "hovercraft_section", "seat", "seatbelt", "controls", "dashboard" ]
       },
-      { "x": 1, "y": 0, "parts": [ "xlframe_cross", "hovercraft_section", "windshield" ] },
+      { "x": 1, "y": 0, "parts": [ "xlframe_cross", "hovercraft_section", "windshield_horizontal_front" ] },
       { "x": 2, "y": 0, "parts": [ "xlframe_vertical", "hovercraft_section" ] },
       { "x": -2, "y": 1, "parts": [ "xlframe_se", "hovercraft_section" ] },
       { "x": -1, "y": 1, "parts": [ "xlframe_vertical", "hovercraft_section" ] },
@@ -340,7 +368,7 @@
     "flags": [ "VEHICLE_NO_LOCKS" ],
     "color_palette": "wooden_standard",
     "parts": [
-      { "x": -9, "y": 0, "parts": [ "frame_wood_horizontal", "windshield", "v_curtain", "boat_board" ] },
+      { "x": -9, "y": 0, "parts": [ "frame_wood_horizontal", "windshield_horizontal_rear", "v_curtain", "boat_board" ] },
       { "x": -8, "y": 0, "parts": [ "frame_wood_vertical", "wooden_aisle_vertical", "roof_wood", "boat_board" ] },
       { "x": -7, "y": 0, "parts": [ "frame_wood_vertical", "wooden_aisle_vertical", "roof_wood", "boat_board" ] },
       { "x": -6, "y": 0, "parts": [ "frame_wood_vertical", "wooden_aisle_vertical", "roof_wood", "boat_board" ] },
@@ -707,7 +735,11 @@
         "y": 0,
         "parts": [ "frame_cross", "seat", "seatbelt", "controls", "dashboard", "vehicle_clock", "horn_car", "hdroof", "metal_boat_hull" ]
       },
-      { "x": 1, "y": 0, "parts": [ "frame_horizontal", "reinforced_windshield", "plating_steel", "metal_boat_hull" ] },
+      {
+        "x": 1,
+        "y": 0,
+        "parts": [ "frame_horizontal", "reinforced_windshield_horizontal_front", "plating_steel", "metal_boat_hull" ]
+      },
       { "x": 2, "y": 0, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": 3, "y": 0, "parts": [ "frame_se", "hdhalfboard_se", "metal_boat_hull" ] },
       { "x": 4, "y": 0, "parts": [ "frame_nw", "hdhalfboard_nw", "metal_boat_hull" ] },
@@ -785,7 +817,11 @@
         "y": 2,
         "parts": [ "frame_cross", "seat", "seatbelt", "controls_electronic", "hdroof", "metal_boat_hull" ]
       },
-      { "x": 1, "y": 2, "parts": [ "frame_horizontal", "reinforced_windshield", "plating_steel", "metal_boat_hull" ] },
+      {
+        "x": 1,
+        "y": 2,
+        "parts": [ "frame_horizontal", "reinforced_windshield_horizontal_front", "plating_steel", "metal_boat_hull" ]
+      },
       { "x": 2, "y": 2, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": 3, "y": 2, "parts": [ "frame_sw", "hdhalfboard_sw", "metal_boat_hull" ] },
       { "x": 4, "y": 2, "parts": [ "frame_ne", "hdhalfboard_ne", "metal_boat_hull" ] },
@@ -793,9 +829,17 @@
       { "x": -5, "y": 3, "parts": [ "frame_vertical", "metal_boat_hull" ] },
       { "x": -4, "y": 3, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
       { "x": -3, "y": 3, "parts": [ "frame_se", "hdhalfboard_se", "plating_steel", "metal_boat_hull" ] },
-      { "x": -2, "y": 3, "parts": [ "frame_vertical", "reinforced_windshield", "plating_steel", "metal_boat_hull" ] },
+      {
+        "x": -2,
+        "y": 3,
+        "parts": [ "frame_vertical", "reinforced_windshield_vertical_right", "plating_steel", "metal_boat_hull" ]
+      },
       { "x": -1, "y": 3, "parts": [ "frame_vertical", "hdhatch_right", "plating_steel", "metal_boat_hull" ] },
-      { "x": 0, "y": 3, "parts": [ "frame_vertical", "reinforced_windshield", "plating_steel", "metal_boat_hull" ] },
+      {
+        "x": 0,
+        "y": 3,
+        "parts": [ "frame_vertical", "reinforced_windshield_vertical_right", "plating_steel", "metal_boat_hull" ]
+      },
       { "x": 1, "y": 3, "parts": [ "frame_ne", "hdhalfboard_ne", "plating_steel", "metal_boat_hull" ] },
       { "x": 2, "y": 3, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
       { "x": 3, "y": 3, "parts": [ "frame_ne", "hdhalfboard_ne", "metal_boat_hull" ] },
@@ -803,9 +847,17 @@
       { "x": -5, "y": -1, "parts": [ "frame_vertical", "metal_boat_hull" ] },
       { "x": -4, "y": -1, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
       { "x": -3, "y": -1, "parts": [ "frame_sw", "hdhalfboard_sw", "plating_steel", "metal_boat_hull" ] },
-      { "x": -2, "y": -1, "parts": [ "frame_vertical", "reinforced_windshield", "plating_steel", "metal_boat_hull" ] },
+      {
+        "x": -2,
+        "y": -1,
+        "parts": [ "frame_vertical", "reinforced_windshield_vertical_left", "plating_steel", "metal_boat_hull" ]
+      },
       { "x": -1, "y": -1, "parts": [ "frame_vertical", "hdhatch_left", "plating_steel", "metal_boat_hull" ] },
-      { "x": 0, "y": -1, "parts": [ "frame_vertical", "reinforced_windshield", "plating_steel", "metal_boat_hull" ] },
+      {
+        "x": 0,
+        "y": -1,
+        "parts": [ "frame_vertical", "reinforced_windshield_vertical_left", "plating_steel", "metal_boat_hull" ]
+      },
       { "x": 1, "y": -1, "parts": [ "frame_nw", "hdhalfboard_nw", "plating_steel", "metal_boat_hull" ] },
       { "x": 2, "y": -1, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
       { "x": 3, "y": -1, "parts": [ "frame_nw", "hdhalfboard_nw", "metal_boat_hull" ] }
@@ -882,7 +934,7 @@
           "metal_boat_hull"
         ]
       },
-      { "x": 1, "y": 0, "parts": [ "frame_horizontal", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": 1, "y": 0, "parts": [ "frame_horizontal", "reinforced_windshield_horizontal_front", "metal_boat_hull" ] },
       { "x": 2, "y": 0, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": 3, "y": 0, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": 4, "y": 0, "parts": [ "frame_horizontal", "hdhalfboard_horizontal", "metal_boat_hull" ] },
@@ -942,7 +994,7 @@
       },
       { "x": -1, "y": 1, "parts": [ "frame_cross", "aisle_vertical", "hdroof", "light_blue", "metal_boat_hull" ] },
       { "x": 0, "y": 1, "parts": [ "frame_cross", "aisle_vertical", "hdroof", "metal_boat_hull" ] },
-      { "x": 1, "y": 1, "parts": [ "frame_horizontal", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": 1, "y": 1, "parts": [ "frame_horizontal", "reinforced_windshield_horizontal_front", "metal_boat_hull" ] },
       { "x": 2, "y": 1, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       {
         "x": 3,
@@ -987,10 +1039,10 @@
       { "x": -6, "y": 2, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
       { "x": -5, "y": 2, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": -4, "y": 2, "parts": [ "frame_se", "hdhalfboard_se", "metal_boat_hull" ] },
-      { "x": -3, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
-      { "x": -2, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": -3, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_right", "metal_boat_hull" ] },
+      { "x": -2, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_right", "metal_boat_hull" ] },
       { "x": -1, "y": 2, "parts": [ "frame_vertical", "hdhatch_right", "metal_boat_hull" ] },
-      { "x": 0, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": 0, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_right", "metal_boat_hull" ] },
       { "x": 1, "y": 2, "parts": [ "frame_ne", "hdhalfboard_ne", "metal_boat_hull" ] },
       { "x": 2, "y": 2, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": 3, "y": 2, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
@@ -1080,7 +1132,11 @@
         "y": -1,
         "parts": [ "frame_cross", "seat", "seatbelt", "controls_electronic", "hdroof", "metal_boat_hull" ]
       },
-      { "x": 1, "y": -1, "parts": [ "frame_horizontal", "reinforced_windshield", "metal_boat_hull" ] },
+      {
+        "x": 1,
+        "y": -1,
+        "parts": [ "frame_horizontal", "reinforced_windshield_horizontal_front", "metal_boat_hull" ]
+      },
       { "x": 2, "y": -1, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       {
         "x": 3,
@@ -1125,10 +1181,10 @@
       { "x": -6, "y": -2, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
       { "x": -5, "y": -2, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": -4, "y": -2, "parts": [ "frame_sw", "hdhalfboard_sw", "metal_boat_hull" ] },
-      { "x": -3, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
-      { "x": -2, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": -3, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_left", "metal_boat_hull" ] },
+      { "x": -2, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_left", "metal_boat_hull" ] },
       { "x": -1, "y": -2, "parts": [ "frame_vertical", "hdhatch_left", "metal_boat_hull" ] },
-      { "x": 0, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": 0, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_left", "metal_boat_hull" ] },
       { "x": 1, "y": -2, "parts": [ "frame_nw", "hdhalfboard_nw", "metal_boat_hull" ] },
       { "x": 2, "y": -2, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": 3, "y": -2, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
@@ -1261,7 +1317,7 @@
         "y": 0,
         "parts": [ "frame_cross", "seat", "seatbelt", "controls", "dashboard", "vehicle_clock", "horn_big", "hdroof", "metal_boat_hull" ]
       },
-      { "x": 1, "y": 0, "parts": [ "frame_horizontal", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": 1, "y": 0, "parts": [ "frame_horizontal", "reinforced_windshield_horizontal_front", "metal_boat_hull" ] },
       { "x": 2, "y": 0, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": 3, "y": 0, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": 4, "y": 0, "parts": [ "frame_horizontal", "hdhalfboard_horizontal", "metal_boat_hull" ] },
@@ -1326,7 +1382,7 @@
       },
       { "x": -1, "y": 1, "parts": [ "frame_cross", "aisle_vertical", "hdroof", "light_blue", "metal_boat_hull" ] },
       { "x": 0, "y": 1, "parts": [ "frame_cross", "aisle_vertical", "hdroof", "metal_boat_hull" ] },
-      { "x": 1, "y": 1, "parts": [ "frame_horizontal", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": 1, "y": 1, "parts": [ "frame_horizontal", "reinforced_windshield_horizontal_front", "metal_boat_hull" ] },
       { "x": 2, "y": 1, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       {
         "x": 3,
@@ -1371,10 +1427,10 @@
       { "x": -6, "y": 2, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
       { "x": -5, "y": 2, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": -4, "y": 2, "parts": [ "frame_se", "hdhalfboard_se", "metal_boat_hull" ] },
-      { "x": -3, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
-      { "x": -2, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": -3, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_right", "metal_boat_hull" ] },
+      { "x": -2, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_right", "metal_boat_hull" ] },
       { "x": -1, "y": 2, "parts": [ "frame_vertical", "hdhatch_right", "metal_boat_hull" ] },
-      { "x": 0, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": 0, "y": 2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_right", "metal_boat_hull" ] },
       { "x": 1, "y": 2, "parts": [ "frame_ne", "hdhalfboard_ne", "metal_boat_hull" ] },
       { "x": 2, "y": 2, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": 3, "y": 2, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
@@ -1464,7 +1520,11 @@
         "y": -1,
         "parts": [ "frame_cross", "seat", "seatbelt", "controls_electronic", "hdroof", "metal_boat_hull" ]
       },
-      { "x": 1, "y": -1, "parts": [ "frame_horizontal", "reinforced_windshield", "metal_boat_hull" ] },
+      {
+        "x": 1,
+        "y": -1,
+        "parts": [ "frame_horizontal", "reinforced_windshield_horizontal_front", "metal_boat_hull" ]
+      },
       { "x": 2, "y": -1, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       {
         "x": 3,
@@ -1509,10 +1569,10 @@
       { "x": -6, "y": -2, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
       { "x": -5, "y": -2, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": -4, "y": -2, "parts": [ "frame_sw", "hdhalfboard_sw", "metal_boat_hull" ] },
-      { "x": -3, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
-      { "x": -2, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": -3, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_left", "metal_boat_hull" ] },
+      { "x": -2, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_left", "metal_boat_hull" ] },
       { "x": -1, "y": -2, "parts": [ "frame_vertical", "hdhatch_left", "metal_boat_hull" ] },
-      { "x": 0, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield", "metal_boat_hull" ] },
+      { "x": 0, "y": -2, "parts": [ "frame_vertical", "reinforced_windshield_vertical_left", "metal_boat_hull" ] },
       { "x": 1, "y": -2, "parts": [ "frame_nw", "hdhalfboard_nw", "metal_boat_hull" ] },
       { "x": 2, "y": -2, "parts": [ "frame_cross", "aisle_vertical", "metal_boat_hull" ] },
       { "x": 3, "y": -2, "parts": [ "frame_vertical", "hdhalfboard_vertical", "metal_boat_hull" ] },
@@ -1639,7 +1699,7 @@
           "metal_boat_hull"
         ]
       },
-      { "x": 1, "y": 0, "parts": [ "xlframe_vertical", "windshield", "metal_boat_hull" ] },
+      { "x": 1, "y": 0, "parts": [ "xlframe_vertical", "windshield_horizontal_front", "metal_boat_hull" ] },
       { "x": 2, "y": 0, "parts": [ "xlframe_horizontal", "metal_boat_hull" ] },
       { "x": 3, "y": 0, "parts": [ "xlframe_horizontal", "metal_boat_hull" ] },
       {
@@ -1660,7 +1720,7 @@
           "metal_boat_hull"
         ]
       },
-      { "x": 1, "y": 1, "parts": [ "xlframe_vertical", "windshield", "metal_boat_hull" ] },
+      { "x": 1, "y": 1, "parts": [ "xlframe_vertical", "windshield_horizontal_front", "metal_boat_hull" ] },
       { "x": 2, "y": 1, "parts": [ "xlframe_horizontal", "metal_boat_hull" ] },
       { "x": 3, "y": 1, "parts": [ "xlframe_horizontal", "metal_boat_hull" ] },
       { "x": -1, "y": 2, "parts": [ "xlframe_vertical", "metal_boat_hull" ] },
@@ -1713,7 +1773,7 @@
         "y": 0,
         "parts": [ "xlframe_vertical", "seat", "seatbelt", "controls", "dashboard", "carbonfiber_boat_hull" ]
       },
-      { "x": 1, "y": 0, "parts": [ "xlframe_vertical", "windshield", "carbonfiber_boat_hull" ] },
+      { "x": 1, "y": 0, "parts": [ "xlframe_vertical", "windshield_horizontal_front", "carbonfiber_boat_hull" ] },
       { "x": 2, "y": 0, "parts": [ "xlframe_horizontal", "carbonfiber_boat_hull" ] },
       { "x": 3, "y": 0, "parts": [ "xlframe_horizontal", "carbonfiber_boat_hull" ] },
       {
@@ -1965,16 +2025,16 @@
         "y": -1,
         "parts": [ "frame_horizontal", "storage_battery_mount", "storage_battery_removable", "board_sw", "metal_boat_hull" ]
       },
-      { "x": -1, "y": -1, "parts": [ "frame_vertical", "board_vertical", "metal_boat_hull" ] },
-      { "x": 0, "y": -1, "parts": [ "frame_vertical", "board_vertical", "metal_boat_hull" ] },
+      { "x": -1, "y": -1, "parts": [ "frame_vertical", "board_vertical_left", "metal_boat_hull" ] },
+      { "x": 0, "y": -1, "parts": [ "frame_vertical", "board_vertical_left", "metal_boat_hull" ] },
       { "x": 1, "y": -1, "parts": [ "frame_horizontal", "board_nw", "metal_boat_hull" ] },
       {
         "x": -2,
         "y": 1,
         "parts": [ "frame_horizontal", "storage_battery_mount", "storage_battery_removable", "board_se", "metal_boat_hull" ]
       },
-      { "x": -1, "y": 1, "parts": [ "frame_vertical", "board_vertical", "metal_boat_hull" ] },
-      { "x": 0, "y": 1, "parts": [ "frame_vertical", "board_vertical", "metal_boat_hull" ] },
+      { "x": -1, "y": 1, "parts": [ "frame_vertical", "board_vertical_right", "metal_boat_hull" ] },
+      { "x": 0, "y": 1, "parts": [ "frame_vertical", "board_vertical_right", "metal_boat_hull" ] },
       { "x": 1, "y": 1, "parts": [ "frame_horizontal", "board_ne", "metal_boat_hull" ] }
     ],
     "items": [  ]
@@ -1985,13 +2045,13 @@
     "name": "Carbon Catamaran",
     "//design": { "description": "A lightweight twin-hulled boat with a broad deck between its carbon hulls." },
     "blueprint": [
-      "y======-++---u",
+      "y======-+a---u",
       "/.CeeC#......$",
       "<I_cc_>___I__!",
       "'_____[___S__!",
       "<I____>___I__!",
       "/.ssss#......$",
-      "b======-++---n"
+      "bhhhhhhgdfgggn"
     ],
     "blueprint_origin": { "x": 10, "y": 3 },
     "palette": {
@@ -2005,12 +2065,12 @@
       "<": [ "frame_carbon_horizontal", "carbon_board_horizontal_rear" ],
       "/": [ "frame_carbon_horizontal", "carbon_board_horizontal_rear", "carbonfiber_boat_hull" ],
       "[": [ "frame_carbon_horizontal", "door_carbon_opaque" ],
-      "+": [ "frame_carbon_horizontal", "door_carbon", "carbonfiber_boat_hull" ],
+      "+": [ "frame_carbon_horizontal", "door_carbon_rear_left", "carbonfiber_boat_hull" ],
       "s": [ "frame_carbon_horizontal", "bed", "roof_carbon", "carbonfiber_boat_hull" ],
       "!": [ "frame_carbon_horizontal", "carbon_halfboard_horizontal_2_front" ],
       "$": [ "frame_carbon_horizontal", "carbon_halfboard_horizontal_2_front", "carbonfiber_boat_hull" ],
-      "-": [ "frame_carbon_horizontal", "carbon_halfboard_vertical", "carbonfiber_boat_hull" ],
-      "=": [ "frame_carbon_horizontal", "carbon_board_vertical", "carbonfiber_boat_hull" ],
+      "-": [ "frame_carbon_horizontal", "carbon_halfboard_vertical_left", "carbonfiber_boat_hull" ],
+      "=": [ "frame_carbon_horizontal", "carbon_board_vertical_left", "carbonfiber_boat_hull" ],
       "I": [ "frame_carbon_horizontal", "box_carbon", "roof_carbon" ],
       "y": [ "frame_carbon_horizontal", "carbon_board_sw", "carbonfiber_boat_hull" ],
       "b": [ "frame_carbon_horizontal", "carbon_board_se", "carbonfiber_boat_hull" ],
@@ -2020,8 +2080,13 @@
       "B": [ "frame_carbon_horizontal", "carbon_halfboard_se" ],
       "u": [ "frame_carbon_horizontal", "carbon_board_nw", "carbonfiber_boat_hull" ],
       "n": [ "frame_carbon_horizontal", "carbon_board_ne", "carbonfiber_boat_hull" ],
-      "'": [ "frame_carbon_horizontal", "windshield", "v_curtain" ],
-      "S": [ "frame_carbon_vertical", "seat", "sail_large" ]
+      "'": [ "frame_carbon_horizontal", "windshield_horizontal_rear", "v_curtain" ],
+      "S": [ "frame_carbon_vertical", "seat", "sail_large" ],
+      "a": [ "frame_carbon_horizontal", "door_carbon_front_left", "carbonfiber_boat_hull" ],
+      "d": [ "frame_carbon_horizontal", "door_carbon_rear_right", "carbonfiber_boat_hull" ],
+      "f": [ "frame_carbon_horizontal", "door_carbon_front_right", "carbonfiber_boat_hull" ],
+      "g": [ "frame_carbon_horizontal", "carbon_halfboard_vertical_right", "carbonfiber_boat_hull" ],
+      "h": [ "frame_carbon_horizontal", "carbon_board_vertical_right", "carbonfiber_boat_hull" ]
     }
   }
 ]

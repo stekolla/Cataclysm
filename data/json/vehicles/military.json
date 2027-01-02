@@ -18,7 +18,11 @@
       { "y": 1, "x": 4, "parts": [ "headlight_reinforced" ] },
       { "y": 0, "x": 4, "parts": [ "hdframe_horizontal", "hdboard_ne", "plating_military" ] },
       { "y": -1, "x": 4, "parts": [ "hdframe_horizontal", "plating_military" ] },
-      { "y": -1, "x": 4, "parts": [ "headlight_reinforced", "reinforced_windshield", "v_hdshutter" ] },
+      {
+        "y": -1,
+        "x": 4,
+        "parts": [ "headlight_reinforced", "reinforced_windshield_horizontal_front", "v_hdshutter" ]
+      },
       { "y": -2, "x": 4, "parts": [ "hdframe_nw", "hdboard_nw", "plating_military", "omnicam" ] },
       { "y": 2, "x": 3, "parts": [ "hdframe_vertical", "hdboard_vertical", "plating_military" ] },
       { "y": 2, "x": 3, "parts": [ "wheel_mount_heavy_steerable", "wheel_armor" ] },
@@ -112,7 +116,11 @@
       { "y": 1, "x": 4, "parts": [ "headlight_reinforced" ] },
       { "y": 0, "x": 4, "parts": [ "hdframe_horizontal", "hdboard_ne", "plating_military" ] },
       { "y": -1, "x": 4, "parts": [ "hdframe_horizontal", "plating_military" ] },
-      { "y": -1, "x": 4, "parts": [ "headlight_reinforced", "reinforced_windshield", "v_hdshutter" ] },
+      {
+        "y": -1,
+        "x": 4,
+        "parts": [ "headlight_reinforced", "reinforced_windshield_horizontal_front", "v_hdshutter" ]
+      },
       { "y": -2, "x": 4, "parts": [ "hdframe_nw", "hdboard_nw", "plating_military", "omnicam" ] },
       { "y": 2, "x": 3, "parts": [ "hdframe_vertical", "hdboard_vertical", "plating_military" ] },
       { "y": 2, "x": 3, "parts": [ "wheel_mount_heavy_steerable", "wheel_armor" ] },
@@ -207,7 +215,7 @@
       {
         "y": -1,
         "x": 4,
-        "parts": [ "hdframe_horizontal", "headlight_reinforced", "reinforced_windshield", "plating_steel" ]
+        "parts": [ "hdframe_horizontal", "headlight_reinforced", "reinforced_windshield_horizontal_front", "plating_steel" ]
       },
       { "y": -2, "x": 4, "parts": [ "hdframe_nw", "hdboard_nw", "tread2", "plating_steel", "omnicam" ] },
       { "y": 2, "x": 3, "parts": [ "hdframe_vertical", "hdboard_vertical", "tread2", "plating_steel" ] },
@@ -279,7 +287,7 @@
       {
         "y": -1,
         "x": 4,
-        "parts": [ "hdframe_horizontal", "headlight_reinforced", "reinforced_windshield", "plating_steel" ]
+        "parts": [ "hdframe_horizontal", "headlight_reinforced", "reinforced_windshield_horizontal_front", "plating_steel" ]
       },
       { "y": -2, "x": 4, "parts": [ "hdframe_nw", "hdboard_nw", "tread2", "plating_steel", "omnicam" ] },
       { "y": 2, "x": 3, "parts": [ "hdframe_vertical", "hdboard_vertical", "tread2", "plating_steel" ] },
@@ -363,11 +371,11 @@
       {
         "x": -3,
         "y": -1,
-        "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhatch_opaque_left", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": -2, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_nw", "plating_military" ] },
       { "x": -1, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 0, "y": -1, "parts": [ "hdframe_vertical_2", "hdhatch", "hdroof", "NBC_seal", "plating_military" ] },
+      { "x": 0, "y": -1, "parts": [ "hdframe_vertical_2", "hdhatch_left", "hdroof", "NBC_seal", "plating_military" ] },
       {
         "x": 1,
         "y": -1,
@@ -452,7 +460,7 @@
         "y": 1,
         "parts": [
           "hdframe_vertical_2",
-          "hdhalfboard_vertical",
+          "hdhalfboard_vertical_2",
           "plating_military",
           "diesel_engine_v8",
           "alternator_truck",
@@ -477,7 +485,7 @@
       {
         "x": -3,
         "y": 3,
-        "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhatch_opaque_right", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": -2, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       {
@@ -554,11 +562,11 @@
       { "y": 0, "x": 2, "parts": [ "headlight_reinforced" ] },
       { "y": -1, "x": 2, "parts": [ "hdframe_nw", "hdhalfboard_nw", "plating_military" ] },
       { "y": -1, "x": 2, "parts": [ "wheel_mount_heavy_steerable", "wheel_armor" ] },
-      { "y": 3, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield" ] },
-      { "y": 2, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": 1, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": 0, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": -1, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield" ] },
+      { "y": 3, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield_ne" ] },
+      { "y": 2, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": 1, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": 0, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": -1, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield_nw" ] },
       { "y": 3, "x": 0, "parts": [ "hdframe_vertical", "hddoor_right" ] },
       { "y": 2, "x": 0, "parts": [ "hdframe_vertical_2", "hdroof", "NBC_seal", { "fuel": "jp8", "part": "tank" } ] },
       { "y": 2, "x": 0, "parts": [ "seat", "seatbelt" ] },
@@ -635,11 +643,11 @@
       { "y": 0, "x": 2, "parts": [ "headlight_reinforced" ] },
       { "y": -1, "x": 2, "parts": [ "hdframe_nw", "hdhalfboard_nw", "plating_military" ] },
       { "y": -1, "x": 2, "parts": [ "wheel_mount_heavy_steerable", "wheel_armor" ] },
-      { "y": 3, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield" ] },
-      { "y": 2, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": 1, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": 0, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": -1, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield" ] },
+      { "y": 3, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield_ne" ] },
+      { "y": 2, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": 1, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": 0, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": -1, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield_nw" ] },
       { "y": 3, "x": 0, "parts": [ "hdframe_vertical", "hddoor_right" ] },
       { "y": 2, "x": 0, "parts": [ "hdframe_vertical_2", "hdroof", "NBC_seal", { "fuel": "jp8", "part": "tank" } ] },
       { "y": 2, "x": 0, "parts": [ "seat", "seatbelt" ] },
@@ -716,11 +724,11 @@
       { "y": 0, "x": 2, "parts": [ "headlight_reinforced" ] },
       { "y": -1, "x": 2, "parts": [ "hdframe_nw", "hdhalfboard_nw", "plating_military" ] },
       { "y": -1, "x": 2, "parts": [ "wheel_mount_heavy_steerable", "wheel_armor" ] },
-      { "y": 3, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield" ] },
-      { "y": 2, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": 1, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": 0, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": -1, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield" ] },
+      { "y": 3, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield_ne" ] },
+      { "y": 2, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": 1, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": 0, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": -1, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield_nw" ] },
       { "y": 3, "x": 0, "parts": [ "hdframe_vertical", "hddoor_right" ] },
       {
         "y": 2,
@@ -824,9 +832,9 @@
         "parts": [ "hdframe_nw", "hdhalfboard_nw", "plating_military", "wheel_mount_heavy_steerable", "wheel_armor" ]
       },
       { "x": 1, "y": 3, "parts": [ "hdframe_vertical", "plating_military", "reinforced_windshield_ne" ] },
-      { "x": 1, "y": 2, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "x": 1, "y": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "x": 1, "y": 0, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
+      { "x": 1, "y": 2, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "x": 1, "y": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "x": 1, "y": 0, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
       { "x": 1, "y": -1, "parts": [ "hdframe_vertical", "plating_military", "reinforced_windshield_nw" ] },
       { "x": 0, "y": 3, "parts": [ "hdframe_vertical", "hddoor_right", "plating_military" ] },
       {
@@ -950,9 +958,9 @@
         "parts": [ "hdframe_nw", "hdhalfboard_nw", "plating_military", "wheel_mount_heavy_steerable", "wheel_armor" ]
       },
       { "x": 1, "y": 3, "parts": [ "hdframe_vertical", "plating_military", "reinforced_windshield_ne" ] },
-      { "x": 1, "y": 2, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "x": 1, "y": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "x": 1, "y": 0, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
+      { "x": 1, "y": 2, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "x": 1, "y": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "x": 1, "y": 0, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
       { "x": 1, "y": -1, "parts": [ "hdframe_vertical", "plating_military", "reinforced_windshield_nw" ] },
       { "x": 0, "y": 3, "parts": [ "hdframe_vertical", "hddoor_right", "plating_military" ] },
       {
@@ -1076,9 +1084,9 @@
         "parts": [ "hdframe_nw", "hdhalfboard_nw", "plating_military", "wheel_mount_heavy_steerable", "wheel_armor" ]
       },
       { "x": 1, "y": 3, "parts": [ "hdframe_vertical", "plating_military", "reinforced_windshield_ne" ] },
-      { "x": 1, "y": 2, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "x": 1, "y": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "x": 1, "y": 0, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
+      { "x": 1, "y": 2, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "x": 1, "y": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "x": 1, "y": 0, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
       { "x": 1, "y": -1, "parts": [ "hdframe_vertical", "plating_military", "reinforced_windshield_nw" ] },
       { "x": 0, "y": 3, "parts": [ "hdframe_vertical", "hddoor_right", "plating_military" ] },
       {
@@ -1192,11 +1200,11 @@
       { "y": 0, "x": 2, "parts": [ "headlight_reinforced" ] },
       { "y": -1, "x": 2, "parts": [ "hdframe_horizontal", "hdhalfboard_nw", "plating_military" ] },
       { "y": -1, "x": 2, "parts": [ "wheel_mount_heavy_steerable", "wheel_armor" ] },
-      { "y": 3, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield" ] },
-      { "y": 2, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": 1, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": 0, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield" ] },
-      { "y": -1, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield" ] },
+      { "y": 3, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield_ne" ] },
+      { "y": 2, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": 1, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": 0, "x": 1, "parts": [ "hdframe_horizontal", "reinforced_windshield_horizontal_front" ] },
+      { "y": -1, "x": 1, "parts": [ "hdframe_vertical", "reinforced_windshield_nw" ] },
       { "y": 3, "x": 0, "parts": [ "hdframe_vertical", "hddoor_left" ] },
       { "y": 2, "x": 0, "parts": [ "hdframe_vertical_2", { "fuel": "jp8", "part": "tank" }, "hdroof", "NBC_seal" ] },
       { "y": 2, "x": 0, "parts": [ "seat", "seatbelt" ] },
@@ -1447,11 +1455,11 @@
       {
         "x": -1,
         "y": -2,
-        "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhatch_opaque_left", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": 0, "y": -2, "parts": [ "hdframe_vertical_2", "hdboard_nw", "plating_military" ] },
       { "x": 1, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 2, "y": -2, "parts": [ "hdframe_vertical_2", "hdhatch", "hdroof", "NBC_seal", "plating_military" ] },
+      { "x": 2, "y": -2, "parts": [ "hdframe_vertical_2", "hdhatch_left", "hdroof", "NBC_seal", "plating_military" ] },
       {
         "x": 3,
         "y": -2,
@@ -1519,7 +1527,7 @@
       { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
       { "x": 3, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
       { "x": 4, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
+      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "plating_military" ] },
       { "x": -5, "y": 1, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
       { "x": -4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
       { "x": -3, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
@@ -1554,7 +1562,7 @@
       {
         "x": -1,
         "y": 2,
-        "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhatch_opaque_right", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": 0, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": 1, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
@@ -1635,11 +1643,11 @@
       {
         "x": -1,
         "y": -2,
-        "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhatch_opaque_left", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": 0, "y": -2, "parts": [ "hdframe_vertical_2", "hdboard_nw", "plating_military" ] },
       { "x": 1, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 2, "y": -2, "parts": [ "hdframe_vertical_2", "hdhatch", "hdroof", "NBC_seal", "plating_military" ] },
+      { "x": 2, "y": -2, "parts": [ "hdframe_vertical_2", "hdhatch_left", "hdroof", "NBC_seal", "plating_military" ] },
       {
         "x": 3,
         "y": -2,
@@ -1707,7 +1715,7 @@
       { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
       { "x": 3, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
       { "x": 4, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
+      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "plating_military" ] },
       { "x": -5, "y": 1, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
       { "x": -4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
       { "x": -3, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
@@ -1733,7 +1741,7 @@
       {
         "x": -1,
         "y": 2,
-        "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhatch_opaque_right", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": 0, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": 1, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
@@ -1796,11 +1804,11 @@
       {
         "x": -1,
         "y": -2,
-        "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhatch_opaque_left", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": 0, "y": -2, "parts": [ "hdframe_vertical_2", "hdboard_nw", "plating_military" ] },
       { "x": 1, "y": -2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 2, "y": -2, "parts": [ "hdframe_vertical_2", "hdhatch", "hdroof", "NBC_seal", "plating_military" ] },
+      { "x": 2, "y": -2, "parts": [ "hdframe_vertical_2", "hdhatch_left", "hdroof", "NBC_seal", "plating_military" ] },
       {
         "x": 3,
         "y": -2,
@@ -1846,7 +1854,7 @@
       { "x": 2, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
       { "x": 3, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
       { "x": 4, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
+      { "x": 5, "y": 0, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "plating_military" ] },
       { "x": -5, "y": 1, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
       { "x": -4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
       { "x": -3, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
@@ -1872,7 +1880,7 @@
       {
         "x": -1,
         "y": 2,
-        "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhatch_opaque_right", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": 0, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": 1, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
@@ -1935,11 +1943,11 @@
       {
         "x": -3,
         "y": -1,
-        "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhatch_opaque_left", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": -2, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_nw", "plating_military" ] },
       { "x": -1, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 0, "y": -1, "parts": [ "hdframe_vertical_2", "hdhatch", "hdroof", "NBC_seal", "plating_military" ] },
+      { "x": 0, "y": -1, "parts": [ "hdframe_vertical_2", "hdhatch_left", "hdroof", "NBC_seal", "plating_military" ] },
       {
         "x": 1,
         "y": -1,
@@ -2028,7 +2036,7 @@
       },
       { "x": 0, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
       { "x": 1, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
+      { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "plating_military" ] },
       { "x": -8, "y": 2, "parts": [ "hdframe_vertical_2", "trunk", "plating_military" ] },
       { "x": -7, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
       { "x": -6, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_se", "plating_military" ] },
@@ -2066,7 +2074,7 @@
       {
         "x": -3,
         "y": 3,
-        "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhatch_opaque_right", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": -2, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       { "x": -1, "y": 3, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
@@ -2142,10 +2150,10 @@
       { "x": -6, "y": -1, "parts": [ "hdframe_vertical_2", "hdstowboard_horizontal", "omnicam", "plating_military" ] },
       { "x": -5, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_sw", "hdroof", "NBC_seal" ] },
       { "x": -4, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_vertical", "hdroof", "NBC_seal" ] },
-      { "x": -3, "y": -1, "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal" ] },
+      { "x": -3, "y": -1, "parts": [ "hdframe_vertical_2", "hdhatch_opaque_left", "hdroof", "NBC_seal" ] },
       { "x": -2, "y": -1, "parts": [ "hdframe_vertical_2", "hdboard_nw", "plating_military" ] },
       { "x": -1, "y": -1, "parts": [ "hdframe_vertical_2", "hdhalfboard_horizontal_2", "plating_military" ] },
-      { "x": 0, "y": -1, "parts": [ "hdframe_vertical_2", "hdhatch", "hdroof", "NBC_seal", "plating_military" ] },
+      { "x": 0, "y": -1, "parts": [ "hdframe_vertical_2", "hdhatch_left", "hdroof", "NBC_seal", "plating_military" ] },
       {
         "x": 1,
         "y": -1,
@@ -2213,7 +2221,7 @@
       },
       { "x": 2, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
       { "x": 3, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
-      { "x": 4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "plating_military" ] },
+      { "x": 4, "y": 1, "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "plating_military" ] },
       { "x": -6, "y": 2, "parts": [ "hdframe_vertical_2", "hdhalfboard_se", "plating_military" ] },
       { "x": -5, "y": 2, "parts": [ "hdframe_vertical_2", "hdboard_nw", "hdroof", "NBC_seal" ] },
       { "x": -4, "y": 2, "parts": [ "hdframe_vertical_2", "aisle_vertical", "hdroof", "NBC_seal" ] },
@@ -2240,7 +2248,7 @@
       { "x": -6, "y": 3, "parts": [ "hdframe_vertical_2", "hdstowboard_horizontal", "omnicam", "plating_military" ] },
       { "x": -5, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_se", "hdroof", "NBC_seal" ] },
       { "x": -4, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_vertical", "hdroof", "NBC_seal" ] },
-      { "x": -3, "y": 3, "parts": [ "hdframe_vertical_2", "hdhatch_opaque", "hdroof", "NBC_seal" ] },
+      { "x": -3, "y": 3, "parts": [ "hdframe_vertical_2", "hdhatch_opaque_right", "hdroof", "NBC_seal" ] },
       { "x": -2, "y": 3, "parts": [ "hdframe_vertical_2", "hdboard_ne", "plating_military" ] },
       {
         "x": -1,
@@ -2364,7 +2372,7 @@
       {
         "x": 3,
         "y": 0,
-        "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "hdframe_vertical_2", "hdhalfboard_vertical_2", "hdroof", "NBC_seal", "plating_military" ]
       },
       { "x": -3, "y": 1, "parts": [ "hdframe_vertical_2", "trunk", "omnicam", "plating_military" ] },
       { "x": -2, "y": 1, "parts": [ "hdframe_vertical_2", "hdboard_se", "storage_battery", "plating_military" ] },
@@ -2501,7 +2509,7 @@
       {
         "x": 3,
         "y": 0,
-        "parts": [ "frame_carbon_cover", "hdhalfboard_vertical", "hdroof", "NBC_seal", "plating_military" ]
+        "parts": [ "frame_carbon_cover", "hdhalfboard_vertical_2", "hdroof", "NBC_seal", "plating_military" ]
       },
       {
         "x": -3,
@@ -2592,7 +2600,7 @@
       {
         "x": 4,
         "y": -1,
-        "parts": [ "frame_carbon_cover", "plating_military", "reinforced_windshield", "v_hdshutter" ]
+        "parts": [ "frame_carbon_cover", "plating_military", "reinforced_windshield_horizontal_front", "v_hdshutter" ]
       },
       { "x": 4, "y": -2, "parts": [ "frame_carbon_cover", "hdboard_nw", "plating_military", "omnicam" ] },
       { "x": 3, "y": 2, "parts": [ "frame_carbon_cover", "hdboard_vertical", "plating_military", "hover_repulsor" ] },
