@@ -42,6 +42,11 @@ for examples that compose these same parts into intact, open and fragmented obje
   variation, quiet interiors and connected, stepped transitions at shores and depth
   changes. Distinguish plants by leaf silhouette, branch structure and cluster position.
   Retain the tree and remove its fruit after harvesting.
+- **Continuous terrain.** Blend compatible surfaces on both sides, including corners
+  where three materials meet. Keep the center and texture of each cell legible.
+  Draw a shared perimeter around excavations and a second bank at changes in depth.
+  Keep discrete objects separate and preserve the identity of hazards and covers.
+  Check a solitary tile, narrow trench, bend, wide basin and nested drop at game scale.
 - **Elevation.** Keep full-width stair treads in both directions and retain arrows.
   Use framed hatches on decks, exposed ladders at edges and natural openings in earth
   when placement supports that distinction. Treat grouped slopes as weathered banks.
@@ -150,11 +155,19 @@ drawing cardinal connections. The bits for south, east, west and north are 1, 2,
 The six canvas wall and flap definitions share the furniture WALL group so open and
 closed flaps join neighboring fabric. Terrain walls are evaluated separately.
 
-[Margin art](../../scripts/dusk_local/transitions.py) is drawn by
-[visible_margin](../../src/cata_tiles.cpp) on dirt beside grass and on deep water
-beside compatible shallows, including moving water, salt water and pools. Only visible
-cardinal neighbors contribute. The decoration is omitted from map memory and terrain
-overrides. Keep the underlying depth, passability and interaction unchanged.
+[Margin art](../../scripts/dusk_local/transitions.py) follows visible neighbors.
+The [renderer](../../src/cata_tiles.cpp) blends ordinary dirt, dead grass and live
+grass (including long and tall grass) across edges and diagonal contacts. Water
+keeps its cardinal shallow-to-deep transitions for fresh, moving, salt and pool
+water. Decorative blends are omitted from map memory and terrain overrides.
+
+[Open pit art](../../scripts/dusk_local/excavations.py) uses the same four direction
+bits for connected sides. Shallow pits join shallow and deep pits. Deep pits join
+only deep pits, so the deeper side owns the drop. Where both sides connect, a
+visible diagonal outside that depth adds an inside corner. Corner bits run southeast,
+northeast, northwest and southwest. Use varied floors in large interiors. Leave
+spiked, glass, covered and corpse-filled variants independent. Preserve terrain IDs,
+passability, trap behavior and concealment.
 
 Rebuild local art first, then regenerate the overmap notes and their index together.
 Run the [atlas checks](dusk-validation.md) and refresh both browser packages.
@@ -173,9 +186,9 @@ coverage check establishes registration, not player recognition.
 - **Elevation.** Slopes currently show an arrow on each cell. Explore one marker per
   visible group only if direction remains readable under partial visibility. Separate
   outdoor, natural and deck ladder drawings still need reliable placement context.
-- **Landscape.** The margins cover the pairs above. Diagonal-only contacts, irregular
-  banks spanning multiple cells and other soil or water combinations remain candidates
-  for review. Check seasonal variants and partial visibility in more generated locations.
+- **Landscape.** Review diagonal water contacts, irregular banks spanning multiple
+  cells and other soil or water combinations. Check seasonal variants and partial
+  visibility in more generated locations.
 - **Next stages.** Resume with Stage 3, Exercise 25, for items, weapons and equipment.
   Then review characters, worn gear and creatures, followed by vehicles, then effects
   and hazards. Choose batch sizes from coverage and recognition risk. Keep the review,

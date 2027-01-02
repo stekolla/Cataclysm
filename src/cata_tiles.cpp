@@ -4837,10 +4837,6 @@ auto visible_margin(const ter_id terrain, const tripoint_bub_ms& p, const bool (
         }
         return result;
     };
-    if (terrain == t_dirt) {
-        static const std::string grass = "dusk_margin_grass";
-        return matching(grass, [](ter_id t) { return t == t_grass; });
-    }
     if (terrain == t_water_dp || terrain == t_water_moving_dp
         || terrain.id().str() == "t_water_dp_underground") {
         static const std::string water = "dusk_margin_water";
@@ -4861,6 +4857,75 @@ auto visible_margin(const ter_id terrain, const tripoint_bub_ms& p, const bool (
         });
     }
     return {empty_string};
+}
+
+// A shallow floor extends to the lip of a deeper hole. Only the deep side draws that lip.
+auto pit_continues(ter_id current, ter_id neighbor) -> bool {
+    return neighbor == t_pit || (current == t_pit_shallow && neighbor == t_pit_shallow);
+}
+
+enum class soil { grass, dead, dirt, other };
+
+auto soil_for(ter_id t) -> soil {
+    if (t == t_grass || t == t_grass_long || t == t_grass_tall) { return soil::grass; }
+    if (t == t_grass_dead) { return soil::dead; }
+    if (t == t_dirt || t == t_pit || t == t_pit_shallow) { return soil::dirt; }
+    return soil::other;
+}
+
+// The four diagonal bits run SE, NE, NW, SW, as in excavations.py.
+auto draw_ground_joins(
+    ter_id t, const tripoint_bub_ms& p, const bool (&invisible)[5], const auto& draw) -> void {
+    const map& here = get_map();
+    const bool pit = t == t_pit || t == t_pit_shallow;
+    const soil base = soil_for(t);
+    const auto material = [&](ter_id neighbor) {
+        if (pit) { return pit_continues(t, neighbor) ? base : soil::other; }
+        return soil_for(neighbor);
+    };
+    std::array<soil, 4> sides{};
+    std::array<char, 3> edges{};
+    std::array<char, 3> corners{};
+    for (int i = 0; i < 4; ++i) {
+        const auto s = invisible[i + 1] ? soil::other : material(here.ter(p + neighborhood[i]));
+        sides[i] = s;
+        if (s != soil::other && s != base) { edges[static_cast<int>(s)] |= 1 << i; }
+    }
+    const auto& level = here.access_cache(p.z());
+    constexpr std::array<std::pair<int, int>, 4> pairs{{{0, 1}, {3, 1}, {3, 2}, {0, 2}}};
+    char banks = 0;
+    for (int i = 0; i < 4; ++i) {
+        const auto [a, b] = pairs[i];
+        if (sides[a] == soil::other || sides[b] == soil::other) { continue; }
+        const auto q = p + neighborhood[a] + neighborhood[b];
+        if (!level.inbounds({q.x(), q.y()})
+            || here.get_visibility(level.visibility_cache[level.idx(q.x(), q.y())],
+                                   here.get_visibility_variables_cache())
+                   != VIS_CLEAR) {
+            continue;
+        }
+        const auto diagonal = material(here.ter(q));
+        if (pit) {
+            if (diagonal != base) { banks |= 1 << i; }
+        } else if (diagonal != soil::other && diagonal != base && diagonal != sides[a]
+                   && diagonal != sides[b]) {
+            corners[static_cast<int>(diagonal)] |= 1 << i;
+        }
+    }
+    if (pit) {
+        static const std::string shallow = "dusk_corner_shallow";
+        static const std::string deep = "dusk_corner_deep";
+        draw(t == t_pit ? deep : shallow, banks);
+        return;
+    }
+    static const std::array<std::string, 3>
+        rims{"dusk_margin_grass", "dusk_margin_dead", "dusk_margin_dirt"};
+    static const std::array<std::string, 3>
+        tips{"dusk_corner_grass", "dusk_corner_dead", "dusk_corner_dirt"};
+    for (size_t i = 0; i < edges.size(); ++i) {
+        draw(rims[i], edges[i]);
+        draw(tips[i], corners[i]);
+    }
 }
 } // namespace
 
@@ -4929,12 +4994,19 @@ bool cata_tiles::draw_terrain(
                 .rota = rotation};
             const bool drawn =
                 draw_from_id_string(tile, p, bgCol, fgCol, ll, true, z_drop, false, height_3d);
-            const auto [margin, mask] = visible_margin(t, p, invisible);
-            if (drawn && mask && tileset_ptr->find_tile_type(margin)) {
+            if (!drawn) { return false; }
+            const auto draw_margin = [&](const std::string& margin, char mask) {
+                if (!mask || !tileset_ptr->find_tile_type(margin)) { return; }
                 get_rotation_and_subtile(mask, rotation, subtile);
                 draw_from_id_string(
                     {margin, C_NONE, empty_string, subtile, rotation}, p, std::nullopt,
                     std::nullopt, ll, true, z_drop, false, height_3d);
+            };
+            if (soil_for(t) != soil::other) {
+                draw_ground_joins(t, p, invisible, draw_margin);
+            } else {
+                const auto [margin, mask] = visible_margin(t, p, invisible);
+                draw_margin(margin, mask);
             }
             return drawn;
         }
@@ -6655,9 +6727,12 @@ void cata_tiles::get_terrain_orientation(
 
     char val = 0;
 
-    // populate connection information
+    const bool pit = tid == t_pit || tid == t_pit_shallow;
     for (int i = 0; i < 4; ++i) {
-        if (neighborhood[i] == tid) { val += 1 << i; }
+        if (pit ? !invisible[i + 1] && pit_continues(tid, neighborhood[i])
+                : neighborhood[i] == tid) {
+            val |= 1 << i;
+        }
     }
 
     get_rotation_and_subtile(val, rota, subtile);

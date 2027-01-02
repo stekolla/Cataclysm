@@ -2898,8 +2898,56 @@
         { "id": "f_woodchips", "rotates": false, "fg": 1731 },
         { "id": "t_trunk", "rotates": false, "fg": 1730, "bg": 10 },
         { "id": "t_lake_trunk", "rotates": false, "fg": 1708, "bg": 134 },
-        { "id": "t_pit_shallow", "rotates": false, "fg": 1719, "bg": 56 },
-        { "id": "t_pit", "rotates": false, "fg": 1718, "bg": 56 },
+        {
+          "id": "t_pit_shallow",
+          "rotates": true,
+          "fg": 1719,
+          "bg": 56,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1719, "bg": 56 },
+            { "id": "end_piece", "fg": [ 10762, 10769, 10775, 10771 ], "bg": 56 },
+            { "id": "edge", "fg": [ 10776, 10773 ], "bg": 56 },
+            { "id": "corner", "fg": [ 10770, 10763, 10765, 10772 ], "bg": 56 },
+            { "id": "t_connection", "fg": [ 10774, 10764, 10767, 10766 ], "bg": 56 },
+            {
+              "id": "center",
+              "fg": [
+                { "sprite": 10768, "weight": 1 },
+                { "sprite": 10758, "weight": 1 },
+                { "sprite": 10759, "weight": 1 },
+                { "sprite": 10760, "weight": 1 },
+                { "sprite": 10761, "weight": 1 }
+              ],
+              "bg": 56
+            }
+          ]
+        },
+        {
+          "id": "t_pit",
+          "rotates": true,
+          "fg": 1718,
+          "bg": 56,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1718, "bg": 56 },
+            { "id": "end_piece", "fg": [ 10743, 10750, 10756, 10752 ], "bg": 56 },
+            { "id": "edge", "fg": [ 10757, 10754 ], "bg": 56 },
+            { "id": "corner", "fg": [ 10751, 10744, 10746, 10753 ], "bg": 56 },
+            { "id": "t_connection", "fg": [ 10755, 10745, 10748, 10747 ], "bg": 56 },
+            {
+              "id": "center",
+              "fg": [
+                { "sprite": 10749, "weight": 1 },
+                { "sprite": 10739, "weight": 1 },
+                { "sprite": 10740, "weight": 1 },
+                { "sprite": 10741, "weight": 1 },
+                { "sprite": 10742, "weight": 1 }
+              ],
+              "bg": 56
+            }
+          ]
+        },
         { "id": "t_bog_iron", "rotates": false, "fg": 1691, "bg": 89 },
         {
           "id": [
@@ -18864,23 +18912,62 @@
     },
     {
       "file": "transitions.png",
-      "//": "range 10574 to 10637",
+      "//": "range 10574 to 10781",
       "tiles": [
         {
-          "id": "dusk_margin_grass",
-          "fg": 10574,
+          "id": "dusk_margin_water",
+          "fg": 10724,
           "multitile": true,
           "rotates": true,
           "additional_tiles": [
-            { "id": "end_piece", "fg": [ 10574, 10575, 10581, 10577 ] },
-            { "id": "edge", "fg": [ 10582, 10579 ] },
-            { "id": "corner", "fg": [ 10576, 10583, 10585, 10578 ] },
-            { "id": "t_connection", "fg": [ 10580, 10584, 10587, 10586 ] },
-            { "id": "center", "fg": 10588 }
+            { "id": "end_piece", "fg": [ 10724, 10725, 10731, 10727 ] },
+            { "id": "edge", "fg": [ 10732, 10729 ] },
+            { "id": "corner", "fg": [ 10726, 10733, 10735, 10728 ] },
+            { "id": "t_connection", "fg": [ 10730, 10734, 10737, 10736 ] },
+            { "id": "center", "fg": 10738 }
           ]
         },
         {
-          "id": "dusk_margin_water",
+          "id": "dusk_margin_salt",
+          "fg": 10709,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 10709, 10710, 10716, 10712 ] },
+            { "id": "edge", "fg": [ 10717, 10714 ] },
+            { "id": "corner", "fg": [ 10711, 10718, 10720, 10713 ] },
+            { "id": "t_connection", "fg": [ 10715, 10719, 10722, 10721 ] },
+            { "id": "center", "fg": 10723 }
+          ]
+        },
+        {
+          "id": "dusk_margin_pool",
+          "fg": 10694,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 10694, 10695, 10701, 10697 ] },
+            { "id": "edge", "fg": [ 10702, 10699 ] },
+            { "id": "corner", "fg": [ 10696, 10703, 10705, 10698 ] },
+            { "id": "t_connection", "fg": [ 10700, 10704, 10707, 10706 ] },
+            { "id": "center", "fg": 10708 }
+          ]
+        },
+        {
+          "id": "dusk_margin_grass",
+          "fg": 10679,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 10679, 10680, 10686, 10682 ] },
+            { "id": "edge", "fg": [ 10687, 10684 ] },
+            { "id": "corner", "fg": [ 10681, 10688, 10690, 10683 ] },
+            { "id": "t_connection", "fg": [ 10685, 10689, 10692, 10691 ] },
+            { "id": "center", "fg": 10693 }
+          ]
+        },
+        {
+          "id": "dusk_corner_grass",
           "fg": 10619,
           "multitile": true,
           "rotates": true,
@@ -18893,7 +18980,46 @@
           ]
         },
         {
-          "id": "dusk_margin_salt",
+          "id": "dusk_margin_dead",
+          "fg": 10649,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 10649, 10650, 10656, 10652 ] },
+            { "id": "edge", "fg": [ 10657, 10654 ] },
+            { "id": "corner", "fg": [ 10651, 10658, 10660, 10653 ] },
+            { "id": "t_connection", "fg": [ 10655, 10659, 10662, 10661 ] },
+            { "id": "center", "fg": 10663 }
+          ]
+        },
+        {
+          "id": "dusk_corner_dead",
+          "fg": 10574,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 10574, 10575, 10581, 10577 ] },
+            { "id": "edge", "fg": [ 10582, 10579 ] },
+            { "id": "corner", "fg": [ 10576, 10583, 10585, 10578 ] },
+            { "id": "t_connection", "fg": [ 10580, 10584, 10587, 10586 ] },
+            { "id": "center", "fg": 10588 }
+          ]
+        },
+        {
+          "id": "dusk_margin_dirt",
+          "fg": 10664,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 10664, 10665, 10671, 10667 ] },
+            { "id": "edge", "fg": [ 10672, 10669 ] },
+            { "id": "corner", "fg": [ 10666, 10673, 10675, 10668 ] },
+            { "id": "t_connection", "fg": [ 10670, 10674, 10677, 10676 ] },
+            { "id": "center", "fg": 10678 }
+          ]
+        },
+        {
+          "id": "dusk_corner_dirt",
           "fg": 10604,
           "multitile": true,
           "rotates": true,
@@ -18906,7 +19032,20 @@
           ]
         },
         {
-          "id": "dusk_margin_pool",
+          "id": "dusk_corner_shallow",
+          "fg": 10634,
+          "multitile": true,
+          "rotates": true,
+          "additional_tiles": [
+            { "id": "end_piece", "fg": [ 10634, 10635, 10641, 10637 ] },
+            { "id": "edge", "fg": [ 10642, 10639 ] },
+            { "id": "corner", "fg": [ 10636, 10643, 10645, 10638 ] },
+            { "id": "t_connection", "fg": [ 10640, 10644, 10647, 10646 ] },
+            { "id": "center", "fg": 10648 }
+          ]
+        },
+        {
+          "id": "dusk_corner_deep",
           "fg": 10589,
           "multitile": true,
           "rotates": true,

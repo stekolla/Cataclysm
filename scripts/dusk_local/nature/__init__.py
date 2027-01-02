@@ -39,12 +39,10 @@ SPECIMENS = {
 }
 RELIEF = {
     "land_dirtmound": (1, "land_dirt_0"),
-    "flora_pit": (2, None),
     "flora_boulder_small": (3, None),
     "pitfalls_t_pit_covered": (4, None),
     "flora_woodchips": (5, None),
     "land_sandmound": (6, "land_sand_0"),
-    "flora_pit_shallow": (7, None),
     "pitfalls_t_pit_glass": (9, None),
     "land_claymound": (10, "land_clay_0"),
     "pitfalls_t_pit_spiked": (11, None),
