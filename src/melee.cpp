@@ -56,6 +56,7 @@
 #include "string_formatter.h"
 #include "string_id.h"
 #include "string_utils.h"
+#include "tiles/character_motion.h"
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
@@ -1387,6 +1388,8 @@ void Character::melee_attack(
         }
     }
 
+    const auto attack_direction = t.bub_pos() - bub_pos();
+    character_motion::attack(*this, attack_direction.x(), attack_direction.y());
     melee::melee_stats.attack_count += 1;
     remember_contact(t);
     t.remember_contact(*this);

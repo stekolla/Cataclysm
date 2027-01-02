@@ -73,6 +73,9 @@
 #    include "string_utils.h"
 #    include "thread_pool.h"
 #    include "tileray.h"
+#    include "tiles/character_appearance.h"
+#    include "tiles/character_motion.h"
+#    include "tiles/paper_doll.h"
 #    include "tileset_loading.h"
 #    include "translations.h"
 #    include "trap.h"
@@ -2165,6 +2168,14 @@ auto tilesheet_image_paths(const JsonObject& config, const std::string& tileset_
         auto path = tileset_root + '/' + tile_part_def.get_string("file");
         if (file_exist(path)) { paths.push_back(std::move(path)); }
     }
+    if (config.has_object("paper_doll")) {
+        const auto paper = config.get_object("paper_doll");
+        paper.allow_omitted_members();
+        for (const JsonObject& sheet : paper.get_array("sheets")) {
+            sheet.allow_omitted_members();
+            paths.push_back(tileset_root + '/' + sheet.get_string("file"));
+        }
+    }
     return paths;
 }
 
@@ -2555,6 +2566,15 @@ void tileset_loader::load_internal(
     }
     if (config.has_array("tiles-new")) {
         decode_images_ahead(image_paths);
+        if (config.has_object("paper_doll")) {
+            const auto paper = config.get_object("paper_doll");
+            std::vector<SDL_Surface_Ptr> sheets;
+            for (const JsonObject& sheet : paper.get_array("sheets")) {
+                sheet.allow_omitted_members();
+                sheets.push_back(take_image(tileset_root + '/' + sheet.get_string("file")));
+            }
+            ts.characters = std::make_shared<paper_doll>(paper, std::move(sheets));
+        }
         sprite_layers layers;
         // new system, several entries
         // When loading multiple tileset images this defines where
@@ -3937,6 +3957,7 @@ void cata_tiles::draw(
     {
         ZoneScopedN("cata_tiles_draw_queued_points");
         if (!draw_points.empty()) {
+            std::vector<tile_render_info> attackers;
             for (const auto z : std::views::iota(min_z, center.z() + 1)) {
                 auto row_begin = draw_points.begin();
                 while (row_begin != draw_points.end()) {
@@ -3987,11 +4008,17 @@ void cata_tiles::draw(
                             draw_vpart(pos, light, p.height_3d, hidden, drop);
                         }
                         if (visible_layer) {
-                            draw_critter_at(pos, light, p.height_3d, hidden, drop);
+                            draw_critter_at(pos, light, p.height_3d, hidden, drop, &attackers);
                         }
                     }
                     row_begin = row_end;
                 }
+                // The next square or row must not paint over an extended weapon.
+                for (auto& actor : attackers) {
+                    draw_critter_at(actor.pos, actor.ll, actor.height_3d, actor.invisible,
+                                    center.z() - z, nullptr);
+                }
+                attackers.clear();
             }
         }
     }
@@ -4899,6 +4926,29 @@ void cata_tiles::draw_om_tile_recursively(
         tile, omp.reinterpret_as<tripoint_bub_ms>(), bgCol, fgCol, ll, false, base_z_offset, false);
 }
 
+static auto render_dynamic_light_tint(
+    const SDL_Renderer_Ptr& renderer, const texture* sprite_tex, const SDL_Rect& destination,
+    const render_light_tint& light_tint, int rotation, SDL_FlipMode flip) -> bool {
+    uint8_t old_r = 255;
+    uint8_t old_g = 255;
+    uint8_t old_b = 255;
+    uint8_t old_alpha = 255;
+    SDL_BlendMode old_blend_mode = SDL_BLENDMODE_BLEND;
+    sprite_tex->get_color_mod(&old_r, &old_g, &old_b);
+    sprite_tex->get_alpha_mod(&old_alpha);
+    sprite_tex->get_blend_mode(&old_blend_mode);
+
+    sprite_tex->set_blend_mode(SDL_BLENDMODE_ADD);
+    sprite_tex->set_color_mod(light_tint.color.r, light_tint.color.g, light_tint.color.b);
+    sprite_tex->set_alpha_mod(light_tint.alpha);
+    const auto ret = sprite_tex->render_copy_ex(renderer, &destination, rotation, nullptr, flip);
+
+    sprite_tex->set_color_mod(old_r, old_g, old_b);
+    sprite_tex->set_alpha_mod(old_alpha);
+    sprite_tex->set_blend_mode(old_blend_mode);
+    return ret;
+}
+
 bool cata_tiles::draw_sprite_at(
     const tile_type& tile, point_bub_ms p, unsigned int loc_rand, bool is_fg, int rota,
     const tint_config& tint, lit_level ll, bool apply_visual_effects, int overlay_count,
@@ -5030,35 +5080,17 @@ bool cata_tiles::draw_sprite_at(
         light_tint.has_value()
         && (fx_type == tileset_fx_type::none || fx_type == tileset_fx_type::shadow);
 
-    auto render_dynamic_light_tint = [&](const int rotation, const SDL_FlipMode flip) {
-        uint8_t old_r = 255;
-        uint8_t old_g = 255;
-        uint8_t old_b = 255;
-        uint8_t old_alpha = 255;
-        SDL_BlendMode old_blend_mode = SDL_BLENDMODE_BLEND;
-        sprite_tex->get_color_mod(&old_r, &old_g, &old_b);
-        sprite_tex->get_alpha_mod(&old_alpha);
-        sprite_tex->get_blend_mode(&old_blend_mode);
-
-        sprite_tex->set_blend_mode(SDL_BLENDMODE_ADD);
-        sprite_tex->set_color_mod(light_tint.color.r, light_tint.color.g, light_tint.color.b);
-        sprite_tex->set_alpha_mod(light_tint.alpha);
-        const auto ret =
-            sprite_tex->render_copy_ex(renderer, &destination, rotation, nullptr, flip);
-
-        sprite_tex->set_color_mod(old_r, old_g, old_b);
-        sprite_tex->set_alpha_mod(old_alpha);
-        sprite_tex->set_blend_mode(old_blend_mode);
-        return ret;
-    };
-
     auto render = [&](const int rotation, const SDL_FlipMode flip) {
         int ret = 0;
 
         // UV warping is now handled in get_or_default, so we just render normally
         sprite_tex->set_alpha_mod(255);
         ret = sprite_tex->render_copy_ex(renderer, &destination, rotation, nullptr, flip);
-        if (should_apply_light_tint && !render_dynamic_light_tint(rotation, flip)) { ret = 0; }
+        if (should_apply_light_tint
+            && !render_dynamic_light_tint(
+                renderer, sprite_tex, destination, light_tint, rotation, flip)) {
+            ret = 0;
+        }
 
         if (!static_z_effect && overlay_count > 0) {
             const auto [overlay_tex, overlay_warp_offset] = tileset_ptr->get_or_default(
@@ -6208,8 +6240,8 @@ bool cata_tiles::draw_vpart(
 }
 
 bool cata_tiles::draw_critter_at(
-    const tripoint_bub_ms& p, lit_level ll, int& height_3d, const bool (&invisible)[5],
-    int z_drop) {
+    const tripoint_bub_ms& p, lit_level ll, int& height_3d, const bool (&invisible)[5], int z_drop,
+    std::vector<tile_render_info>* attackers) {
     ZoneScoped;
     bool result = false;
     bool is_player;
@@ -6300,6 +6332,10 @@ bool cata_tiles::draw_critter_at(
             }
             const player* pl = dynamic_cast<const player*>(&critter);
             if (pl != nullptr) {
+                if (attackers && character_motion::get(*pl).attacking) {
+                    attackers->emplace_back(p, height_3d, ll, invisible);
+                    return true;
+                }
                 draw_entity_with_overlays(*pl, p, ll, height_3d);
                 result = true;
                 if (pl->is_player()) {
@@ -6598,7 +6634,51 @@ void cata_tiles::draw_entity_with_overlays(
 
     const auto appearance_pos = as_independent_entity ? ch.bub_pos() : p;
 
-    if (ch.facing == FD_RIGHT || ch.facing == FD_LEFT) {
+    // The overmap and sheets without a paper doll retain the original entity path.
+    const auto& paper = tileset_ptr->characters;
+    bool drew_weapon = false;
+    if (paper) {
+        const auto motion =
+            as_independent_entity ? character_motion::pose{} : character_motion::get(ch);
+        if (motion.transient) { idle_animations.mark_present(); }
+        const auto effect =
+            ll == lit_level::LOW ? tileset_fx_type::shadow
+            : ll == lit_level::MEMORIZED
+                ? tileset_fx_type::memory
+                : tileset_fx_type::none;
+        const auto& sprite = paper->resolve(
+            {.look = get_character_appearance(ch),
+             .direction = motion.direction,
+             .stance = motion.stance,
+             .attacking = motion.attacking,
+             .marker = !ch.is_npc() && !as_independent_entity,
+             .filter =
+                 effect == tileset_fx_type::none
+                         || g->display_overlay_state(ACTION_DISPLAY_TILES_NO_VFX)
+                     ? nullptr
+                     : get_pixel_function(effect)});
+        drew_weapon = sprite.drew_weapon;
+        const auto screen = as_independent_entity ? p.xy() : point_bub_ms(player_to_screen(p.xy()));
+        const auto [w, h] = sprite.image.dimension();
+        const int scale = tileset_ptr->get_tile_width();
+        const SDL_Rect dest{
+            screen.x() + divide_round_down(sprite.offset * tile_width, scale),
+            screen.y() + divide_round_down((sprite.offset - height_3d) * tile_width, scale),
+            w * tile_width / scale, h * tile_height / tileset_ptr->get_tile_height()};
+        printErrorIf(!sprite.image.render_copy_ex(renderer, &dest, 0, nullptr, SDL_FLIP_NONE),
+                     "Character render failed");
+        // Colored lighting is position-dependent and must stay out of the cached pixels.
+        const tile_search_params tile{ent_name, C_NONE, empty_string, -1, 0};
+        const auto light = colored_light_tint_for_tile(
+            {.here = get_map(),
+             .tile = tile,
+             .pos = p,
+             .ll = ll,
+             .as_independent_entity = as_independent_entity});
+        if (light.has_value()) {
+            render_dynamic_light_tint(renderer, &sprite.image, dest, light, 0, SDL_FLIP_NONE);
+        }
+    } else if (ch.facing == FD_RIGHT || ch.facing == FD_LEFT) {
         // depending on the toggle flip sprite left or right
         const int rota = ch.facing == FD_RIGHT ? 0 : 4;
 
@@ -6659,6 +6739,11 @@ void cata_tiles::draw_entity_with_overlays(
     // next up, draw all the overlays
     const auto overlays = ch.get_overlay_ids();
     for (const auto& [overlay_id, entry] : overlays) {
+        if (paper
+            && (overlay_id.starts_with("worn_")
+                || (drew_weapon && overlay_id.starts_with("wielded_")))) {
+            continue;
+        }
         tint_config overlay_bg_color = std::nullopt;
         tint_config overlay_fg_color = std::nullopt;
 

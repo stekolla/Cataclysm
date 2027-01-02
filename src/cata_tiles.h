@@ -353,12 +353,14 @@ template <> struct std::hash<tileset_lookup_key> {
     }
 };
 
+class paper_doll;
 struct ground_materials;
 struct item_surfaces;
 struct item_surface_view;
 
 class tileset {
     std::shared_ptr<ground_materials> ground;
+    std::shared_ptr<paper_doll> characters;
     std::shared_ptr<const item_surfaces> surfaces;
     friend class cata_tiles;
 
@@ -925,7 +927,7 @@ protected:
         int z_drop);
     bool draw_critter_at(
         const tripoint_bub_ms& p, lit_level ll, int& height_3d, const bool (&invisible)[5],
-        int z_drop);
+        int z_drop, std::vector<tile_render_info>* attackers);
     bool draw_zone_mark(
         const tripoint_bub_ms& p, lit_level ll, int& height_3d, const bool (&invisible)[5],
         int z_drop);

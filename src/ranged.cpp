@@ -65,6 +65,7 @@
 #include "sounds.h"
 #include "string_formatter.h"
 #include "string_id.h"
+#include "tiles/character_motion.h"
 #include "translations.h"
 #include "trap.h"
 #include "type_id.h"
@@ -1284,6 +1285,10 @@ int ranged::fire_gun(
         }
 
         if (!ranged::handle_gun_damage(who, gun)) { break; }
+        if (!is_mech_weapon && !shot_origin && !gun.has_flag(flag_VEHICLE)) {
+            const auto attack_direction = aim - who.bub_pos();
+            character_motion::attack(who, attack_direction.x(), attack_direction.y());
+        }
 
         // If this is a vehicle mounted turret, which vehicle is it mounted on?
         const vehicle* in_veh =
@@ -2834,7 +2839,9 @@ target_handler::trajectory target_ui::run() {
     }
 
     avatar& player_character = *you;
-    on_out_of_scope cleanup([&here, &player_character]() {
+    const bool aiming_weapon = mode == TargetMode::Fire || mode == TargetMode::Shape;
+    on_out_of_scope cleanup([&here, &player_character, aiming_weapon]() {
+        if (aiming_weapon) { character_motion::clear_aim(player_character); }
         here.invalidate_map_cache(
             player_character.bub_pos().z() + player_character.view_offset.z());
     });
@@ -3250,8 +3257,13 @@ bool target_ui::set_cursor_pos(const tripoint_bub_ms& new_pos) {
 
     if (snap_to_target) { set_view_offset(dst - src); }
 
-    // Make player's sprite flip to face the current target
-    auto d = dst.xy() - src.xy();
+    // Face the current target while aiming a wielded weapon.
+    const auto d = dst.xy() - src.xy();
+    if (mode == TargetMode::Fire || mode == TargetMode::Shape) {
+        character_motion::aim(*you, d.x(), d.y());
+    }
+
+    // Keep the legacy side-facing sprite in sync for other renderers.
     if (!game_ui::isometric_map()) {
 
         if (d.x() > 0) {

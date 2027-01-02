@@ -67,6 +67,7 @@
 #include "rng.h"
 #include "sounds.h"
 #include "stomach.h"
+#include "tiles/character_motion.h"
 #include "translations.h"
 #include "type_id.h"
 #include "units.h"
@@ -2737,6 +2738,8 @@ void npc::move_to(const tripoint_bub_ms& pt, bool no_bashing, std::set<tripoint_
     if (moved) {
         const auto old_pos = bub_pos();
         setpos_preserving_movement_state(p);
+        const auto delta = bub_pos() - old_pos;
+        character_motion::step(*this, delta.x(), delta.y());
         if (old_pos != bub_pos() && movement_mode_is(CMM_WALK)) {
             cata::run_hooks("on_character_moved", [this](sol::table& params) {
                 params["char"] = static_cast<Character*>(this);

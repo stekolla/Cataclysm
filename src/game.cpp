@@ -175,6 +175,7 @@
 #include "string_utils.h"
 #include "thread_pool.h"
 #include "tileray.h"
+#include "tiles/character_motion.h"
 #include "timed_event.h"
 #include "translations.h"
 #include "trap.h"
@@ -625,6 +626,7 @@ void game::reenter_fullscreen() {
  * Initialize more stuff after mapbuffer is loaded.
  */
 void game::setup(bool load_world_modfiles) {
+    character_motion::reset();
     veh_interact::clear_work_context();
     const auto timing = lifecycle_timing::scope("game.setup");
     nearby_overmap_preparation::reset();
@@ -8729,6 +8731,10 @@ bool game::walk_move(const tripoint_bub_ms& dest_loc, const bool via_ramp) {
     auto ms_shift = project_to<coords::ms>(submap_shift);
     oldpos = oldpos - ms_shift;
 
+    if (changed_tile && u.abs_pos() == walked_to) {
+        const auto delta = u.bub_pos() - oldpos;
+        character_motion::step(u, delta.x(), delta.y());
+    }
     if (changed_tile && u.abs_pos() == walked_to && u.movement_mode_is(CMM_WALK)) {
         cata::run_hooks("on_character_moved", [this](sol::table& params) {
             params["char"] = static_cast<Character*>(&u);

@@ -52,7 +52,7 @@ For regular map artwork, use the [local tile design and review guide](review-loc
 for reusable materials, connected structures, state changes and batch previews.
 
 - **Shape and scale.** Draw on the 32 × 32 grid. Give each important object one clear
-  identifying feature. Compare characters with the existing [actor sheet](../../gfx/cataclysm_dusk/actors.png).
+  identifying feature. Follow the [player and NPC conventions](#player-and-npc-paper-dolls).
   Keep their feet aligned across poses and layers. Keep furniture and equipment silhouettes
   legible at gameplay zoom and in grayscale.
 - **Value and color.** Use deep blue for outlines, cool muted surfaces, and small warm
@@ -71,6 +71,64 @@ for reusable materials, connected structures, state changes and batch previews.
   rutted, small roads cool and unmarked, regular roads dashed, and major roads marked with
   double yellow lines. Check intersections and reduced zoom. Follow the
   [overmap iconography guide](#overmap-iconography) for sites and elevation.
+
+### Player and NPC paper dolls
+
+Players and NPCs share the same local-map artwork. The gold brackets identify the player.
+Keep them at the feet of the occupied square, even when the body turns or lies down.
+Character appearance comes from current traits and equipment. Equipping a coat, removing a
+helmet or changing a hairstyle should be visible on the next redraw.
+
+- **Scale and identity.** Work at 32 × 32 with hard pixel edges. Keep the face readable
+  through a few contrasting clusters at the brow, eyes and jaw. Preserve visible skin tone,
+  eye color, hair silhouette, hair color and facial hair. A closed helmet can hide the face.
+  Check that brims clear the eyes and that hands match the face.
+- **Equipment.** Show the most informative exposed garment. Share a silhouette across
+  similar items. Use length, bulk, color and one or two details to distinguish purposes.
+  A pack shows straps from the front and its volume from the side or rear. Use split tails
+  for long coats so the legs can move independently. Keep concealed layers out of view.
+- **Direction and movement.** Use eight directions with three-quarter diagonals. Keep
+  the standing posture balanced and the stride upright. Lower the hips when crouching and
+  brace the elbows when prone. Keep the grip on the character's right when facing south.
+  Offset north and south aim so the weapon clears the head. Carry equipment within the
+  occupied square. Only an extended weapon may reach into the next square.
+- **Review.** Check at 32 and 64 screen pixels on dark grass and pale floors. Compare
+  repeated outfits on different people, neighboring armed characters and the same person
+  across all directions. Check that the player marker stays legible in a crowd. Recognition
+  of a category such as a long gun or protective vest is sufficient.
+
+Edit the [paper doll generator](../../scripts/dusk_local/paper_doll.cjs) and run the
+[local rebuild](#rebuild-the-local-map). For a quick inspection, run
+`node scripts/dusk_local/paper_doll.cjs out/paper`. Its manifest maps layer names to
+deduplicated sheet frames. A name such as `paper_clothes_rain_ne_crouch` identifies
+the layer, variant, direction and pose. The generator installs the manifest in the local
+tileset's `paper_doll` section.
+
+The [runtime compositor](../../src/tiles/paper_doll.cpp) reads those sheets as source
+pixels. Preserve these conventions when adding artwork.
+
+- Skin, hair and beard templates reserve opaque `#ff0001`, `#ff0002` and `#ff0003`
+  for the three palette entries. Eyes use the first slot. Keep outlines and fixed
+  details outside the reserved colors. Add new colors to the palette and map the
+  corresponding trait in the appearance resolver. All styles share those colors.
+- Each weapon frame records its sheet, frame number and local pivot. The renderer
+  subtracts the pivot from the pose's grip to place the artwork on integer pixels.
+  Keep the angle and foreshortening in the drawing. Extended weapons use a 64 × 64
+  canvas with 16 pixels of padding around the original tile.
+- Keep translucent contact shadows on the base. Later layers replace covered pixels
+  with opaque colors. The tileset caches up to 128 finished appearances, discarding
+  the least recently used first. Characters can share a texture when their resolved
+  layers, pose, facing, extension, player marker and light filter match. Position and
+  colored lighting apply at draw time. Reloading the tileset replaces the cache.
+
+The [appearance resolver](../../src/tiles/character_appearance.cpp) selects representative
+layers, including a single dominant head covering. Add a category when the existing choices
+would convey the wrong impression. Unmapped held items can still use their existing wielded
+overlay. The [motion code](../../src/tiles/character_motion.cpp) tracks facing, aiming and
+brief action poses for the session. It reads stance from the character. Turning off animations
+keeps facing, stance and deliberate aiming. No new character save fields are required.
+The [map renderer](../../src/cata_tiles.cpp) draws attackers after neighboring tiles on
+their level so that extended weapons remain visible.
 
 ### Local items and furniture
 

@@ -88,6 +88,18 @@ def assemble(work):
     return source
 
 
+def pack_characters(work, packed, config):
+    """Pack the paper doll sheets and their palette and grip definitions."""
+    folder = work / "paper"
+    folder.mkdir()
+    run("node", HERE / "paper_doll.cjs", folder)
+    manifest = read_json(folder / "manifest.json")
+    for sheet in manifest["sheets"]:
+        filename = sheet["file"]
+        shutil.copyfile(folder / filename, packed / filename)
+    config["paper_doll"] = manifest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--install", action="store_true")
@@ -108,6 +120,7 @@ def main():
     config["furniture_surfaces"] = item_surfaces.resolve()
     transitions.add_packed_masks(config)
     composition.pack(packed, config)
+    pack_characters(work, packed, config)
     write_json(config_path, config)
     run("build-scripts/fmt.sh", "json", config_path)
     if args.install:

@@ -44,6 +44,7 @@
 #include "popup.h"
 #include "safe_reference.h"
 #include "safemode_ui.h"
+#include "tiles/character_motion.h"
 #include "translations.h"
 #include "ui.h"
 #include "ui_manager.h"
@@ -194,6 +195,7 @@ auto game::load(const save_t& name) -> bool {
 }
 
 auto game::restore_validated_save(const save_t& name) -> bool {
+    character_motion::reset();
     auto background = std::unique_ptr<background_pane>();
     auto popup = std::unique_ptr<static_popup>();
     if (!test_mode) {
